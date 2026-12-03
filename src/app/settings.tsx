@@ -13,12 +13,14 @@ import { Colors, Radius, themePref } from '@/constants/theme';
 import { useExtras } from '@/lib/extras';
 import { setThemePref } from '@/lib/theme-pref';
 import { widgetsSupported } from '@/lib/widgets';
+import { connectHealth, disconnectHealth, healthName, healthSupported, openHealthSettings, useHealth } from '@/lib/health';
 import { type SignedIn, signedIn } from '@/lib/auth';
 import { proConfigured, restore, usePro } from '@/lib/pro';
 import { pushOn, setPushOn } from '@/lib/push';
 import { askPermission, learnedMealTimes, syncReminders } from '@/lib/reminders';
 import { deleteAccount, socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
+import { dayKey } from '@/lib/dates';
 import { aiLeft, useStore } from '@/lib/store';
 import type { Reminders } from '@/lib/types';
 
@@ -50,6 +52,7 @@ export default function Settings() {
   const { faceLock, liveActivity, set: setExtras } = useExtras();
   const [lockName, setLockName] = useState<string | null>(null);
   useEffect(() => { canFaceLock().then(async (ok) => setLockName(ok ? await biometricName() : null)).catch(() => {}); }, []);
+  const health = useHealth();
   const [signin, setSignin] = useState<SignedIn | null>(null);
   useEffect(() => { signedIn().then(setSignin).catch(() => {}); }, [userId]);
 
@@ -60,6 +63,24 @@ export default function Settings() {
     setReminders({ ...reminders, [key]: on });
     await syncReminders();
   };
+
+  const toggleHealth = async (on: boolean) => {
+    if (!on) return disconnectHealth();
+    const r = await connectHealth().catch(() => 'unavailable' as const);
+    if (r === 'needs-app') {
+      Alert.alert('Get Health Connect', 'Your phone needs the free Health Connect app from Google first.', [
+        { text: 'Not now', style: 'cancel' },
+        { text: 'Get it', onPress: () => openHealthSettings() },
+      ]);
+    } else if (r === 'denied') {
+      Alert.alert(`${healthName} is off`, `Allow Chompo in ${healthName} to sync your steps, meals and weight.`);
+    } else if (r === 'unavailable') {
+      Alert.alert(`${healthName} isn't available`, 'This phone or this version of Chompo can’t connect to it.');
+    }
+  };
+  const healthToday = health.on && health.today && health.today.day === dayKey()
+    ? `Today: ${health.today.steps.toLocaleString()} steps · ${health.today.activeKcal} kcal burned`
+    : 'Sync steps, calories burned, meals and weight';
 
   const exportData = () => {
     const { profile: p, targets, boards, mine, days, weights } = useStore.getState();
@@ -122,6 +143,19 @@ export default function Settings() {
         ) : <Item title="App lock" sub="Set up Face ID, Touch ID or a fingerprint on your phone to use this" />}
       </Section>
 
+      <Section title="Health">
+        {healthSupported() ? (
+          <>
+            <Item title={healthName} sub={healthToday}
+              right={<Switch value={health.on} onValueChange={toggleHealth} trackColor={{ true: Colors.accent, false: Colors.line }} />} />
+            {health.on && <Item title={`Choose what Chompo can see`} sub={`Open ${healthName}`} onPress={() => openHealthSettings()} />}
+          </>
+        ) : (
+          <Item title={Platform.OS === 'web' ? 'Apple Health and Health Connect' : healthName}
+            sub={Platform.OS === 'web' ? 'Open Chompo on your phone to connect' : 'Works in the App Store and Google Play version of Chompo'} />
+        )}
+      </Section>
+
       <Section title="Widgets and shortcuts">
         {widgetsSupported() && <Item title="Lock Screen and Dynamic Island" sub="Show calories left live while you track today"
           right={<Switch value={liveActivity} onValueChange={(v) => setExtras({ liveActivity: v })} trackColor={{ true: Colors.accent, false: Colors.line }} />} />}
@@ -157,7 +191,7 @@ export default function Settings() {
 
       <Section title="Privacy">
         <View style={{ padding: 14 }}>
-          <T variant="muted">Your recipe page, posts, videos and who you follow are public. Your weight, food log and goals stay private on this phone.</T>
+          <T variant="muted">Your recipe page, posts, videos and who you follow are public. Your weight, food log and goals stay private on this phone{health.on ? `, and in ${healthName} because you connected it` : ''}.</T>
         </View>
         <Item title="Privacy policy" onPress={() => openUrl(PRIVACY_URL, 'The privacy policy')} />
         <Item title="Terms of use" onPress={() => openUrl(TERMS_URL, 'The terms of use')} />
