@@ -40,8 +40,6 @@ export function myXp() {
     { id: 'lost2', emoji: '📉', title: 'First 2 kg', how: 'Lose 2 kg (4.4 lb)', done: lost >= 2 },
     { id: 'lost5', emoji: '🌟', title: 'Five down', how: 'Lose 5 kg (11 lb)', done: lost >= 5 },
     { id: 'chef', emoji: '👩‍🍳', title: 'Home chef', how: 'Make 3 recipes of your own', done: recipes >= 3 },
-    { id: 'photo', emoji: '🪞', title: 'Then and now', how: 'Take 2 progress photos', done: ex.progress.length >= 2 },
-    { id: 'mood', emoji: '😊', title: 'In tune', how: 'Check in your mood on 7 days', done: moods >= 7 },
   ];
   return { xp, level, intoLevel: xp - floor, levelSize: need, badges, freezes: ex.freezes };
 }

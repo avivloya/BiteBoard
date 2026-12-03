@@ -85,6 +85,8 @@ export type Entry = {
   p: number;
   c: number;
   f: number;
+  /** fiber in grams; older entries and recipes may not have it */
+  fb?: number;
   meal: Meal;
   src: 'recipe' | 'photo' | 'manual' | 'barcode';
   t: number;

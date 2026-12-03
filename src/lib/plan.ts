@@ -40,5 +40,8 @@ export function calcPlan(d: Profile): Plan {
   return { kcal, p, c, f, tdee: Math.round(tdee), weeks, bmi, losing, teen };
 }
 
+/** Daily fiber goal: 14 g per 1,000 kcal (US Dietary Guidelines), kept between 21 and 38 g. */
+export const fiberGoal = (kcal: number) => Math.min(38, Math.max(21, Math.round((kcal / 1000) * 14)));
+
 export const kgToLb = (kg: number) => kg * 2.20462;
 export const lbToKg = (lb: number) => lb / 2.20462;

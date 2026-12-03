@@ -4,7 +4,7 @@ export type Product = {
   name: string;
   brand: string;
   servingGrams: number | null;
-  per100: { kcal: number; p: number; c: number; f: number };
+  per100: { kcal: number; p: number; c: number; f: number; fb: number };
 };
 
 export async function lookupBarcode(code: string): Promise<Product | null> {
@@ -24,6 +24,6 @@ export async function lookupBarcode(code: string): Promise<Product | null> {
     name: p.product_name || 'Unnamed product',
     brand: String(p.brands ?? '').split(',')[0].trim(),
     servingGrams: Number(p.serving_quantity) || null,
-    per100: { kcal, p: Number(n.proteins_100g) || 0, c: Number(n.carbohydrates_100g) || 0, f: Number(n.fat_100g) || 0 },
+    per100: { kcal, p: Number(n.proteins_100g) || 0, c: Number(n.carbohydrates_100g) || 0, f: Number(n.fat_100g) || 0, fb: Number(n.fiber_100g) || 0 },
   };
 }

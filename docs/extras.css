@@ -4,7 +4,7 @@
 html[data-theme="dark"]{
   --bg:#1e140d; --surface:#2a1d13; --surface-2:#36261a; --ink:#f3e4ce; --muted:#bfa486; --line:#4e3826;
   --accent:#d9ae7e; --accent-ink:#22160e; --leaf:#9aa865; --warn:#e58a5c;
-  --protein:#d9ae7e; --carbs:#a9825e; --fat:#c98e70;
+  --protein:#d9ae7e; --carbs:#a9825e; --fat:#c98e70; --fiber:#a9b57e;
   --tile:#33241a; --tile-2:#45311f; --plate:#3a2a1e; --blob-s:30%; --blob-l:40%;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
   color-scheme:dark;

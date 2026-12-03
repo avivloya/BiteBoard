@@ -18,6 +18,7 @@ const Light = {
   protein: '#6B4026',
   carbs: '#C9A27C',
   fat: '#A8735A',
+  fiber: '#7F8A5A',
   /** see-through panel over the page or a photo */
   glass: 'rgba(248,239,226,0.7)',
   /** thin divider between rows */
@@ -40,6 +41,7 @@ const Dark: typeof Light = {
   protein: '#D9AE7E',
   carbs: '#A9825E',
   fat: '#C98E70',
+  fiber: '#A9B57E',
   glass: 'rgba(54,38,26,0.72)',
   divider: 'rgba(78,56,38,0.7)',
 };

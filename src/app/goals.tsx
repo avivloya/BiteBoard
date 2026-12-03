@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Row, Screen } from '@/components/screen';
 import { Button, Field, Panel, T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
-import { calcPlan, KCAL_FLOOR } from '@/lib/plan';
+import { calcPlan, fiberGoal, KCAL_FLOOR } from '@/lib/plan';
 import { useStore } from '@/lib/store';
 
 /** Daily calorie and macro goals, opened from Settings. */
@@ -45,6 +45,7 @@ export default function Goals() {
       <T variant="muted" style={{ color: off ? Colors.warn : Colors.muted }}>
         Your macros add up to {fromMacros.toLocaleString()} kcal{off ? `, which is far from your ${kcal.toLocaleString()} kcal goal.` : '.'}
       </T>
+      <T variant="muted">Fiber goal: {fiberGoal(Number(v.kcal) || targets.kcal)} g a day (14 g for every 1,000 kcal).</T>
       {!!err && <T style={{ color: Colors.warn }}>{err}</T>}
 
       {rec && (

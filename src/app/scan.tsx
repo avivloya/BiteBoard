@@ -47,7 +47,7 @@ export default function Scan() {
   }
 
   const g = Number(grams) || 0;
-  const x = product ? { kcal: (product.per100.kcal * g) / 100, p: (product.per100.p * g) / 100, c: (product.per100.c * g) / 100, f: (product.per100.f * g) / 100 } : null;
+  const x = product ? { kcal: (product.per100.kcal * g) / 100, p: (product.per100.p * g) / 100, c: (product.per100.c * g) / 100, f: (product.per100.f * g) / 100, fb: (product.per100.fb * g) / 100 } : null;
 
   return (
     <Screen edges={[]} bg={Colors.surface}>
