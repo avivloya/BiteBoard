@@ -425,7 +425,10 @@ body.ob nav.tabs,body.ob .today-pill{display:none}
 .reel-cap{margin:2px 0 4px;color:#fff;font-size:14px}
 body.cam-open{overflow:hidden}
 .cam{position:fixed;inset:0;z-index:100;background:#1d140d;color:#fff;font-family:inherit;-webkit-user-select:none;user-select:none}
-.cam .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cam .full.fit{object-fit:contain}.cam .mirror{transform:scaleX(-1)}
+.cam .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* The live camera fills the whole screen, edge to edge, with the buttons on top. */
+.cam video.live{position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;height:100lvh;max-width:none;max-height:none;object-fit:cover;background:#1d140d;-webkit-transform:translateZ(0)}
+.cam canvas.live-fill{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;background:#1d140d}.cam .full.fit{object-fit:contain}.cam .mirror{transform:scaleX(-1)}
 .cam-shade{position:absolute;left:0;right:0;pointer-events:none}.cam-shade.top{top:0;height:160px;background:linear-gradient(rgba(29,20,13,.55),transparent)}.cam-shade.bottom{bottom:0;height:260px;background:linear-gradient(transparent,rgba(29,20,13,.7))}
 .cam-top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;display:flex;align-items:center;justify-content:space-between}
 .cam-spacer{width:42px}
@@ -1855,8 +1858,20 @@ function camRender(){
   // The live picture is created once and never moved; only the buttons around it are redrawn.
   // (iPhone shrinks a camera picture that gets moved or rebuilt.)
   let lv=el.querySelector(":scope>video.live"),ui=el.querySelector(":scope>.cam-ui");
-  if(!lv||!ui){el.innerHTML=`<video class="live full" autoplay muted playsinline></video><div class="cam-ui"></div>`;lv=el.firstChild;ui=el.lastChild}
-  lv.setAttribute("style",camFilterCss(CAM.filter,CAM.facing==="user"&&CAM.mirror));
+  if(!lv||!ui){el.innerHTML=`<video class="live full" autoplay muted playsinline></video><div class="cam-ui"></div>`;lv=el.firstChild;ui=el.lastChild;
+    // iPhone can keep drawing the camera at its first small size when the picture's shape changes.
+    // Nudging the size makes it redraw edge to edge.
+    const fill=()=>{lv.style.width="99.9vw";requestAnimationFrame(()=>{lv.style.width=""})};
+    ["loadedmetadata","resize","playing"].forEach(ev=>lv.addEventListener(ev,fill));addEventListener("orientationchange",fill);
+    // Safari sometimes ignores "cover" for a live camera and shows it as a small box, so the picture is
+    // also painted onto a full-screen canvas on top of it, cropped to fill the screen like TikTok.
+    const cv=document.createElement("canvas");cv.className="live-fill";el.insertBefore(cv,ui);const g=cv.getContext("2d");
+    const paint=()=>{if(!cv.isConnected)return;const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,d=Math.min(devicePixelRatio||1,2),vw=lv.videoWidth,vh=lv.videoHeight;
+      if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+      if(vw&&vh&&lv.readyState>=2){const k=Math.max(cv.width/vw,cv.height/vh),dw=vw*k,dh=vh*k;g.drawImage(lv,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh)}
+      requestAnimationFrame(paint)};
+    requestAnimationFrame(paint)}
+  lv.setAttribute("style",camFilterCss(CAM.filter,CAM.facing==="user"&&CAM.mirror));el.querySelector(":scope>canvas.live-fill")?.setAttribute("style",camFilterCss(CAM.filter,CAM.facing==="user"&&CAM.mirror));
   ui.innerHTML=`<div class="cam-shade top"></div><div class="cam-shade bottom"></div>
     <div class="cam-top">${live?`<span class="cam-spacer"></span>`:`<button class="cam-x" data-cam="close" aria-label="Close">${camSvg("close")}</button>`}
       ${live?`<span class="cam-time ${CAM.phase}"><i></i>${mmss(CAM.secs)}</span>`:brand}<span class="cam-spacer"></span></div>
