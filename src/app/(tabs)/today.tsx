@@ -14,7 +14,7 @@ import { isImperial } from '@/constants/app';
 import { type MealEstimate, aiConfigured, estimateText } from '@/lib/ai';
 import { useExtras } from '@/lib/extras';
 import { goalDate, niceDate } from '@/lib/goal-date';
-import { KCAL_FLOOR, kgToLb } from '@/lib/plan';
+import { fiberGoal, kgToLb } from '@/lib/plan';
 import { dayKey, guessMeal, shiftDay } from '@/lib/dates';
 import { totals, useStore } from '@/lib/store';
 import { streakInfo } from '@/lib/streak';
@@ -23,10 +23,9 @@ import { myXp } from '@/lib/xp';
 import { MEALS, type Meal } from '@/lib/types';
 
 export default function Today() {
-  const { targets, days, addEntry, removeEntry, setTargets, weights, profile, water, addWater } = useStore();
+  const { targets, days, addEntry, removeEntry, weights, profile, water, addWater } = useStore();
   const [day, setDay] = useState(dayKey());
   const [adding, setAdding] = useState(false);
-  const [editingGoals, setEditingGoals] = useState(false);
   const entries = days[day] ?? [];
   const t = totals(entries);
   const over = t.kcal > targets.kcal;
@@ -69,12 +68,8 @@ export default function Today() {
           <MacroBar label="Protein" value={t.p} goal={targets.p} color={Colors.protein} />
           <MacroBar label="Carbs" value={t.c} goal={targets.c} color={Colors.carbs} />
           <MacroBar label="Fat" value={t.f} goal={targets.f} color={Colors.fat} />
+          <MacroBar label="Fiber" value={t.fb} goal={fiberGoal(targets.kcal)} color={Colors.fiber} />
         </View>
-        <Row>
-          <Button title="Edit targets" kind="ghost" onPress={() => setEditingGoals((v) => !v)} />
-          <Button title="Update my profile" kind="ghost" onPress={() => router.push({ pathname: '/onboarding', params: { edit: '1' } })} />
-        </Row>
-        {editingGoals && <GoalsForm onSave={(g) => { setTargets(g); setEditingGoals(false); }} />}
       </Panel>
 
       {day === dayKey() && !moodToday && new Date().getHours() >= 16 && (
@@ -138,7 +133,7 @@ export default function Today() {
 }
 
 /** Quick add: the mic opens straight away. Say what you ate and AI turns it into foods with calories; or type the numbers. */
-function QuickAdd({ onAdd }: { onAdd: (e: { name: string; kcal: number; p: number; c: number; f: number; meal: Meal }) => void }) {
+function QuickAdd({ onAdd }: { onAdd: (e: { name: string; kcal: number; p: number; c: number; f: number; fb?: number; meal: Meal }) => void }) {
   const [name, setName] = useState('');
   const [v, setV] = useState({ kcal: '', p: '', c: '', f: '' });
   const [meal, setMeal] = useState<Meal>(guessMeal());
@@ -157,7 +152,7 @@ function QuickAdd({ onAdd }: { onAdd: (e: { name: string; kcal: number; p: numbe
   if (result) {
     return (
       <MealResult result={result} onChange={setResult} onReset={() => { setResult(null); voice.setText(''); }}
-        onAdd={(n, sum, m) => onAdd({ name: n, kcal: Math.round(sum.kcal), p: Math.round(sum.p), c: Math.round(sum.c), f: Math.round(sum.f), meal: m })} />
+        onAdd={(n, sum, m) => onAdd({ name: n, kcal: Math.round(sum.kcal), p: Math.round(sum.p), c: Math.round(sum.c), f: Math.round(sum.f), fb: Math.round(sum.fb), meal: m })} />
     );
   }
   return (
@@ -187,27 +182,6 @@ function QuickAdd({ onAdd }: { onAdd: (e: { name: string; kcal: number; p: numbe
       </Row>
       <Segmented value={meal} onChange={setMeal} options={MEALS.map((m) => ({ value: m, label: m }))} />
       <Button title="Add" kind="primary" disabled={!name.trim() || !Number(v.kcal)} onPress={() => onAdd({ name: name.trim(), kcal: Number(v.kcal), p: Number(v.p) || 0, c: Number(v.c) || 0, f: Number(v.f) || 0, meal })} />
-    </View>
-  );
-}
-
-function GoalsForm({ onSave }: { onSave: (t: { kcal: number; p: number; c: number; f: number }) => void }) {
-  const targets = useStore((s) => s.targets);
-  const [v, setV] = useState({ kcal: String(targets.kcal), p: String(targets.p), c: String(targets.c), f: String(targets.f) });
-  const [low, setLow] = useState(false);
-  return (
-    <View style={{ alignSelf: 'stretch', gap: 10 }}>
-      <Row style={{ flexWrap: 'nowrap' }}>
-        {(['kcal', 'p', 'c', 'f'] as const).map((k) => (
-          <View key={k} style={{ flex: 1 }}><Field label={{ kcal: 'kcal', p: 'Protein g', c: 'Carbs g', f: 'Fat g' }[k]} value={v[k]} onChangeText={(x) => setV({ ...v, [k]: x })} keyboardType="number-pad" /></View>
-        ))}
-      </Row>
-      {low && <T style={{ color: Colors.warn }}>Eating less than {KCAL_FLOOR} kcal a day isn't safe without a doctor, so the lowest target is {KCAL_FLOOR}.</T>}
-      <Button title="Save targets" kind="primary" onPress={() => {
-        const kcal = Number(v.kcal) || targets.kcal;
-        if (kcal < KCAL_FLOOR) return setLow(true);
-        onSave({ kcal, p: Number(v.p) || 0, c: Number(v.c) || 0, f: Number(v.f) || 0 });
-      }} />
     </View>
   );
 }

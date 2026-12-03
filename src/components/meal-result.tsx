@@ -8,7 +8,7 @@ import { MEALS, type Meal } from '@/lib/types';
 import { Row } from './screen';
 import { Button, Panel, Segmented, T } from './ui';
 
-export type MealSum = { kcal: number; p: number; c: number; f: number };
+export type MealSum = { kcal: number; p: number; c: number; f: number; fb: number };
 
 /** Editable list of foods from an AI estimate, with totals and "Add to today". */
 export function MealResult({ result, onChange, onAdd, onReset }: {
@@ -16,7 +16,7 @@ export function MealResult({ result, onChange, onAdd, onReset }: {
 }) {
   const [meal, setMeal] = useState<Meal>(guessMeal());
   const items = result.items;
-  const sum = items.reduce((a, i) => ({ kcal: a.kcal + i.kcal, p: a.p + i.protein, c: a.c + i.carbs, f: a.f + i.fat }), { kcal: 0, p: 0, c: 0, f: 0 });
+  const sum = items.reduce((a, i) => ({ kcal: a.kcal + i.kcal, p: a.p + i.protein, c: a.c + i.carbs, f: a.f + i.fat, fb: a.fb + (i.fiber ?? 0) }), { kcal: 0, p: 0, c: 0, f: 0, fb: 0 });
   const edit = (i: number, key: 'name' | 'grams', v: string) =>
     onChange({
       ...result,
@@ -24,7 +24,7 @@ export function MealResult({ result, onChange, onAdd, onReset }: {
         if (j !== i) return it;
         if (key === 'name') return { ...it, name: v };
         const g = Number(v) || 0, f = it.grams > 0 && g > 0 ? g / it.grams : 1;
-        return { ...it, grams: g, kcal: it.kcal * f, protein: it.protein * f, carbs: it.carbs * f, fat: it.fat * f };
+        return { ...it, grams: g, kcal: it.kcal * f, protein: it.protein * f, carbs: it.carbs * f, fat: it.fat * f, fiber: (it.fiber ?? 0) * f };
       }),
     });
   return (
@@ -48,7 +48,7 @@ export function MealResult({ result, onChange, onAdd, onReset }: {
       {!!result.notes && <T variant="muted">{result.notes}</T>}
       <View>
         <T variant="num" style={{ fontSize: 22 }}>{Math.round(sum.kcal)} kcal</T>
-        <T variant="muted">{Math.round(sum.p)}g protein · {Math.round(sum.c)}g carbs · {Math.round(sum.f)}g fat</T>
+        <T variant="muted">{Math.round(sum.p)}g protein · {Math.round(sum.c)}g carbs · {Math.round(sum.f)}g fat · {Math.round(sum.fb)}g fiber</T>
       </View>
       <Segmented value={meal} onChange={setMeal} options={MEALS.map((m) => ({ value: m, label: m }))} />
       <Row style={{ flexWrap: 'nowrap' }}>
