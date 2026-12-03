@@ -1,0 +1,113 @@
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+
+import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
+import { haptic } from '@/lib/haptics';
+import { useTr } from '@/lib/i18n';
+
+import { Glass, hasLiquidGlass } from './glass';
+
+/** Text in the chosen language. Plain words and numbers are translated as one sentence; nested pieces one by one. */
+export function T({ style, variant = 'body', children, ...rest }: TextProps & { variant?: 'title' | 'h2' | 'h3' | 'body' | 'muted' | 'label' | 'num' }) {
+  const t = useTr();
+  const list = Array.isArray(children) ? children : [children];
+  const plain = list.every((c) => typeof c === 'string' || typeof c === 'number');
+  const out = plain ? t(list.join('')) : list.map((c) => (typeof c === 'string' ? t(c) : c));
+  return <Text {...rest} style={[styles[variant], style]}>{out}</Text>;
+}
+
+export function Button({
+  title, onPress, kind = 'secondary', disabled, icon, style,
+}: { title: string; onPress?: () => void; kind?: 'primary' | 'secondary' | 'ghost'; disabled?: boolean; icon?: ReactNode; style?: ViewStyle }) {
+  const t = useTr();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress && (() => { if (kind === 'primary') haptic.tap(); onPress(); })}
+      disabled={disabled}
+      style={({ pressed }) => [styles.btn, kind === 'primary' && styles.btnPrimary, kind === 'ghost' && styles.btnGhost, (pressed || disabled) && { opacity: disabled ? 0.5 : 0.85 }, style]}>
+      {icon}
+      <Text style={[styles.btnText, kind === 'primary' && { color: Colors.accentInk }]}>{t(title)}</Text>
+    </Pressable>
+  );
+}
+
+/** The brown "← Back" link at the top of every page that opens over another. */
+export function BackButton({ color = Colors.ink, style }: { color?: string; style?: ViewStyle }) {
+  const t = useTr();
+  const back = () => {
+    haptic.select();
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+  return (
+    <Pressable onPress={back} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Back')}
+      style={({ pressed }) => [{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, opacity: pressed ? 0.6 : 1 }, style]}>
+      <Text style={{ color, fontSize: 20, fontWeight: '700', lineHeight: 22 }}>←</Text>
+      <Text style={{ color, fontSize: 16, fontWeight: '700' }}>{t('Back')}</Text>
+    </Pressable>
+  );
+}
+
+export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
+  const t = useTr();
+  return (
+    <Pressable onPress={onPress && (() => { haptic.select(); onPress(); })} accessibilityState={{ selected }} style={[styles.chip, selected && styles.chipOn]}>
+      <Text style={[styles.chipText, selected && { color: Colors.accentInk }]}>{t(label)}</Text>
+    </Pressable>
+  );
+}
+
+export function Panel({ children, style }: { children: ReactNode; style?: ViewStyle }) {
+  // On iOS 26 panels are real Liquid Glass; elsewhere a soft see-through cream.
+  if (hasLiquidGlass) return <Glass strong style={[styles.panel, { backgroundColor: 'transparent' }, style ?? {}]}>{children}</Glass>;
+  return <View style={[styles.panel, style]}>{children}</View>;
+}
+
+export function Field({ label, ...rest }: TextInputProps & { label: string }) {
+  const t = useTr();
+  return (
+    <View style={{ gap: 6 }}>
+      <T variant="label" style={{ textTransform: 'none', letterSpacing: 0, fontSize: 13 }}>{label}</T>
+      <TextInput placeholderTextColor={Colors.muted} {...rest} placeholder={rest.placeholder && t(rest.placeholder)} style={[styles.input, rest.multiline && { minHeight: 96, textAlignVertical: 'top' }, rest.style]} />
+    </View>
+  );
+}
+
+/** Segmented control: one choice out of a few. */
+export function Segmented<V extends string | number>({ options, value, onChange }: { options: { value: V; label: string }[]; value?: V; onChange: (v: V) => void }) {
+  const t = useTr();
+  return (
+    <View style={styles.seg}>
+      {options.map((o) => (
+        <Pressable key={String(o.value)} onPress={() => { if (o.value !== value) haptic.select(); onChange(o.value); }} style={[styles.segItem, value === o.value && styles.segOn]} accessibilityState={{ selected: value === o.value }}>
+          <Text style={[styles.segText, value === o.value && { color: Colors.ink }]}>{t(o.label)}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export const styles = StyleSheet.create({
+  title: { fontSize: 28, fontWeight: '700', color: Colors.ink, letterSpacing: -0.8 },
+  h2: { fontSize: 24, fontWeight: '700', color: Colors.ink, letterSpacing: -0.5 },
+  h3: { fontSize: 17, fontWeight: '700', color: Colors.ink },
+  body: { fontSize: 15, color: Colors.ink, lineHeight: 21 },
+  muted: { fontSize: 13, color: Colors.muted, lineHeight: 18 },
+  label: { fontSize: 11, fontWeight: '700', color: Colors.muted, textTransform: 'uppercase', letterSpacing: 1 },
+  num: { fontFamily: Fonts.mono, fontSize: 13, color: Colors.ink },
+  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 18, borderRadius: Radius.pill, borderWidth: 1, borderColor: 'transparent', backgroundColor: Colors.glass },
+  btnPrimary: { backgroundColor: Colors.accent, borderColor: Colors.accent },
+  btnGhost: { backgroundColor: 'transparent', borderColor: 'transparent' },
+  btnText: { fontSize: 15, fontWeight: '600', color: Colors.ink },
+  chip: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: Radius.pill },
+  chipOn: { backgroundColor: Colors.ink, borderColor: Colors.ink },
+  chipText: { fontSize: 13, fontWeight: '600', color: Colors.muted },
+  panel: { backgroundColor: Colors.glass, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md },
+  input: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.line, borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: Colors.ink },
+  seg: { flexDirection: 'row', backgroundColor: Colors.surface2, borderRadius: 16, padding: 4, gap: 4 },
+  segItem: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center' },
+  segOn: { backgroundColor: Colors.surface },
+  segText: { fontSize: 14, fontWeight: '600', color: Colors.muted },
+});
