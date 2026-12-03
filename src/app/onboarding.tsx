@@ -9,7 +9,8 @@ import { Button, Field, Panel, Segmented, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { DEFAULT_UNITS } from '@/constants/app';
 import { ACTIVITY, PACE, calcPlan, kgToLb, lbToKg, minHealthyKg } from '@/lib/plan';
-import { ensureSession, handleProblem, saveProfile, socialConfigured } from '@/lib/social';
+import { ensureSession, handleProblem, saveProfile, socialConfigured, typedHandle } from '@/lib/social';
+import { useHandleCheck } from '@/lib/use-handle-check';
 import { refreshSocial } from '@/components/social';
 import { useSocial } from '@/lib/social-store';
 import { useStore } from '@/lib/store';
@@ -30,6 +31,7 @@ export default function Onboarding() {
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
   const imp = d.units === 'imperial';
+  const handleCheck = useHandleCheck(d.handle ?? '', me?.id, me?.handle);
 
   // Raw text for numeric inputs, so typing "5." or switching units doesn't fight the user.
   const [age, setAge] = useState(fmt(d.age));
@@ -77,8 +79,10 @@ export default function Onboarding() {
           <T variant="muted" style={{ fontSize: 16 }}>Create your account to get a calorie plan built around your body and your goal.</T>
         </View>
         <Field label="First name" value={d.name ?? ''} onChangeText={(name) => setD({ ...d, name })} autoComplete="given-name" placeholder="John" />
-        <Field label="Username" value={d.handle ?? ''} onChangeText={(handle) => setD({ ...d, handle: handle.replace(/^@/, '').trim() })} autoCapitalize="none" autoCorrect={false} autoComplete="username" placeholder="john.doe" />
-        <T variant="muted" style={{ fontSize: 12, marginTop: -14 }}>3 to 20 letters, numbers, dots or underscores. No one else can have it.</T>
+        <Field label="Username" value={d.handle ?? ''} onChangeText={(handle) => setD({ ...d, handle: typedHandle(handle) })} autoCapitalize="none" autoCorrect={false} autoComplete="username" placeholder="john.doe" />
+        <T variant="muted" style={{ fontSize: 12, marginTop: -14, ...(handleCheck && { color: handleCheck.tone === 'bad' ? Colors.warn : handleCheck.tone === 'ok' ? Colors.accent : Colors.muted, fontWeight: handleCheck.tone === 'wait' ? '400' : '600' }) }}>
+          {handleCheck?.text ?? '3 to 20 lowercase letters, numbers, dots or underscores. No one else can have it.'}
+        </T>
         <Field label="Email" value={d.email ?? ''} onChangeText={(email) => setD({ ...d, email })} autoComplete="email" keyboardType="email-address" autoCapitalize="none" placeholder="you@example.com" />
         {err}
         {socialConfigured && !editing && !me && <Button title="Already have an account? Sign in" kind="ghost" onPress={() => router.push('/sign-in')} />}

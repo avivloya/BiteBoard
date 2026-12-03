@@ -599,7 +599,8 @@ body.cam-open{overflow:hidden}
 @media (max-width:760px){input,select,textarea{font-size:16px!important}html,body{overflow-x:hidden}}
 .handle-in{display:flex;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:0 0 0 14px}
 .handle-in>span{color:var(--muted);font-weight:700}.handle-in input{border:0!important;background:none!important;flex:1;min-width:0;padding-left:4px!important}
-.note.bad{color:var(--warn)}
+.note.bad{color:var(--warn)}.note.good{color:var(--accent);font-weight:600}
+.pw-rules{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;font-size:13px;color:var(--muted)}.pw-rules li::before{content:"○ "}.pw-rules li.ok{color:var(--accent);font-weight:600}.pw-rules li.ok::before{content:"✓ "}
 .acct .pic .pic-edit{position:absolute;right:2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:2px solid var(--bg)}
 </style>
 <link rel="stylesheet" href="extras.css">
@@ -766,12 +767,30 @@ function handleTaken(h){const x=h.toLowerCase();return Object.entries(S.people).
 // Word filter: same lists as the app (src/lib/moderation.ts) and the database (migration 0010).
 "use strict";var MOD=(()=>{var __defProp=Object.defineProperty;var __getOwnPropDesc=Object.getOwnPropertyDescriptor;var __getOwnPropNames=Object.getOwnPropertyNames;var __hasOwnProp=Object.prototype.hasOwnProperty;var __export=(target,all)=>{for(var name in all)__defProp(target,name,{get:all[name],enumerable:true})};var __copyProps=(to,from,except,desc)=>{if(from&&typeof from==="object"||typeof from==="function"){for(let key of __getOwnPropNames(from))if(!__hasOwnProp.call(to,key)&&key!==except)__defProp(to,key,{get:()=>from[key],enumerable:!(desc=__getOwnPropDesc(from,key))||desc.enumerable})}return to};var __toCommonJS=mod=>__copyProps(__defProp({},"__esModule",{value:true}),mod);var moderation_exports={};__export(moderation_exports,{BLOCKED:()=>BLOCKED,BLOCKED_MSG:()=>BLOCKED_MSG,MASKED:()=>MASKED,blockedReason:()=>blockedReason,clean:()=>clean,maskSwears:()=>maskSwears});const BLOCKED=["nigger*","nigga*","niggah","chink*","spic","spics","kike*","wetback*","gook*","raghead*","towelhead*","beaner*","coon","coons","jigaboo*","paki","pakis","faggot*","fag","fags","dyke","dykes","tranny","trannies","shemale*","retard","retards","retarded","kys","kill yourself","kill urself","go die","hope you die","neck yourself","drink bleach","slit your wrists","proana","pro ana","promia","pro mia","thinspo*","thinspiration","meanspo","bonespo","skinnyspo","starve yourself","child porn","pedo","pedos","pedophile*","paedo*","cp links","heil hitler","sieg heil","1488","white power"];const MASKED=["fuck*","fuk","fck","motherfuck*","shit*","bullshit","bitch*","cunt*","asshole*","dick","dicks","dickhead*","pussy","pussies","bastard*","whore*","slut*","wank*","twat*","cock","cocks","porn*"];const LEET={"0":"o","1":"i","!":"i","3":"e","4":"a","@":"a","5":"s","$":"s","7":"t","+":"t","8":"b"};const norm=w=>w.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,"").replace(/[0-9!@$+]/g,c=>LEET[c]??c).replace(/[^a-z]/g,"").replace(/(.)\1{2,}/g,"$1");const hit=(list,word)=>list.some(e=>e.endsWith("*")?word.startsWith(e.slice(0,-1)):word===e);function blockedReason(text){if(!text)return null;if(/\b1488\b/.test(text))return BLOCKED_MSG;const words=text.split(/[\s,.;:?"()[\]{}<>/\\|_-]+/).map(norm).filter(Boolean);const singles=BLOCKED.filter(e=>!e.includes(" "));if(words.some(w=>hit(singles,w)))return BLOCKED_MSG;const joined=` ${words.join(" ")} `;if(BLOCKED.some(e=>e.includes(" ")&&joined.includes(` ${e} `)))return BLOCKED_MSG;const runs=words.reduce((acc,w,i)=>w.length===1?words[i-1]?.length===1?(acc[acc.length-1]+=w,acc):[...acc,w]:acc,[]);if(runs.some(r=>r.length>=3&&hit(singles,r)))return BLOCKED_MSG;return null}const BLOCKED_MSG="That has words that aren't allowed on Chompo. Please change it and try again.";const maskSwears=text=>text.replace(/[\p{L}\p{N}@$!+]+/gu,w=>hit(MASKED,norm(w))?w[0]+"*".repeat(Math.max(2,w.length-1)):w);function clean(text){const why=blockedReason(text);if(why)throw new Error(why);return maskSwears(text)}return __toCommonJS(moderation_exports);})();
 const {blockedReason,maskSwears}=MOD;
-function handleProblem(h){if(!/^[A-Za-z0-9_.]{3,20}$/.test(h))return "Use 3 to 20 letters, numbers, dots or underscores.";if(blockedReason(h)||maskSwears(h)!==h)return "That username isn't allowed. Try another one.";if(handleTaken(h))return `@${h} is taken. Try another one.`;if(S.mode==="db"&&RESERVED_HANDLES.has(h.toLowerCase())&&!VERIFIED_IDS.has(uidUser))return "That username is saved for the official Chompo account.";return ""}
+function handleProblem(h){if(!/^[a-z0-9_.]{3,20}$/.test(h))return "Use 3 to 20 lowercase letters, numbers, dots or underscores.";if(blockedReason(h)||maskSwears(h)!==h)return "That username isn't allowed. Try another one.";if(handleTaken(h))return `@${h} is taken. Try another one.`;if(S.mode==="db"&&RESERVED_HANDLES.has(h.toLowerCase())&&!VERIFIED_IDS.has(uidUser))return "That username is saved for the official Chompo account.";return ""}
+// Name: change once every 5 days. Username: once every 30 days. The one picked at sign-up doesn't count,
+// so the first change is free. The database checks this too (migration 0018).
+const DAY_MS=864e5,fmtWhen=d=>d.toLocaleDateString(undefined,{month:"long",day:"numeric"});
+function nextChange(at,days){const t=(at||0)+days*DAY_MS;return t>Date.now()?new Date(t):null}
+function nameLimits(p){return{name:nextChange(p?.nameChangedAt,5),handle:nextChange(p?.handleChangedAt,30)}}
+function changeProblem(p,name,handle){const l=nameLimits(p);
+  if(p?.handle&&handle!==p.handle&&l.handle)return `You can change your username once every 30 days. Next change: ${fmtWhen(l.handle)}.`;
+  if(p?.name&&name!==p.name&&l.name)return `You can change your name once every 5 days. Next change: ${fmtWhen(l.name)}.`;return ""}
+function changeStamps(p,name,handle){const o={};if(p?.nameChangedAt)o.nameChangedAt=p.nameChangedAt;if(p?.handleChangedAt)o.handleChangedAt=p.handleChangedAt;
+  if(p?.name&&name!==p.name)o.nameChangedAt=Date.now();if(p?.handle&&handle!==p.handle)o.handleChangedAt=Date.now();return o}
+function limitNote(p,which){const l=nameLimits(p)[which];return l?`You can change your ${which==="name"?"name":"username"} again on ${fmtWhen(l)}.`:which==="name"?"You can change your name once every 5 days.":"Lowercase letters, numbers, dots or underscores. You can change it once every 30 days."}
+// Password: at least 8 characters with an uppercase letter, a lowercase letter, a number and a symbol.
+const PW_RULES=[["8+ characters",p=>p.length>=8],["An uppercase letter",p=>/[A-Z]/.test(p)],["A lowercase letter",p=>/[a-z]/.test(p)],["A number",p=>/[0-9]/.test(p)],["A symbol (like ! ? # @)",p=>/[^A-Za-z0-9]/.test(p)]];
+const pwRulesHtml=(pw="")=>PW_RULES.map(([t,f])=>`<li class="${f(pw)?"ok":""}">${t}</li>`).join("");
+const pwProblem=pw=>PW_RULES.every(([,f])=>f(pw))?"":"Your password needs every item in the list.";
 function publishProfile(){
   const me=S.people[uidUser];if(S.mode!=="db"||!me)return;
-  const fa=socGet("follow-at",{});const body={handle:me.handle,name:me.name,bio:me.bio||"",photo:me.photo||null,following:S.friends,followedAt:Object.fromEntries(S.friends.map(x=>[x,fa[x]||0])),streak:streakInfo().n,recipes:S.mine.filter(r=>r.shared).map(r=>({...r,photo:S.photos[r.id]||r.photo||null,shared:undefined})),updated:Date.now()};
+  const fa=socGet("follow-at",{});const body={handle:me.handle,name:me.name,bio:me.bio||"",photo:me.photo||null,...(me.nameChangedAt?{nameChangedAt:me.nameChangedAt}:{}),...(me.handleChangedAt?{handleChangedAt:me.handleChangedAt}:{}),following:S.friends,followedAt:Object.fromEntries(S.friends.map(x=>[x,fa[x]||0])),streak:streakInfo().n,recipes:S.mine.filter(r=>r.shared).map(r=>({...r,photo:S.photos[r.id]||r.photo||null,shared:undefined})),updated:Date.now()};
   S.people[uidUser]=body;
-  chains.pub=(chains.pub||Promise.resolve()).then(()=>db.doc("profiles/"+uidUser).set(JSON.parse(JSON.stringify(body)))).catch(()=>toast("Couldn't update your public profile. Try again."));
+  chains.pub=(chains.pub||Promise.resolve()).then(()=>db.doc("profiles/"+uidUser).set(JSON.parse(JSON.stringify(body)))).catch(e=>{
+    // The database refused (username taken, or changed too soon): put the old name and username back.
+    if(e?.code==="P0001"||e?.code==="23505"){const old=UI.pubPrev;UI.pubPrev=null;if(old&&S.people[uidUser])Object.assign(S.people[uidUser],old);render();toast(e.code==="23505"?"That username is taken. Try another one.":e.message);return}
+    toast("Couldn't update your public profile. Try again.")});
 }
 const savePhotos=()=>persist("photos",{map:S.photos});
 const saveDay=k=>persist("day-"+k,{date:k,entries:S.days[k]||[]});
@@ -1309,13 +1328,13 @@ function viewOnboard(){
     <div><h1>Lose weight, one plate at a time.</h1><p class="lead">Create your account to get a calorie plan built around your body and your goal.</p></div>
     <form class="ob-form" data-form="ob-0">
       <label class="field">First name<input id="ob_name" autocomplete="given-name" required value="${esc(d.name||"")}" placeholder="John"></label>
-      <label class="field">Username<span class="handle-in"><span>@</span><input id="ob_handle" required autocapitalize="none" autocomplete="username" spellcheck="false" pattern="[A-Za-z0-9_.]{3,20}" value="${esc(d.handle||"")}" placeholder="john.doe"></span><small class="note" id="ob_handle_msg">3 to 20 letters, numbers, dots or underscores. No one else can have it.</small></label>
+      <label class="field">Username<span class="handle-in"><span>@</span><input id="ob_handle" required autocapitalize="none" autocomplete="username" spellcheck="false" pattern="[a-z0-9_.]{3,20}" value="${esc(d.handle||"")}" placeholder="john.doe"></span><small class="note" id="ob_handle_msg">3 to 20 lowercase letters, numbers, dots or underscores. No one else can have it.</small></label>
       ${window.SnapCloud?.configured?`<label class="field">Email<input id="ob_email" type="email" autocomplete="email" value="${esc(d.email||SnapCloud.email||"")}" placeholder="you@example.com"></label>
       ${SnapCloud.signedIn?`<p class="note" style="margin:0">Signed in with Google${SnapCloud.email?` as ${esc(SnapCloud.email)}`:""}. Your data saves to your Chompo account.</p>`:`<div class="provider"><button type="button" class="btn" style="justify-content:center" data-act="cloud-signin">Continue with Google</button></div><div class="or">or</div>`}
       <div class="ob-actions"><button class="btn primary">${SnapCloud.signedIn?"Next":"Continue without an account"}</button></div>
       ${SnapCloud.signedIn?"":`<p class="note" style="text-align:center;margin:0">Without an account, your data stays in this browser only. You can sign in with Google later in Settings.</p>`}`
       :`<label class="field">Email<input id="ob_email" type="email" autocomplete="email" required value="${esc(d.email||"")}" placeholder="you@example.com"></label>
-      <label class="field">Password<input id="ob_pw" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+      <label class="field">Password<input id="ob_pw" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"><ul class="pw-rules" id="ob_pw_rules" aria-live="polite">${pwRulesHtml()}</ul></label>
       <div class="ob-actions"><button class="btn primary">Create account</button></div>
       <div class="or">or</div>
       <div class="provider"><button type="button" class="btn" style="justify-content:center" data-act="ob-provider">Continue with Apple</button><button type="button" class="btn" style="justify-content:center" data-act="ob-provider">Continue with Google</button></div>
@@ -1561,8 +1580,8 @@ function editProfileSheet(){UI.lpPhoto=null;
   const me=S.mode==="db"?S.people[uidUser]:null;if(me)return pubSheet();
   openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Edit profile</h2>
     <form data-form="local-profile" class="ob-form"><label class="pfp-pick">${avatar(S.profile||{},64)}<span class="btn sm">${S.profile?.photo?"Change profile picture":"Add a profile picture"}</span><input id="lp_photo" type="file" accept="image/*" hidden></label>
-    <label class="field">Username<span class="handle-in"><span>@</span><input id="lp_handle" required autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_.]{3,20}" value="${esc(S.profile?.handle||"")}" placeholder="john.doe"></span></label>
-    <label class="field">Name<input id="lp_name" required value="${esc(S.profile?.name||"")}"></label>
+    <label class="field">Username<span class="handle-in"><span>@</span><input id="lp_handle" required autocapitalize="none" spellcheck="false" pattern="[a-z0-9_.]{3,20}" value="${esc(S.profile?.handle||"")}" placeholder="john.doe" data-was="${esc(S.profile?.handle||"")}" ${nameLimits(S.profile).handle?"readonly":""}></span><small class="note" id="lp_handle_msg">${limitNote(S.profile,"handle")}</small></label>
+    <label class="field">Name<input id="lp_name" required value="${esc(S.profile?.name||"")}" ${nameLimits(S.profile).name?"readonly":""}><small class="note">${limitNote(S.profile,"name")}</small></label>
     <label class="field">Bio<textarea id="lp_bio" maxlength="120" rows="3" style="border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px" placeholder="Cooking my way to my goal weight">${esc(S.profile?.bio||"")}</textarea></label>
     <div class="ob-actions"><button class="btn primary">Save</button></div></form></div>`)}
 
@@ -1571,7 +1590,7 @@ function viewFriends(){
   if(S.mode!=="db")return head+`<div class="empty"><h3>Sign in to use Friends</h3>Friends and public profiles need you to be signed in, so your profile can be shared.${cloudSignInBtn()}</div>`;
   const me=S.people[uidUser];
   if(!me)return head+`<div class="panel" style="max-width:520px"><h3 style="font-size:22px">Create your public profile</h3><p class="note" style="margin:0">Friends find you by your handle. Only the recipes you choose to share appear on it. Your weight and food log stay private.</p>
-    <form data-form="pub" class="ob-form">${photoField(null)}<label class="field">Handle<input id="pub_handle" required pattern="[A-Za-z0-9_.]{3,20}" placeholder="john.doe" value="${esc((S.profile?.name||"").toLowerCase().replace(/[^a-z0-9_.]/g,""))}"></label>
+    <form data-form="pub" class="ob-form">${photoField(null)}<label class="field">Handle<input id="pub_handle" required autocapitalize="none" spellcheck="false" pattern="[a-z0-9_.]{3,20}" placeholder="john.doe" value="${esc((S.profile?.name||"").toLowerCase().replace(/[^a-z0-9_.]/g,""))}"><small class="note" id="pub_handle_msg">Lowercase letters, numbers, dots or underscores. No one else can have it.</small></label>
     <label class="field">Display name<input id="pub_name" required value="${esc(S.profile?.name||"")}"></label>
     <label class="field">Bio<input id="pub_bio" maxlength="120" placeholder="Cooking my way to my goal weight"></label>
     <div class="ob-actions"><button class="btn primary">Create profile</button></div></form></div>`;
@@ -1616,8 +1635,8 @@ function personSheet(id){
 }
 function pubSheet(){const me=S.people[uidUser];
   openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Edit profile</h2>
-    <form data-form="pub" class="ob-form">${photoField(me)}<label class="field">Handle<input id="pub_handle" required pattern="[A-Za-z0-9_.]{3,20}" value="${esc(me.handle)}"></label>
-    <label class="field">Display name<input id="pub_name" required value="${esc(me.name)}"></label>
+    <form data-form="pub" class="ob-form">${photoField(me)}<label class="field">Handle<input id="pub_handle" required autocapitalize="none" spellcheck="false" pattern="[a-z0-9_.]{3,20}" value="${esc(me.handle)}" data-was="${esc(me.handle)}" ${nameLimits(me).handle?"readonly":""}><small class="note" id="pub_handle_msg">${limitNote(me,"handle")}</small></label>
+    <label class="field">Display name<input id="pub_name" required value="${esc(me.name)}" ${nameLimits(me).name?"readonly":""}><small class="note">${limitNote(me,"name")}</small></label>
     <label class="field">Bio<input id="pub_bio" maxlength="120" value="${esc(me.bio||"")}"></label>
     <div class="ob-actions"><button class="btn primary">Save profile</button></div></form></div>`)}
 function writeSheet(v=null){UI.wVideo=v?.blob||null;UI.wSpeed=v?.speed||1;UI.wTrim=v?.trim||null;UI.wCuts=v?.cuts||null;UI.wFilter=v?.filter||"none";UI.wMirror=!!v?.mirror;UI.wEdit=v?{music:v.music||undefined,mvol:v.mvol,ovol:v.ovol,texts:v.texts||undefined,cover:v.cover||undefined}:{};
@@ -1908,8 +1927,15 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cam]");if(
   if(a==="use"){const v={blob:CAM.blob,speed:CAM.speed,trim:null,filter:CAM.filter,mirror:!!(CAM.mirror&&CAM.recMirror),...edResult()};camClose();CAM.then(v)}
   if(a==="novideo"){camClose();CAM.then({blob:null,speed:1})}
 });
-document.addEventListener("input",e=>{if(e.target.id!=="ob_handle")return;const h=e.target.value.trim().replace(/^@/,""),m=$("#ob_handle_msg");if(!m)return;
-  const bad=h?handleProblem(h):"";m.classList.toggle("bad",!!bad);m.textContent=bad||(h?(S.mode==="db"?`@${h} is available.`:"Looks good."):"3 to 20 letters, numbers, dots or underscores. No one else can have it.")});
+document.addEventListener("input",e=>{const el=e.target;
+  if(el.id==="ob_pw"){const l=$("#ob_pw_rules");if(l)l.innerHTML=pwRulesHtml(el.value);return}
+  if(!["ob_handle","pub_handle","lp_handle"].includes(el.id))return;
+  // Usernames are all lowercase: turn capitals into lowercase as they're typed, and drop @ and spaces.
+  const v=el.value.replace(/^@/,"").replace(/\s/g,"").toLowerCase();if(v!==el.value){const at=el.selectionStart;el.value=v;try{el.setSelectionRange(at,at)}catch(_){}}
+  const h=v,m=$("#"+el.id+"_msg");if(!m)return;
+  if(el.dataset.was!==undefined&&h===el.dataset.was){m.classList.remove("bad","good");m.textContent=limitNote(el.id==="lp_handle"?S.profile:S.people[uidUser],"handle");return}
+  const bad=h?handleProblem(h):"";m.classList.toggle("bad",!!bad);m.classList.toggle("good",!bad&&!!h);
+  m.textContent=bad||(h?(S.mode==="db"?`✓ @${h} is available.`:"✓ Looks good."):"3 to 20 lowercase letters, numbers, dots or underscores. No one else can have it.")});
 document.addEventListener("change",e=>{
   if(e.target.matches?.("[data-cam-upload]")&&e.target.files[0]){const f=e.target.files[0];
     if(f.size>20*1024*1024){toast("That video is over 20 MB. Try a shorter clip.");return}camReview(f)}
@@ -2156,13 +2182,16 @@ document.addEventListener("submit",e=>{
   const f=e.target.dataset.form;if(!f)return;e.preventDefault();
   // Public text goes through the word filter first: profiles and anything posted.
   if(f==="pub"||f==="local-profile"||(f==="write"&&$("#w_post")?.checked)){const words=[...e.target.querySelectorAll("input[type=text],input:not([type]),textarea")].map(x=>x.value).join("\n")+"\n"+((UI.wEdit?.texts||[]).map(t=>t.text).join("\n"));const why=blockedReason(words);if(why){toast(why);return}}
-  if(f==="pub"){const handle=$("#pub_handle").value.trim().replace(/^@/,"");
-    if(handleProblem(handle)){toast(handleProblem(handle));return}
-    const patch={handle,name:$("#pub_name").value.trim(),bio:maskSwears($("#pub_bio").value.trim())},file=UI.pubPhoto||null;UI.pubPhoto=null;
+  if(f==="pub"){const handle=$("#pub_handle").value.trim().replace(/^@/,"").toLowerCase(),name=$("#pub_name").value.trim(),cur=S.people[uidUser];
+    if(handle!==cur?.handle&&handleProblem(handle)){toast(handleProblem(handle));return}
+    const tooSoon=changeProblem(cur,name,handle);if(tooSoon){toast(tooSoon);return}
+    const patch={handle,name,bio:maskSwears($("#pub_bio").value.trim()),...changeStamps(cur,name,handle)},file=UI.pubPhoto||null;UI.pubPhoto=null;
+    UI.pubPrev=cur?{handle:cur.handle,name:cur.name,nameChangedAt:cur.nameChangedAt,handleChangedAt:cur.handleChangedAt}:null;
     const finish=()=>{const isNew=!S.people[uidUser];S.people[uidUser]={...(S.people[uidUser]||{}),...patch};if(isNew)followOfficial();publishProfile();closeSheet();render();toast("Profile saved")};
     if(file&&assets){toast("Uploading picture…");assets.upload(file).then(a=>{patch.photo=a.url;finish()}).catch(()=>{toast("That picture couldn't be uploaded. Try a JPG or PNG.");finish()})}else finish();return}
-  if(f==="local-profile"){const h=$("#lp_handle").value.trim().replace(/^@/,"");if(handleProblem(h)){toast(handleProblem(h));return}
-    S.profile={...S.profile,handle:h,name:$("#lp_name").value.trim()||S.profile.name,bio:maskSwears($("#lp_bio").value.trim()),...(UI.lpPhoto?{photo:UI.lpPhoto}:{})};UI.lpPhoto=null;saveProfile();closeSheet();render();toast("Profile saved");return}
+  if(f==="local-profile"){const h=$("#lp_handle").value.trim().replace(/^@/,"").toLowerCase(),nm=$("#lp_name").value.trim()||S.profile.name;if(h!==S.profile?.handle&&handleProblem(h)){toast(handleProblem(h));return}
+    const tooSoon=changeProblem(S.profile,nm,h);if(tooSoon){toast(tooSoon);return}
+    S.profile={...S.profile,...changeStamps(S.profile,nm,h),handle:h,name:nm,bio:maskSwears($("#lp_bio").value.trim()),...(UI.lpPhoto?{photo:UI.lpPhoto}:{})};UI.lpPhoto=null;saveProfile();closeSheet();render();toast("Profile saved");return}
   if(f==="write"){const lines=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
     const r={id:"own-"+uid(),own:true,caption:$("#w_caption")?.value.trim()||undefined,speed:UI.wSpeed||1,trim:UI.wTrim||undefined,cuts:UI.wCuts||undefined,filter:UI.wFilter!=="none"?UI.wFilter:undefined,mirror:UI.wMirror||undefined,...Object.fromEntries(Object.entries(UI.wEdit||{}).filter(([k,x])=>x!==undefined&&x!==null)),title:$("#w_title").value.trim()||($("#w_caption")?.value.trim()||"").split("\n")[0].slice(0,40)||"Cooking video",cat:$("#w_cat").value,min:r0($("#w_min").value),serv:r0($("#w_serv").value)||1,kcal:r0($("#w_kcal").value),p:r0($("#w_p").value),c:r0($("#w_c").value),f:r0($("#w_f").value),ing:lines("#w_ing"),steps:lines("#w_steps"),tags:[]};
     if(r.kcal&&r.kcal<400)r.tags.push("Under 400");if(r.p>=25)r.tags.push("High protein");r.hue=hashStr(r.title||r.id)%360;
@@ -2175,7 +2204,8 @@ document.addEventListener("submit",e=>{
       if(vid){try{await storeVideo(r,vid)}catch(e){toast("The video couldn't be saved, so it was skipped.")}}
       finish()};
     if((file&&assets)||vid){toast(vid?"Saving video…":"Uploading photo…");up()}else finish();return}
-  if(f==="ob-0"){const h=$("#ob_handle").value.trim().replace(/^@/,"");const bad=handleProblem(h);if(bad){$("#ob_handle_msg").textContent=bad;$("#ob_handle_msg").classList.add("bad");$("#ob_handle").focus();return}UI.ob.d.handle=h;UI.ob.d.name=$("#ob_name").value.trim();UI.ob.d.email=$("#ob_email").value.trim();UI.ob.step=1;render();scrollTo(0,0);return}
+  if(f==="ob-0"){const h=$("#ob_handle").value.trim().replace(/^@/,"").toLowerCase();const bad=handleProblem(h);if(bad){$("#ob_handle_msg").textContent=bad;$("#ob_handle_msg").classList.add("bad");$("#ob_handle").focus();return}
+    const pw=$("#ob_pw");if(pw&&pwProblem(pw.value)){toast(pwProblem(pw.value));pw.focus();return}UI.ob.d.handle=h;UI.ob.d.name=$("#ob_name").value.trim();UI.ob.d.email=$("#ob_email").value.trim();UI.ob.step=1;render();scrollTo(0,0);return}
   if(f==="ob-1"){readOb1(true);UI.ob.step=2;render();scrollTo(0,0);return}
   if(f==="ob-2"){readOb2(true);UI.ob.step=3;render();scrollTo(0,0);return}
   if(f==="new-board"||f==="new-board-save"){const name=$("#nbName").value.trim();if(!name)return;const b={id:"b"+uid(),name,ids:f==="new-board-save"?[e.target.dataset.id]:[]};S.boards=[...S.boards,b];saveBoards();

@@ -9,7 +9,7 @@ import { Row, Screen } from '@/components/screen';
 import { Avatar, FollowCounts, refreshSocial, Verified } from '@/components/social';
 import { Button, Chip, Field, Panel, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
-import { activityNewCount, conversations, ensureSession, saveProfile, socialConfigured } from '@/lib/social';
+import { activityNewCount, conversations, ensureSession, HANDLE_RULE, saveProfile, socialConfigured, typedHandle } from '@/lib/social';
 import { startPost } from '@/lib/recorder';
 import { useSocial } from '@/lib/social-store';
 import { findRecipe, useStore } from '@/lib/store';
@@ -200,7 +200,7 @@ function CreateProfile({ userId, defaultName, error: initialError }: { userId: s
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
   const save = async () => {
-    if (!/^[A-Za-z0-9_.]{3,20}$/.test(handle)) return setError('Handles are 3 to 20 letters, numbers, dots or underscores.');
+    if (!HANDLE_RULE.test(handle)) return setError('Handles are 3 to 20 lowercase letters, numbers, dots or underscores.');
     setBusy(true); setError('');
     try {
       const id = userId ?? (await ensureSession());
@@ -213,7 +213,7 @@ function CreateProfile({ userId, defaultName, error: initialError }: { userId: s
     <Panel>
       <T variant="h3">Create your recipe page</T>
       <T variant="muted">People find you by your handle. Only recipes you post appear on it. Your weight and food log stay private on your phone.</T>
-      <Field label="Handle" value={handle} onChangeText={setHandle} autoCapitalize="none" placeholder="john.doe" />
+      <Field label="Handle" value={handle} onChangeText={(h) => setHandle(typedHandle(h))} autoCapitalize="none" placeholder="john.doe" />
       <Field label="Display name" value={name} onChangeText={setName} />
       <Field label="Bio" value={bio} onChangeText={setBio} maxLength={120} placeholder="Cooking my way to my goal weight" />
       {!!error && <T style={{ color: Colors.warn }}>{error}</T>}

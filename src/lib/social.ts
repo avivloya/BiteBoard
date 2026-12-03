@@ -34,11 +34,15 @@ export async function ensureSession() {
   return anon.user.id;
 }
 
-export const HANDLE_RULE = /^[A-Za-z0-9_.]{3,20}$/;
+/** Usernames are all lowercase: 3 to 20 letters, numbers, dots or underscores. */
+export const HANDLE_RULE = /^[a-z0-9_.]{3,20}$/;
 
-/** A reason the username can't be used, or '' if it's free. Usernames ignore capitals, so "Aviv" and "aviv" clash. */
+/** What to keep from what someone types in a username box: no @, no spaces, and lowercase as they type. */
+export const typedHandle = (h: string) => h.replace(/^@/, '').replace(/\s/g, '').toLowerCase();
+
+/** A reason the username can't be used, or '' if it's free. Only one person can have a username at a time. */
 export async function handleProblem(handle: string, userId?: string | null) {
-  if (!HANDLE_RULE.test(handle)) return 'Use 3 to 20 letters, numbers, dots or underscores.';
+  if (!HANDLE_RULE.test(handle)) return 'Use 3 to 20 lowercase letters, numbers, dots or underscores.';
   if (blockedReason(handle) || maskSwears(handle) !== handle) return "That username isn't allowed. Try another one.";
   if (handle.toLowerCase() === 'chompo') return ''; // reserved; the server only lets the verified official account take it
   if (!supabase) return '';
@@ -55,13 +59,27 @@ export async function saveProfile(userId: string, p: { handle: string; name: str
   const why = blockedReason(`${p.handle} ${p.name} ${p.bio}`);
   if (why) throw new Error(why);
   const isNew = !(await myProfile(userId));
-  const { error } = await db().from('profiles').upsert({ id: userId, ...p, bio: clean(p.bio), updated_at: new Date().toISOString() });
-  if (error) throw new Error(error.code === '23505' ? `@${p.handle} is taken. Try another one.` : error.message);
+  const handle = p.handle.toLowerCase();
+  const { error } = await db().from('profiles').upsert({ id: userId, ...p, handle, bio: clean(p.bio), updated_at: new Date().toISOString() });
+  if (error) throw new Error(error.code === '23505' ? `@${handle} is taken. Try another one.` : error.message);
   // New accounts follow @chompo to start, like TikTok does with its own account. They can unfollow any time.
   if (isNew) {
     const o = await officialAccount().catch(() => null);
     if (o && o.id !== userId) await setFriend(userId, o.id, true).catch(() => {});
   }
+}
+
+/**
+ * When you can next change your name (every 5 days) and username (every 30 days). Null means now.
+ * The database enforces this too (migration 0018); this is just so the screen can say so.
+ */
+export async function nameChangeLimits(userId: string) {
+  const { data } = await db().from('name_changes').select('name_changed_at, handle_changed_at').eq('user_id', userId).eq('source', 'app').maybeSingle();
+  const after = (at: string | null | undefined, days: number) => {
+    const t = at ? Date.parse(at) + days * 86400000 : 0;
+    return t > Date.now() ? new Date(t) : null;
+  };
+  return { nameNext: after(data?.name_changed_at, 5), handleNext: after(data?.handle_changed_at, 30) };
 }
 
 /** The official @chompo account, once it exists. Only a verified profile can hold the name (migration 0008). */

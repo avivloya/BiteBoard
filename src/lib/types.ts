@@ -70,8 +70,11 @@ export type Profile = {
   pace: number;
   units: 'metric' | 'imperial';
   bio?: string;
-  /** username, unique across Chompo */
+  /** username, unique across Chompo and all lowercase */
   handle?: string;
+  /** when the name / username were last changed (ms). Name: once every 5 days, username: once every 30. */
+  nameChangedAt?: number;
+  handleChangedAt?: number;
   /** profile picture on this phone, used before a recipe page exists */
   photo?: string;
 };
