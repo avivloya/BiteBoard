@@ -1,5 +1,5 @@
 /* Pull to reload: pull down at the top of a page and the Chompo spoon spins,
-   then the opening splash shows while the page reloads. */
+   then the opening splash shows (the spoon keeps spinning at the top) while the page reloads. */
 (() => {
   const intro = document.getElementById("intro");
   if (!intro) return;
@@ -14,9 +14,9 @@
 #pullSpoon.back{transition:transform .25s ease,opacity .25s ease}
 #pullSpoon.spin svg{animation:pullSpin .7s linear infinite}
 #intro.reload .intro-in{animation:none}
-#intro.reload .intro-in svg{animation:pullSpin .8s linear infinite}
+#pullSpoon.over{z-index:10000}
 @keyframes pullSpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion: reduce){#pullSpoon.spin svg,#intro.reload .intro-in svg{animation:none}}`;
+@media (prefers-reduced-motion: reduce){#pullSpoon.spin svg{animation:none}}`;
   document.head.appendChild(css);
 
   const spoon = document.createElement("div");
@@ -77,6 +77,7 @@
     spoon.style.transform = `translateY(${PULL * 0.7 - 50}px)`;
     // Let the spoon spin for a moment, then bring back the splash and reload.
     setTimeout(() => {
+      spoon.classList.add("over"); // the spoon keeps spinning at the top, over the splash
       splash.classList.add("reload", "out");
       document.body.appendChild(splash);
       requestAnimationFrame(() => requestAnimationFrame(() => splash.classList.remove("out")));
