@@ -29,10 +29,10 @@ export default function Explore() {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('All');
 
-  useFocusEffect(useCallback(() => {
-    if (!socialConfigured) return;
+  const load = useCallback(() => {
+    if (!socialConfigured) return Promise.resolve();
     setLoading(true);
-    ensureSession()
+    return ensureSession()
       .then(async (id) => {
         const [posts, ids] = await Promise.all([forYouPosts(id), friendIds(id)]);
         useSocial.getState().set({ userId: id, forYou: posts, friendIds: ids });
@@ -40,7 +40,8 @@ export default function Explore() {
       })
       .catch((e) => setError(e instanceof Error ? e.message : 'Could not load posts.'))
       .finally(() => setLoading(false));
-  }, []));
+  }, []);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   // People you follow first, then everyone else, newest first.
   const posts = useMemo(() => [...forYou].sort((a, b) =>
@@ -91,7 +92,7 @@ export default function Explore() {
   );
 
   return (
-    <Screen style={{ gap: 14 }}>
+    <Screen style={{ gap: 14 }} onRefresh={load}>
       {header}
       <TextInput value={q} onChangeText={setQ} placeholder={tr("Search recipes")} placeholderTextColor={Colors.muted} returnKeyType="search"
         style={[ui.input, { borderRadius: 999, backgroundColor: Colors.glass, borderColor: 'transparent' }]} />

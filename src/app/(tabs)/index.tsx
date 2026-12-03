@@ -21,12 +21,13 @@ export default function Home() {
   const days = useStore((s) => s.days);
   const forYou = useSocial((s) => s.forYou);
 
-  useFocusEffect(useCallback(() => {
-    if (!socialConfigured) return;
-    ensureSession()
+  const load = useCallback(() => {
+    if (!socialConfigured) return Promise.resolve();
+    return ensureSession()
       .then(async (id) => useSocial.getState().set({ userId: id, forYou: await forYouPosts(id, 12) }))
       .catch(() => {});
-  }, []));
+  }, []);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const t = totals(days[dayKey()]);
   const left = Math.round(targets.kcal - t.kcal);
@@ -42,7 +43,7 @@ export default function Home() {
   ].slice(0, 8), [forYou, left, meal]);
 
   return (
-    <Screen style={{ gap: 28 }}>
+    <Screen style={{ gap: 28 }} onRefresh={load}>
       <View style={{ gap: 4, marginTop: 8 }}>
         <T variant="muted">{hello}{streak ? ` · ${streak} day streak` : ''}</T>
         <T variant="title">{profile?.name ? profile.name : 'Welcome'}</T>
