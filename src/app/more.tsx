@@ -23,6 +23,7 @@ const GROUPS: { title: string; items: { emoji: string; name: string; sub: string
     { emoji: '🏅', name: 'Badges and XP', sub: 'Levels and streak freezes', href: '/badges' },
     { emoji: '🎬', name: 'Weekly recap', sub: 'Your week as a story', href: '/recap' },
     { emoji: '🎁', name: 'Wrapped', sub: 'Your year in food', href: '/wrapped' },
+    { emoji: '💧', name: 'Weight progress', sub: 'Watch your goal glass empty', href: '/weight-progress' },
     { emoji: '🪞', name: 'Progress photos', sub: 'Before and after', href: '/progress' },
     { emoji: '🙂', name: 'Mood check-in', sub: 'Food and how you feel', href: '/mood' },
     { emoji: '📊', name: 'Share stats', sub: 'A card for your story', href: '/share-stats' },
