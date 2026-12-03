@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { LogToolsButton } from '@/components/log-tools';
 import { Row, Screen } from '@/components/screen';
 import { Button, Panel, Segmented, T } from '@/components/ui';
 import { Colors, Fonts, Radius } from '@/constants/theme';
@@ -82,7 +83,12 @@ export default function Snap() {
 
   return (
     <Screen edges={[]} bg={Colors.surface} style={{ gap: 12 }}>
-      {!result && <T variant="title">Snap a meal</T>}
+      {!result && (
+        <Row style={{ flexWrap: 'nowrap' }}>
+          <T variant="title">Snap a meal</T>
+          <LogToolsButton current="/snap" replace />
+        </Row>
+      )}
 
       <Pressable onPress={() => pick(true)} style={{ borderRadius: Radius.lg, borderWidth: photo ? 0 : 1.5, borderStyle: 'dashed', borderColor: Colors.line, backgroundColor: Colors.surface2, overflow: 'hidden', height: boxHeight, alignItems: 'center', justifyContent: 'center' }}>
         {photo ? <Image source={{ uri: photo.uri }} style={{ width: '100%', height: '100%' }} contentFit="cover" accessibilityLabel="Your meal photo" /> : (
@@ -97,13 +103,6 @@ export default function Snap() {
           <Button title={photo ? 'Retake' : 'Camera'} kind={photo ? 'secondary' : 'primary'} onPress={() => pick(true)} style={{ flex: 1, paddingHorizontal: 8 }} />
           <Button title="Library" onPress={() => pick(false)} style={{ flex: 1, paddingHorizontal: 8 }} />
           <Button title="Barcode" onPress={() => router.push('/scan')} style={{ flex: 1, paddingHorizontal: 8 }} />
-        </Row>
-      )}
-      {!result && (
-        <Row style={{ flexWrap: 'nowrap' }}>
-          <Button title="Live camera" onPress={() => router.replace('/live-snap')} style={{ flex: 1, paddingHorizontal: 8 }} />
-          <Button title="Say it" onPress={() => router.replace('/voice-log')} style={{ flex: 1, paddingHorizontal: 8 }} />
-          <Button title="Fridge" onPress={() => router.replace('/fridge')} style={{ flex: 1, paddingHorizontal: 8 }} />
         </Row>
       )}
       {!isPro && !result && <T variant="muted" style={{ fontSize: 12 }}>{left} free photo scan{left === 1 ? '' : 's'} left this week. Barcodes are always free.</T>}

@@ -450,12 +450,19 @@ PAGES.chefs=()=>{if(CF.rows===null&&!CF.busy)setTimeout(loadChefs,0);const rows=
 const insertAfter=(html,marker,add)=>{const i=html.indexOf(marker);if(i<0)return html;const j=html.indexOf("</div>",i);return j<0?html:html.slice(0,j+6)+add+html.slice(j+6)};
 const QUICK=[["📷","Live camera","Point and see","live"],["🎙️","Say it","Log by voice","voice"],["🤖","What to eat","Coach ideas","coach"],["🗓️","Meal plan","Week + groceries","plan"],["🧊","Fridge scan","Cook what you have","fridge"],["✨","Everything","All the tools","hub"]];
 const qtile=([e,n,s,p])=>`<a class="x-tile" href="#more${p==="hub"?"":"/"+p}"><span class="e">${e}</span><b>${n}</b><small>${s}</small></a>`;
+// Logging tools: a brown screwdriver button at the top of the Tracker and Snap screens opens this list.
+const SCREWDRIVER='<g transform="rotate(45 12 12)"><rect x="9.2" y="1" width="5.6" height="9.5" rx="2.2" fill="currentColor"/><path d="M8.8 11.3h6.4" stroke-width="2.4"/><path d="M12 11.5v8.6" stroke-width="2.6"/><path d="M10.6 21.6h2.8" stroke-width="2"/></g>';
+const TOOLS_BTN=`<button class="x-tools" data-x="tools" aria-label="Logging tools" title="Logging tools">${icon(SCREWDRIVER,24)}</button>`;
+const LOG_TOOLS=[["📸","Snap a meal","Photo, then AI counts it","#snap"],["📷","Live camera","Point at food and see calories","#more/live"],["🎙️","Say it","Tell Chompo what you ate","#more/voice"],["✍️","Quick add","Type the food or calories","manual"],["🍽️","Menu scan","What fits when eating out","#more/menu"],["🥣","Portion guide","See what a portion looks like","#more/portions"]];
+function toolsSheet(){openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Log a meal</h2><p class="note" style="margin:0 0 12px">Pick how you want to log it${UI.day!==todayKey()?` for ${esc(fmtDay(UI.day))}`:""}.</p>
+  <div class="x-list">${LOG_TOOLS.map(([e,n,s,go])=>`<button class="x-row x-toolrow" data-x="tool" data-go="${go}"><span class="x-toolemoji">${e}</span><div class="grow"><b>${n}</b><small class="note" style="display:block">${s}</small></div><span aria-hidden="true">›</span></button>`).join("")}</div></div>`)}
+const _snapV=viewSnap;
+viewSnap=function(){return _snapV().replace('<h1 style="margin-top:6px">Snap a meal</h1>',`<div class="x-titlebar" style="margin-top:6px"><h1>Snap a meal</h1>${TOOLS_BTN}</div>`)};
 const _home=viewHome;
 viewHome=function(){return insertAfter(_home(),'class="home-actions"',`<div class="x-strip" aria-label="Tools">${QUICK.map(qtile).join("")}</div>`)};
 const _today=viewToday;
 viewToday=function(){
-  let h=_today();if(UI.day!==todayKey())return h;
-  h=insertAfter(h,'class="track-actions"',`<div class="row" style="margin-top:-6px"><a class="btn sm" href="#more/voice">🎙️ Say it</a><a class="btn sm" href="#more/live">📷 Live camera</a><a class="btn sm" href="#more/menu">🍽️ Menu</a></div>`);
+  let h=_today().replace("<h1>Tracker</h1>",`<div class="x-titlebar"><h1>Tracker</h1>${TOOLS_BTN}</div>`);if(UI.day!==todayKey())return h;
   const l=meLeft(),x=myXp(),gd=goalDate(),m=E.moods[todayKey()];
   const cards=`<div class="x-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px">
     <a class="x-card" href="#more/coach" style="text-decoration:none;color:inherit"><div class="label">AI coach</div><b>${l.kcal>0?`${r0(l.kcal)} kcal left. See what fits.`:"You've hit today's calories. See light snack ideas."}</b></a>
@@ -555,6 +562,8 @@ document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-x]");if(!el)return;const a=el.dataset.x;
   if(a==="theme"){try{localStorage.setItem("snapspoon:theme",el.dataset.v)}catch(err){}applyTheme();settingsSheet();return}
   if(a==="weight"){weightSheet();return}
+  if(a==="tools"){toolsSheet();return}
+  if(a==="tool"){const go=el.dataset.go;closeSheet();if(go==="manual")manualSheet();else if(location.hash===go)render();else location.hash=go;return}
   if(a==="vsave"){const r=PL.list[+el.dataset.i];if(!r)return;const on=toggleVideo(r);el.setAttribute("aria-pressed",on);el.innerHTML=`${BM(on)}<small>${on?"Saved":"Save"}</small>`;return}
   if(a==="vsave-reel"){const r=(UI.watchList||[]).find(x=>x.id===el.dataset.id);if(!r)return;const on=toggleVideo(r);el.textContent=on?"✓ Saved":"Save";return}
   if(a==="vopen"){openPlayer(E.savedVideos,+el.dataset.i);return}

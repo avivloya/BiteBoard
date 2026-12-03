@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { BiteyAvatar } from '@/components/bitey-avatar';
+import { LogToolsButton } from '@/components/log-tools';
 import { MealResult } from '@/components/meal-result';
 import { MacroBar, Ring } from '@/components/ring';
 import { Row, Screen } from '@/components/screen';
@@ -35,8 +36,11 @@ export default function Today() {
   return (
     <Screen>
       <Row style={{ justifyContent: 'space-between' }}>
-        <View>
-          <T variant="title">{label}</T>
+        <View style={{ flexShrink: 1 }}>
+          <Row style={{ flexWrap: 'nowrap' }}>
+            <T variant="title">{label}</T>
+            <LogToolsButton onQuickAdd={() => setAdding(true)} />
+          </Row>
           <Pressable onPress={() => router.push('/badges')} hitSlop={6}>
             <T variant="muted">🔥 {streak.current} day streak{streak.best > streak.current ? ` · best ${streak.best}` : ''} · Level {myXp().level} ›</T>
           </Pressable>
@@ -51,11 +55,6 @@ export default function Today() {
         <Button title="Snap meal" kind="primary" style={{ flex: 1.3 }} onPress={() => router.push('/snap')} />
         <Button title="Barcode" style={{ flex: 1 }} onPress={() => router.push('/scan')} />
         <Button title={adding ? 'Close' : 'Add'} style={{ flex: 1 }} onPress={() => setAdding((v) => !v)} />
-      </Row>
-      <Row style={{ flexWrap: 'nowrap' }}>
-        <Button title="Live scan" style={{ flex: 1 }} onPress={() => router.push('/live-snap')} />
-        <Button title="Voice" style={{ flex: 1 }} onPress={() => router.push('/voice-log')} />
-        <Button title="More ✦" style={{ flex: 1 }} onPress={() => router.push('/more')} />
       </Row>
       {adding && <Panel><QuickAdd onAdd={(e) => { addEntry({ ...e, src: 'manual' }, day); setAdding(false); }} /></Panel>}
 
