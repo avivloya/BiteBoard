@@ -4,6 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Row, Screen } from '@/components/screen';
 import { Button, Panel, T } from '@/components/ui';
+import { SHOW_WRAPPED } from '@/constants/app';
 import { Colors } from '@/constants/theme';
 import { useExtras } from '@/lib/extras';
 import { useStore } from '@/lib/store';
@@ -47,7 +48,7 @@ export default function Badges() {
           </Animated.View>
         ))}
       </View>
-      <Button title="See my Wrapped" onPress={() => router.push('/wrapped')} />
+      {SHOW_WRAPPED && <Button title="See my Wrapped" onPress={() => router.push('/wrapped')} />}
     </Screen>
   );
 }

@@ -92,7 +92,6 @@ export default function Account() {
           {me && <Button title="Find people" onPress={() => router.push('/people')} />}
         </Row>
         <Row>
-          <Button title="Progress photos" kind="ghost" onPress={() => router.push('/progress')} />
           <Button title="Badges" kind="ghost" onPress={() => router.push('/badges')} />
           <Button title="More ✦" kind="ghost" onPress={() => router.push('/more')} />
         </Row>
