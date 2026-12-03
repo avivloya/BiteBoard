@@ -12,7 +12,6 @@ import { WeightChart } from '@/components/weight-chart';
 import { Colors } from '@/constants/theme';
 import { isImperial } from '@/constants/app';
 import { type MealEstimate, aiConfigured, estimateText } from '@/lib/ai';
-import { useExtras } from '@/lib/extras';
 import { goalDate, niceDate } from '@/lib/goal-date';
 import { fiberGoal, kgToLb } from '@/lib/plan';
 import { dayKey, guessMeal, shiftDay } from '@/lib/dates';
@@ -30,7 +29,6 @@ export default function Today() {
   const t = totals(entries);
   const over = t.kcal > targets.kcal;
   const streak = streakInfo(days);
-  const moodToday = useExtras((x) => !!x.moods[dayKey()]);
   const label = day === dayKey() ? 'Today' : day === shiftDay(dayKey(), -1) ? 'Yesterday' : day;
 
   return (
@@ -72,18 +70,6 @@ export default function Today() {
         </View>
       </Panel>
 
-      {day === dayKey() && !moodToday && new Date().getHours() >= 16 && (
-        <Pressable onPress={() => router.push('/mood')} accessibilityRole="button">
-          <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <T style={{ fontSize: 30 }}>🙂</T>
-            <View style={{ flex: 1 }}>
-              <T variant="h3">How do you feel today?</T>
-              <T variant="muted">A 2-second check-in shows how food affects your mood and energy</T>
-            </View>
-            <T variant="muted">›</T>
-          </Panel>
-        </Pressable>
-      )}
 
       {day === dayKey() && (
         <Pressable onPress={() => router.push('/coach')} accessibilityRole="button">

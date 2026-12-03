@@ -12,5 +12,8 @@ export const DEFAULT_UNITS: 'metric' | 'imperial' = 'imperial';
 /** True when weights should show in lb and heights in ft/in. Use this instead of checking units yourself. */
 export const isImperial = (p?: { units?: 'metric' | 'imperial' } | null) => (p?.units ?? DEFAULT_UNITS) === 'imperial';
 
+/** Wrapped (your year in food) is hidden for now (Aviv 2026-12-03). Set to true to bring it back. */
+export const SHOW_WRAPPED = false;
+
 /** Web page for deleting an account without the app (Google Play asks for one). */
 export const DELETE_URL = 'https://avivloya.github.io/BiteBoard/delete-account.html';
