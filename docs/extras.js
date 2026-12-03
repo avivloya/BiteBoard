@@ -128,8 +128,6 @@ function myXp(){
     ["lost2","📉","First 2 kg","Lose 2 kg (4.4 lb)",lost>=2],
     ["lost5","🌟","Five down","Lose 5 kg (11 lb)",lost>=5],
     ["chef","👩‍🍳","Home chef","Make 3 recipes of your own",recipes>=3],
-    ["photo","🪞","Then and now","Take 2 progress photos",P.length>=2],
-    ["mood","😊","In tune","Check in your mood on 7 days",moods>=7],
   ].map(([id,emoji,title,how,done])=>({id,emoji,title,how,done}));
   return{xp,level,into:xp-floor,size:need,badges};
 }
@@ -160,19 +158,6 @@ function weightSheet(){
     <form data-xform="weight" class="row"><input id="xKg" class="x-input" style="max-width:160px" type="number" step="0.1" min="20" max="700" required value="${v?(imp()?v*2.20462:v).toFixed(1):""}" aria-label="Weight"><span>${imp()?"lb":"kg"}</span><button class="btn primary">Save</button></form>${location.hash==="#more/goal"?"":`<a class="btn ghost sm" href="#more/goal" data-act="close">💧 See your progress</a>`}</div>`);
 }
 
-// ---------- moods ----------
-function moodInsights(){
-  const rows=Object.entries(E.moods).map(([k,m])=>({...m,...totals(k),logged:dayEntries(k).length>0}));
-  const avg=xs=>xs.reduce((a,b)=>a+b,0)/xs.length,out=[],g=S.settings;
-  const cmp=(yes,no,key,what)=>{if(yes.length<3||no.length<3)return;const a=avg(yes.map(r=>r[key])),b=avg(no.map(r=>r[key]));if(Math.abs(a-b)>=.4)out.push(`On days ${what}, your ${key} was ${a>b?"higher":"lower"}: ${a.toFixed(1)} vs ${b.toFixed(1)} out of 5.`)};
-  const L=rows.filter(r=>r.logged);
-  cmp(L.filter(r=>r.p>=g.p*.9),L.filter(r=>r.p<g.p*.9),"energy","you hit your protein");
-  cmp(L.filter(r=>r.kcal<=g.kcal*1.05),L.filter(r=>r.kcal>g.kcal*1.05),"mood","you stayed on target");
-  cmp(L.filter(r=>r.c<100),L.filter(r=>r.c>=100),"energy","with fewer carbs");
-  cmp(rows.filter(r=>r.logged),rows.filter(r=>!r.logged),"mood","you logged your food");
-  return out;
-}
-const FACES=["😞","🙁","😐","🙂","😄"],BOLTS=["🪫","😴","🙂","⚡","🚀"];
 
 // ---------- recap ----------
 function recapSince(from){
@@ -240,10 +225,12 @@ function frame(v,max,q=.7){const s=Math.min(1,max/Math.max(v.videoWidth,v.videoH
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 // ---------- the screens ----------
+// Wrapped (your year in food) is hidden for now (Aviv 2026-12-03). Set to true to bring it back.
+const SHOW_WRAPPED=false;
 const GROUPS=[
   ["Log faster",[["📷","Live camera","Calories as you point","live"],["🎙️","Say it","Log by voice","voice"],["🍽️","Menu scan","What fits when eating out","menu"],["🥣","Portion guide","See what a portion looks like","portions"]]],
   ["Plan and cook",[["🤖","What to eat","AI coach ideas","coach"],["🗓️","Meal plan","A week + grocery list","plan"],["🧊","Fridge scan","Recipes from what you have","fridge"],["🔗","Import recipe","From a link or TikTok","import"]]],
-  ["Progress",[["🏅","Badges and XP","Levels and streak freezes","badges"],["🎬","Weekly recap","Your week as a story","recap"],["🎁","Wrapped","Your year in food","wrapped"],["💧","Weight progress","Watch your goal glass empty","goal"],["🪞","Progress photos","Before and after","progress"],["🙂","Mood check-in","Food and how you feel","mood"],["📊","Share stats","A card for your story","share"],["⚖️","Weight","Weigh-ins and goal date","weight"]]],
+  ["Progress",[["🏅","Badges and XP","Levels and streak freezes","badges"],...(SHOW_WRAPPED?[["🎁","Wrapped","Your year in food","wrapped"]]:[]),["💧","Weight progress","Watch your goal glass empty","goal"],["📊","Share stats","A card for your story","share"],["⚖️","Weight","Weigh-ins and goal date","weight"]]],
   ["Together",[["🏁","Challenges","Leaderboards with friends","challenges"],["🔴","Live classes","Cook along with chefs","classes"],["👩‍🍳","Healthy chefs","Verified creators","chefs"]]],
 ];
 const tile=([e,n,s,p])=>p==="weight"?`<button class="x-tile" data-x="weight"><span class="e">${e}</span><b>${n}</b><small>${s}</small></button>`:`<a class="x-tile" href="#more/${p}"><span class="e">${e}</span><b>${n}</b><small>${s}</small></a>`;
@@ -376,22 +363,12 @@ PAGES.badges=()=>{const x=myXp(),done=x.badges.filter(b=>b.done).length;return `
   <div class="label">${done} of ${x.badges.length} badges</div>
   <div class="x-badges">${x.badges.map(b=>`<div class="x-badge ${b.done?"":"locked"}"><span class="e">${b.emoji}</span><b>${b.title}</b><small>${b.how}</small></div>`).join("")}</div></div>`};
 
-PAGES.recap=()=>{const r=recapSince(shiftDay(todayKey(),-6));return `<div class="x-page">${head("Weekly recap","Your last 7 days as a story.")}
-  <div class="x-card"><div class="row" style="gap:24px"><div><div class="x-big num">${r.days}</div><span class="note">days logged</span></div><div><div class="x-big num">${r.onTarget}</div><span class="note">on target</span></div><div><div class="x-big num">${r.protein}</div><span class="note">g protein</span></div></div></div>
-  <div class="row"><button class="btn primary" data-x="story" data-kind="recap">Play my week</button><button class="btn" data-x="share-card" data-kind="recap">Share a card</button></div></div>`};
-PAGES.wrapped=()=>{const r=recapSince(`${new Date().getFullYear()}-01-01`);return `<div class="x-page">${head(`${new Date().getFullYear()} Wrapped`,"Your year in food: favorites, streaks and progress.")}
+if(SHOW_WRAPPED)PAGES.wrapped=()=>{const r=recapSince(`${new Date().getFullYear()}-01-01`);return `<div class="x-page">${head(`${new Date().getFullYear()} Wrapped`,"Your year in food: favorites, streaks and progress.")}
   ${r.days?`<div class="x-card"><div class="row" style="gap:24px"><div><div class="x-big num">${r.meals}</div><span class="note">meals logged</span></div><div><div class="x-big num">${r.streak.best}</div><span class="note">best streak</span></div></div>${r.top[0]?`<p style="margin:0">Most logged: <b>${esc(r.top[0][0])}</b></p>`:""}</div>
   <div class="row"><button class="btn primary" data-x="story" data-kind="wrapped">Play my Wrapped</button><button class="btn" data-x="share-card" data-kind="wrapped">Share a card</button></div>`:`<div class="empty"><h3>Nothing to wrap yet</h3>Log a few meals and come back.</div>`}</div>`};
 PAGES.share=()=>`<div class="x-page">${head("Share stats","Make an image with your streak and progress for your story or a friend.")}
   <div class="x-card"><div class="row" style="gap:24px"><div><div class="x-big num">🔥 ${streakInfo().n}</div><span class="note">day streak</span></div><div><div class="x-big num">${myXp().level}</div><span class="note">level</span></div></div></div>
-  <div class="row"><button class="btn primary" data-x="share-card" data-kind="recap">Make my card</button><button class="btn" data-x="share-card" data-kind="wrapped">Year card</button></div></div>`;
-
-// Progress photos.
-PAGES.progress=()=>{const ps=[...P].sort((a,b)=>a.at-b.at),a=ps[0],b=ps[ps.length-1];return `<div class="x-page">${head("Progress photos","Take a photo every week or two, same spot and light. Only you can see them.")}
-  <div class="row"><label class="btn primary" for="xProgF">Add a photo</label><input type="file" id="xProgF" data-xfile="progress" accept="image/*" capture="user" hidden></div>
-  ${ps.length>1?`<div class="x-compare" id="xCmp"><img src="${esc(a.url)}" alt="First photo"><img class="after" src="${esc(b.url)}" alt="Latest photo"><div class="line"></div><span style="left:10px">${fmtDay(a.date)}</span><span style="right:10px">${fmtDay(b.date)}</span></div><p class="note" style="margin:0">Drag across the photo to compare.</p>`:""}
-  ${ps.length?`<div class="x-photos">${ps.slice().reverse().map(p=>`<figure><img src="${esc(p.url)}" alt="Progress photo" loading="lazy"><figcaption>${fmtDay(p.date)}${p.kg?` · ${showKg(p.kg)}`:""}</figcaption><button class="rm" data-x="prog-rm" data-id="${esc(p.id)}" aria-label="Delete photo">✕</button></figure>`).join("")}</div>`:`<div class="empty"><h3>No photos yet</h3>Your first photo is your starting point.</div>`}</div>`};
-MOUNT.progress=()=>{};
+  <div class="row"><button class="btn primary" data-x="share-card" data-kind="recap">Make my card</button>${SHOW_WRAPPED?`<button class="btn" data-x="share-card" data-kind="wrapped">Year card</button>`:""}</div></div>`;
 
 // Weight progress: a glass of liquid that drains from your start weight down to your goal weight.
 function weightProg(){
@@ -429,15 +406,6 @@ function goalMount(){const el=$("#xFluid");if(!el)return;cancelAnimationFrame(FL
     back.setAttribute("d",wave(y-amp*.4,234,-ph+1.2));front.setAttribute("d",wave(y,195,ph));if(!still||k<1)FL.raf=requestAnimationFrame(tick)};
   FL.raf=requestAnimationFrame(tick);
 }
-
-// Mood check-ins.
-PAGES.mood=()=>{const m=E.moods[todayKey()]||{},ins=moodInsights(),days=[...Array(14)].map((_,i)=>shiftDay(todayKey(),i-13));
-  return `<div class="x-page">${head("Mood check-in","How you feel, next to what you ate. After a couple of weeks Chompo spots patterns.")}
-  <div class="x-card"><b>How's your mood today?</b><div class="x-faces">${FACES.map((f,i)=>`<button data-x="mood" data-k="mood" data-v="${i+1}" aria-pressed="${m.mood===i+1}" aria-label="Mood ${i+1} of 5">${f}</button>`).join("")}</div>
-    <b>And your energy?</b><div class="x-faces">${BOLTS.map((f,i)=>`<button data-x="mood" data-k="energy" data-v="${i+1}" aria-pressed="${m.energy===i+1}" aria-label="Energy ${i+1} of 5">${f}</button>`).join("")}</div></div>
-  <div class="x-card"><div class="row" style="justify-content:space-between"><h3>Last 2 weeks</h3><span class="note"><i class="dot" style="background:var(--accent)"></i> mood <i class="dot" style="background:var(--carbs)"></i> energy</span></div>
-    <div class="x-dots">${days.map(d=>{const x=E.moods[d]||{};return `<i style="height:${(x.mood||0)*20}%" title="${d}"></i><i class="e" style="height:${(x.energy||0)*20}%"></i>`}).join("")}</div></div>
-  <div class="x-card"><h3>What we noticed</h3>${ins.length?ins.map(t=>`<p style="margin:0">${esc(t)}</p>`).join(""):`<p class="note" style="margin:0">Check in on a few more days (with and without logging) to see patterns.</p>`}</div></div>`};
 
 // Challenges with leaderboards. Each person keeps their own entry in the shared "challenges" list.
 const STARTERS=[{id:"s1",title:"30 days, no soda",about:"Swap soda for water, tea or sparkling water. Check in every day you skip it.",days:30},{id:"s2",title:"Protein at breakfast",about:"Get 25 g of protein before 10am for two weeks.",days:14},{id:"s3",title:"Log every meal",about:"Snap or log every meal for 21 days in a row.",days:21},{id:"s4",title:"10k steps a day",about:"Walk 10,000 steps a day for a month.",days:30}];
@@ -498,10 +466,9 @@ viewHome=function(){return _home()}; // Home has no tools strip; logging tools l
 const _today=viewToday;
 viewToday=function(){
   let h=_today().replace("<h1>Tracker</h1>",`<div class="x-titlebar"><h1>Tracker</h1>${TOOLS_BTN}</div>`);if(UI.day!==todayKey())return h;
-  const l=meLeft(),x=myXp(),gd=goalDate(),m=E.moods[todayKey()];
+  const l=meLeft(),x=myXp(),gd=goalDate();
   const cards=`<div class="x-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px">
     <a class="x-card" href="#more/coach" style="text-decoration:none;color:inherit"><div class="label">AI coach</div><b>${l.kcal>0?`${r0(l.kcal)} kcal left. See what fits.`:"You've hit today's calories. See light snack ideas."}</b></a>
-    ${m?`<a class="x-card" href="#more/mood" style="text-decoration:none;color:inherit"><div class="label">Mood</div><b>${FACES[(m.mood||3)-1]} ${BOLTS[(m.energy||3)-1]} Checked in today</b></a>`:`<a class="x-card" href="#more/mood" style="text-decoration:none;color:inherit"><div class="label">Mood check-in</div><b>How do you feel today? 🙂</b></a>`}
     <a class="x-card" href="#more/goal" style="text-decoration:none;color:inherit"><div class="label">💧 Weight progress${(()=>{const p=weightProg();return p&&p.done>0?` · ${wNum(p.done)} ${wUnit()} ${p.losing?"lost":"gained"}`:""})()}</div><b>${gd?gd.reached?"You've reached your goal weight! 🎉":`At this pace, you'll reach your goal by ${niceDate(gd.date)}.`:"Log your weight 3 times to see when you'll reach your goal."}</b><small class="note">Tap to see your progress</small></a>
     <a class="x-card" href="#more/badges" style="text-decoration:none;color:inherit"><div class="label">Level ${x.level} · ${E.freezes} 🧊</div><div class="x-bar"><i style="width:${x.into/x.size*100}%"></i></div><small class="note num">${x.xp} XP · ${x.badges.filter(b=>b.done).length} badges</small></a></div>`;
   return h.replace('<div id="goalsBox"></div>',cards+'<div id="goalsBox"></div>');
@@ -624,8 +591,6 @@ document.addEventListener("click",async e=>{
   if(a==="cook-listen"){cookListen(!XS.cook.listen);return}
   if(a==="cook-timer"){const x=XS.cook;clearInterval(x.tick);x.left=+el.dataset.m*60;paint();x.tick=setInterval(()=>{x.left--;const b=$('[data-x="cook-timer"]');if(b)b.textContent=`⏱️ ${Math.floor(x.left/60)}:${String(x.left%60).padStart(2,"0")}`;
       if(x.left<=0){clearInterval(x.tick);x.left=0;buzz([300,120,300]);say("Time's up");celebrate("Time's up!","On to the next step.");paint()}},1000);cleanup.push(()=>clearInterval(x.tick));return}
-  if(a==="prog-rm"){if(!confirm("Delete this photo?"))return;P=P.filter(p=>p.id!==el.dataset.id);saveP();paint();return}
-  if(a==="mood"){const k=todayKey(),m={mood:3,energy:3,...(E.moods[k]||{})};m[el.dataset.k]=+el.dataset.v;E.moods={...E.moods,[k]:m};saveE();paint();checkBadges();return}
   if(a==="ch-join"){E.ch.joined={...E.ch.joined,[el.dataset.id]:{at:Date.now(),days:[]}};chSave();paint();toast("You're in. Check in every day!");return}
   if(a==="ch-leave"){if(!confirm("Leave this challenge? Your check-ins are removed."))return;const j={...E.ch.joined};delete j[el.dataset.id];E.ch.joined=j;chSave();paint();return}
   if(a==="ch-check"){const j=E.ch.joined[el.dataset.id],k=todayKey();j.days=j.days.includes(k)?j.days.filter(d=>d!==k):[...j.days,k];chSave();paint();if(j.days.includes(k)){buzz(20);toast("Checked in")}return}
@@ -635,7 +600,6 @@ document.addEventListener("click",async e=>{
 document.addEventListener("change",async e=>{
   const c=e.target.closest("[data-xchk]");if(c){const k=c.dataset.xchk;E.groceryDone=c.checked?[...E.groceryDone,k]:E.groceryDone.filter(x=>x!==k);saveE();c.closest(".x-chk")?.classList.toggle("done",c.checked);return}
   const f=e.target.closest("[data-xfile]");if(!f||!f.files[0])return;const file=f.files[0],kind=f.dataset.xfile;f.value="";
-  if(kind==="progress"){addProgress(file);return}
   const x=XS[kind];if(x.url)URL.revokeObjectURL(x.url);x.url=URL.createObjectURL(file);x.busy=true;x.err=null;x.out=null;x.dishes=null;x.saved=null;paint();
   try{const body=await photoBody(file);
     if(kind==="menu")x.dishes=((await ai({mode:"menu",...body,kcalLeft:meLeft().kcal}))?.dishes)||[];
@@ -658,20 +622,7 @@ document.addEventListener("submit",async e=>{
     if(blockedReason(t+" "+ab)){toast("That has words that aren't allowed on Chompo.");return}
     const c={id:"c-"+uid(),title:t.slice(0,60),about:ab.slice(0,300),days:d,by:ME()};E.ch.made=[...(E.ch.made||[]),c].slice(-20);E.ch.joined={...E.ch.joined,[c.id]:{at:Date.now(),days:[]}};chSave();location.hash="#more/challenge/"+encodeURIComponent(c.id);return}
 });
-// Compare slider for progress photos.
-document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest("#xCmp");if(!c||(e.pointerType==="mouse"&&!e.buttons))return;const r=c.getBoundingClientRect();c.style.setProperty("--cut",Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))+"%")});
-document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest("#xCmp");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--cut",Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))+"%")});
 
-async function addProgress(file){
-  toast("Saving photo…");
-  try{const url=URL.createObjectURL(file),img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
-    const s=Math.min(1,720/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
-    let out=c.toDataURL("image/jpeg",.72);
-    if(assets){try{const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.8));out=(await assets.upload(b)).url}catch(e){}}
-    const last=Object.keys(E.weights).sort().pop();
-    P=[...P,{id:uid(),at:Date.now(),date:todayKey(),url:out,kg:last?E.weights[last]:undefined}].slice(-40);saveP();paint();checkBadges();toast("Photo saved")}
-  catch(e){toast("That photo couldn't be read.")}
-}
 
 render();
 })();
