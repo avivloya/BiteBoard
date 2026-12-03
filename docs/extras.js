@@ -485,7 +485,6 @@ PAGES.chefs=()=>{if(CF.rows===null&&!CF.busy)setTimeout(loadChefs,0);const rows=
 
 // ---------- extra buttons on the existing screens ----------
 const insertAfter=(html,marker,add)=>{const i=html.indexOf(marker);if(i<0)return html;const j=html.indexOf("</div>",i);return j<0?html:html.slice(0,j+6)+add+html.slice(j+6)};
-const QUICK=[["📷","Live camera","Point and see","live"],["🎙️","Say it","Log by voice","voice"],["🤖","What to eat","Coach ideas","coach"],["🗓️","Meal plan","Week + groceries","plan"],["🧊","Fridge scan","Cook what you have","fridge"],["✨","Everything","All the tools","hub"]];
 const qtile=([e,n,s,p])=>`<a class="x-tile" href="#more${p==="hub"?"":"/"+p}"><span class="e">${e}</span><b>${n}</b><small>${s}</small></a>`;
 // Logging tools: a brown screwdriver button at the top of the Tracker and Snap screens opens this list.
 const SCREWDRIVER='<g transform="rotate(45 12 12)"><rect x="9.2" y="1" width="5.6" height="9.5" rx="2.2" fill="currentColor"/><path d="M8.8 11.3h6.4" stroke-width="2.4"/><path d="M12 11.5v8.6" stroke-width="2.6"/><path d="M10.6 21.6h2.8" stroke-width="2"/></g>';
@@ -496,7 +495,7 @@ function toolsSheet(){openSheet(`<div class="inner"><button class="close" data-a
 const _snapV=viewSnap;
 viewSnap=function(){return _snapV().replace('<h1 style="margin-top:6px">Snap a meal</h1>',`<div class="x-titlebar" style="margin-top:6px"><h1>Snap a meal</h1>${TOOLS_BTN}</div>`)};
 const _home=viewHome;
-viewHome=function(){return insertAfter(_home(),'class="home-actions"',`<div class="x-strip" aria-label="Tools">${QUICK.map(qtile).join("")}</div>`)};
+viewHome=function(){return _home()}; // Home has no tools strip; logging tools live behind the screwdriver on the Tracker.
 const _today=viewToday;
 viewToday=function(){
   let h=_today().replace("<h1>Tracker</h1>",`<div class="x-titlebar"><h1>Tracker</h1>${TOOLS_BTN}</div>`);if(UI.day!==todayKey())return h;
