@@ -23,7 +23,14 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.avivloya.chompo"
+      "package": "com.avivloya.chompo",
+      "permissions": [
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.WRITE_WEIGHT",
+        "android.permission.health.WRITE_NUTRITION"
+      ]
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
@@ -93,6 +100,23 @@
               ]
             }
           ]
+        }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Chompo reads your steps, active calories and weight from Apple Health to show how much you moved today and keep your weight trend up to date.",
+          "NSHealthUpdateUsageDescription": "Chompo saves the meals you log (calories, protein, carbs and fat) and your weigh-ins to Apple Health.",
+          "background": false
+        }
+      ],
+      "react-native-health-connect",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
         }
       ],
       "./plugins/with-app-shortcuts"

@@ -13,7 +13,9 @@ import { Segmented, T } from '@/components/ui';
 import { DELETE_URL, isImperial, PRIVACY_URL, SHARE_URL, SUPPORT_EMAIL, TERMS_URL } from '@/constants/app';
 import { Colors, Radius, themePref } from '@/constants/theme';
 import { type SignedIn, signedIn, signOut } from '@/lib/auth';
+import { dayKey } from '@/lib/dates';
 import { useExtras } from '@/lib/extras';
+import { connectHealth, disconnectHealth, healthName, healthSupported, openHealthSettings, useHealth } from '@/lib/health';
 import { kgToLb } from '@/lib/plan';
 import { proConfigured, restore, usePro } from '@/lib/pro';
 import { pushOn, setPushOn } from '@/lib/push';
@@ -41,7 +43,6 @@ const mealSub = () => {
 const soon = (what: string) => Alert.alert(`${what} is coming soon`, 'This will be added before Chompo is in the App Store.');
 const openUrl = (url: string, what: string) => (url ? WebBrowser.openBrowserAsync(url) : soon(what));
 const SUBSCRIPTIONS_URL = Platform.OS === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions';
-const HEALTH_NAME = Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect';
 
 const ftIn = (cm: number) => { const inches = Math.round(cm / 2.54); return `${Math.floor(inches / 12)}′ ${inches % 12}″`; };
 
@@ -58,6 +59,7 @@ export default function Settings() {
   const { faceLock, liveActivity, set: setExtras } = useExtras();
   const [lockName, setLockName] = useState<string | null>(null);
   useEffect(() => { canFaceLock().then(async (ok) => setLockName(ok ? await biometricName() : null)).catch(() => {}); }, []);
+  const health = useHealth();
   const [signin, setSignin] = useState<SignedIn | null>(null);
   useEffect(() => { signedIn().then(setSignin).catch(() => {}); }, [userId]);
 
@@ -75,6 +77,24 @@ export default function Settings() {
     setReminders({ ...reminders, [key]: on });
     await syncReminders();
   };
+
+  const toggleHealth = async (on: boolean) => {
+    if (!on) return disconnectHealth();
+    const r = await connectHealth().catch(() => 'unavailable' as const);
+    if (r === 'needs-app') {
+      Alert.alert('Get Health Connect', 'Your phone needs the free Health Connect app from Google first.', [
+        { text: 'Not now', style: 'cancel' },
+        { text: 'Get it', onPress: () => openHealthSettings() },
+      ]);
+    } else if (r === 'denied') {
+      Alert.alert(`${healthName} is off`, `Allow Chompo in ${healthName} to sync your steps, meals and weight.`);
+    } else if (r === 'unavailable') {
+      Alert.alert(`${healthName} isn't available`, 'This phone or this version of Chompo can’t connect to it.');
+    }
+  };
+  const healthToday = health.on && health.today && health.today.day === dayKey()
+    ? `Today: ${health.today.steps.toLocaleString()} steps · ${health.today.activeKcal} kcal burned`
+    : 'Sync steps, calories burned, meals and weight';
 
   const exportData = () => {
     const { profile: p, targets: t, boards, mine, days, weights } = useStore.getState();
@@ -158,9 +178,16 @@ export default function Settings() {
           right={<View style={{ width: 150 }}><Segmented value={imp ? 'imperial' : 'metric'} onChange={setUnits} options={[{ value: 'imperial', label: 'lb, ft' }, { value: 'metric', label: 'kg, cm' }]} /></View>} />
       </Section>
 
-      {/* Connected apps: the Health thread plugs Apple Health / Health Connect in here. */}
       <Section title="Connected apps" footer="Chompo only reads what you allow, and never sells your health data.">
-        <Item icon="heart" tint={TINTS.red} title={HEALTH_NAME} sub="Sync weight, steps and workouts" value="Coming soon" last />
+        {healthSupported() ? (
+          <>
+            <Item icon="heart" tint={TINTS.red} title={healthName} sub={healthToday} last={!health.on} right={sw(health.on, toggleHealth)} />
+            {health.on && <Item icon="eye" tint={TINTS.slate} title="Choose what Chompo can see" sub={`Open ${healthName}`} onPress={() => openHealthSettings()} last />}
+          </>
+        ) : (
+          <Item icon="heart" tint={TINTS.red} title={Platform.OS === 'web' ? 'Apple Health and Health Connect' : healthName} last
+            sub={Platform.OS === 'web' ? 'Open Chompo on your phone to connect' : 'Works in the App Store and Google Play version of Chompo'} />
+        )}
       </Section>
 
       <Section title="Notifications">
@@ -172,7 +199,7 @@ export default function Settings() {
         <Item icon="bell" tint={TINTS.brown} title="Phone notification settings" onPress={() => Linking.openSettings()} last />
       </Section>
 
-      <Section title="Privacy and security" footer="Your recipe page, posts, videos and who you follow are public. Your weight, food log and goals stay private to you.">
+      <Section title="Privacy and security" footer={`Your recipe page, posts, videos and who you follow are public. Your weight, food log and goals stay private to you${health.on ? `, and in ${healthName} because you connected it` : ''}.`}>
         {lockName
           ? <Item icon="lock" tint={TINTS.slate} title={`Lock with ${lockName}`} sub="Ask when Chompo opens" right={sw(faceLock, async (v) => { if (await unlock().catch(() => false)) setExtras({ faceLock: v }); })} />
           : <Item icon="lock" tint={TINTS.slate} title="App lock" sub="Set up Face ID, Touch ID or a fingerprint on your phone to use this" />}

@@ -17,6 +17,7 @@ import { syncReminders } from '@/lib/reminders';
 import { watchMoments } from '@/lib/moments';
 import { useStore } from '@/lib/store';
 import { syncWidgets } from '@/lib/widgets';
+import { syncHealth } from '@/lib/health';
 
 SplashScreen.preventAutoHideAsync();
 catchCrashes();
@@ -34,6 +35,7 @@ export default function RootLayout() {
     const stopTaps = listenForPushTaps();
     const stopMoments = watchMoments();
     const stopWidgets = syncWidgets();
+    const stopHealth = syncHealth();
     const stopBackup = startBackup();
     // Re-plan the streak saver whenever the food log changes.
     let timer: ReturnType<typeof setTimeout>;
@@ -43,7 +45,7 @@ export default function RootLayout() {
         timer = setTimeout(() => syncReminders().catch(() => {}), 1000);
       }
     });
-    return () => { unsub(); clearTimeout(timer); stopTaps(); stopBackup(); stopMoments(); stopWidgets(); };
+    return () => { unsub(); clearTimeout(timer); stopTaps(); stopBackup(); stopMoments(); stopWidgets(); stopHealth(); };
   }, [hydrated]);
   if (!hydrated) return null;
 
@@ -63,6 +65,7 @@ export default function RootLayout() {
         <Stack.Screen name="people" options={sheet} />
         <Stack.Screen name="follows" options={sheet} />
         <Stack.Screen name="weight" options={sheet} />
+        <Stack.Screen name="weight-progress" options={sheet} />
         <Stack.Screen name="settings" options={sheet} />
         <Stack.Screen name="goals" options={sheet} />
         <Stack.Screen name="edit-profile" options={sheet} />

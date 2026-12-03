@@ -31,15 +31,16 @@ export default function Account() {
   const [page, setPage] = useState<Page>(0);
   const [heights, setHeights] = useState<[number, number]>([0, 0]);
 
-  useFocusEffect(useCallback(() => {
-    if (!socialConfigured) return;
-    ensureSession().then(async (id) => {
+  const load = useCallback(() => {
+    if (!socialConfigured) return Promise.resolve();
+    return ensureSession().then(async (id) => {
       await refreshSocial(id);
       const cs = await conversations(id).catch(() => []);
       useSocial.getState().set({ unread: cs.reduce((n, c) => n + c.unread, 0) });
       activityNewCount(id).then((n) => useSocial.getState().set({ activityNew: n })).catch(() => {});
     }).catch((e) => setError(e.message)).finally(() => setLoading(false));
-  }, []));
+  }, []);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
 
   const go = (p: Page) => { setPage(p); pager.current?.scrollTo({ x: p * width, animated: true }); };
   const measure = (p: Page, h: number) => setHeights((hs) => (hs[p] === h ? hs : (p ? [hs[0], h] : [h, hs[1]])));
@@ -49,7 +50,7 @@ export default function Account() {
   const posts = [...mine].sort((a, b) => Number(!!b.video) - Number(!!a.video));
 
   return (
-    <Screen>
+    <Screen onRefresh={load}>
       <Row style={{ justifyContent: me ? 'space-between' : 'flex-end' }}>
         {me && (
           <Pressable onPress={() => router.push('/inbox')} accessibilityRole="button" accessibilityLabel={unread ? `Inbox, ${unread} new` : 'Inbox'} hitSlop={12}>

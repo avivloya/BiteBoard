@@ -7,6 +7,7 @@ import { Alert, PanResponder, Platform, Pressable, ScrollView, View } from 'reac
 import { Row, Screen } from '@/components/screen';
 import { Button, Panel, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
+import { isImperial } from '@/constants/app';
 import { dayKey } from '@/lib/dates';
 import { type ProgressPhoto, useExtras } from '@/lib/extras';
 import { haptic } from '@/lib/haptics';
@@ -29,7 +30,7 @@ async function keep(uri: string) {
 export default function Progress() {
   const { progress, set } = useExtras();
   const { weights, profile } = useStore();
-  const imperial = profile?.units === 'imperial';
+  const imperial = isImperial(profile);
   const sorted = [...progress].sort((a, b) => a.day.localeCompare(b.day));
   const [pair, setPair] = useState<[string, string] | null>(null);
   const before = sorted.find((p) => p.id === pair?.[0]) ?? sorted[0];

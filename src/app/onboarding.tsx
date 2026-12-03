@@ -68,7 +68,7 @@ export default function Onboarding() {
 
   if (step === 0) {
     return (
-      <Screen style={{ gap: 22, paddingTop: 24 }}>
+      <Screen refreshable={false} style={{ gap: 22, paddingTop: 24 }}>
         <Logo size={44} />
         <LangPicker />
         {progress}
@@ -97,7 +97,7 @@ export default function Onboarding() {
 
   if (step === 1) {
     return (
-      <Screen style={{ gap: 18, paddingTop: 24 }}>
+      <Screen refreshable={false} style={{ gap: 18, paddingTop: 24 }}>
         {progress}
         <View style={{ gap: 8 }}>
           <T variant="title">About you</T>
@@ -141,7 +141,7 @@ export default function Onboarding() {
 
   if (step === 2) {
     return (
-      <Screen style={{ gap: 18, paddingTop: 24 }}>
+      <Screen refreshable={false} style={{ gap: 18, paddingTop: 24 }}>
         {progress}
         <View style={{ gap: 8 }}>
           <T variant="title">Your goal</T>
@@ -181,7 +181,7 @@ export default function Onboarding() {
   const u = (kg: number) => (imp ? `${Math.round(kgToLb(kg))} lb` : `${Math.round(kg * 10) / 10} kg`);
   const when = plan.weeks ? new Date(Date.now() + plan.weeks * 7 * 864e5).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : '';
   return (
-    <Screen style={{ gap: 18, paddingTop: 24 }}>
+    <Screen refreshable={false} style={{ gap: 18, paddingTop: 24 }}>
       {progress}
       <View style={{ gap: 8 }}>
         <T variant="title">{d.name ? `${d.name}, here's your plan` : 'Your plan'}</T>
