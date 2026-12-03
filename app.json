@@ -67,6 +67,15 @@
           "color": "#6B4026"
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Chompo shows your photos and videos inside the app so you can post cooking videos and photo slideshows.",
+          "savePhotosPermission": "Chompo saves your cooking videos to your camera roll when you ask it to.",
+          "preventAutomaticLimitedAccessAlert": true,
+          "granularPermissions": ["photo", "video"]
+        }
+      ],
       "expo-video",
       "expo-apple-authentication",
       [

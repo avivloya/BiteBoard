@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -38,7 +39,7 @@ export default function Chat() {
     try { await sendMessage(userId, id, t); await load(); } catch (e) { setText(t); Alert.alert('Could not send', e instanceof Error ? e.message : ''); }
   };
   const watch = (m: Message) => {
-    if (!m.post?.video) return;
+    if (!m.post?.video && !m.post?.slides?.length) return;
     useSocial.getState().set({ watch: { posts: [{ ...m.post, kcal: 0, p: 0, c: 0, f: 0, min: 0, serv: 1, cat: 'Dinner', tags: [], ing: [], steps: [] } as Recipe], index: 0 } });
     router.push('/watch');
   };
@@ -65,6 +66,7 @@ export default function Chat() {
                 {m.post && (
                   <Pressable onPress={() => watch(m)} style={s.post} accessibilityRole="button" accessibilityLabel="Watch video">
                     {!!m.post.video && <View style={s.thumb}><RecipeVideo uri={m.post.video} controls={false} muted filter={m.post.filter} style={{ flex: 1 }} /></View>}
+                    {!m.post.video && !!m.post.slides?.[0] && <View style={s.thumb}><Image source={{ uri: m.post.slides[0] }} style={{ flex: 1 }} contentFit="cover" /></View>}
                     <View style={{ flex: 1 }}>
                       {!!m.post.by && <T style={{ fontWeight: '700', color: me ? Colors.accentInk : Colors.ink }}>@{m.post.by}</T>}
                       <T style={{ color: me ? Colors.accentInk : Colors.ink }} numberOfLines={2}>{m.post.title || m.post.caption || 'Cooking video'}</T>

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { RecipeVideo } from '@/components/recipe-video';
+import { Slideshow } from '@/components/slideshow';
 import { Row } from '@/components/screen';
 import { confirmBlock, Option, ReportSheet, Sheet } from '@/components/safety';
 import { Avatar, Verified } from '@/components/social';
@@ -70,8 +71,12 @@ export default function Watch() {
     const author = r.byId ? people[r.byId] : undefined;
     return (
       <View style={{ width, height, backgroundColor: '#120C07' }}>
-        <RecipeVideo uri={r.video!} autoPlay active={i === current && !paused && !sheet} muted={false} controls={false} speed={r.speed} trim={r.trim} cuts={r.cuts} filter={r.filter} music={r.music} mvol={r.mvol} ovol={r.ovol} texts={r.texts} style={StyleSheet.absoluteFill} />
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => setPaused(!paused)} accessibilityLabel={paused ? 'Play' : 'Pause'} />
+        {r.slides?.length ? (
+          <Slideshow slides={r.slides} autoPlay active={i === current && !paused && !sheet} music={r.music} mvol={r.mvol} texts={r.texts} style={StyleSheet.absoluteFill} onPress={() => setPaused(!paused)} />
+        ) : <>
+          <RecipeVideo uri={r.video!} autoPlay active={i === current && !paused && !sheet} muted={false} controls={false} speed={r.speed} trim={r.trim} cuts={r.cuts} filter={r.filter} music={r.music} mvol={r.mvol} ovol={r.ovol} texts={r.texts} style={StyleSheet.absoluteFill} />
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setPaused(!paused)} accessibilityLabel={paused ? 'Play' : 'Pause'} />
+        </>}
         {paused && i === current && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}><Icon d="M8 5v14l11-7z" fill="rgba(255,255,255,0.85)" color="rgba(255,255,255,0.85)" size={54} /></View>}
         <View pointerEvents="none" style={s.shade} />
 

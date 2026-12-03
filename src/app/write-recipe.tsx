@@ -1,14 +1,17 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, Switch, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
 
 import { RecipeVideo } from '@/components/recipe-video';
 import { Row, Screen } from '@/components/screen';
-import { Button, Field, Segmented, T } from '@/components/ui';
+import { Slideshow } from '@/components/slideshow';
+import { Button, Chip, Field, Segmented, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { tr } from '@/lib/i18n';
-import { deleteRecipePhoto, pickRecipePhoto, pickRecipeVideo } from '@/lib/photos';
+import { openGallery, slidesFromParam } from '@/lib/gallery';
+import { deleteRecipePhoto, pickRecipePhoto } from '@/lib/photos';
+import { SOUNDS } from '@/lib/sounds';
 import { cutsFromParam, type Filmed, filmVideo, textsFromParam } from '@/lib/recorder';
 import { setShared } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
@@ -18,37 +21,41 @@ import { blockedReason } from '@/lib/moderation';
 
 /** The post screen after filming: caption next to the video, then the recipe details. */
 export default function WriteRecipe() {
-  const params = useLocalSearchParams<{ video?: string; speed?: string; start?: string; end?: string; filter?: Filmed['filter']; cuts?: string; music?: string; mvol?: string; ovol?: string; texts?: string; cover?: string }>();
+  const params = useLocalSearchParams<{ video?: string; speed?: string; start?: string; end?: string; filter?: Filmed['filter']; cuts?: string; music?: string; mvol?: string; ovol?: string; texts?: string; cover?: string; slides?: string }>();
   const { addRecipe, setPhoto } = useStore();
   const [photo, setPhotoUri] = useState<string | null>(null);
   const [video, setVideo] = useState<Filmed | null>(params.video ? { uri: params.video, speed: Number(params.speed) || 1, trim: params.end ? [Number(params.start) || 0, Number(params.end)] : undefined, filter: params.filter, cuts: cutsFromParam(params.cuts),
     music: params.music || undefined, mvol: params.mvol ? Number(params.mvol) : undefined, ovol: params.ovol ? Number(params.ovol) : undefined, texts: textsFromParam(params.texts), cover: params.cover || undefined } : null);
+  // A photo slideshow plays its photos with a Chompo sound.
+  const [slides, setSlides] = useState<string[] | null>(slidesFromParam(params.slides) ?? null);
+  const [slideMusic, setSlideMusic] = useState<string | undefined>(params.slides ? params.music || 'sunny' : undefined);
+  const hasMedia = !!video || !!slides;
   const { userId, me } = useSocial();
   const canPost = !!(userId && me);
   const [post, setPost] = useState(true);
   const [caption, setCaption] = useState('');
   const [title, setTitle] = useState('');
   const [cat, setCat] = useState<Meal>('Dinner');
-  const [n, setN] = useState({ min: params.video ? '' : '20', serv: '2', kcal: '', p: '', c: '', f: '' });
+  const [n, setN] = useState({ min: params.video || params.slides ? '' : '20', serv: '2', kcal: '', p: '', c: '', f: '' });
   const [ing, setIng] = useState('');
   const [steps, setSteps] = useState('');
   const lines = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
   // A video post only needs the video; the recipe is optional. A recipe without a video needs the basics.
-  const valid = video ? true : title.trim() && Number(n.kcal) > 0 && lines(ing).length && lines(steps).length;
+  const valid = hasMedia ? true : title.trim() && Number(n.kcal) > 0 && lines(ing).length && lines(steps).length;
   const [more, setMore] = useState(false);
 
   const save = () => {
     const kcal = Number(n.kcal) || 0, p = Number(n.p) || 0;
-    const name = title.trim() || caption.trim().split('\n')[0].slice(0, 40) || 'Cooking video';
+    const name = title.trim() || caption.trim().split('\n')[0].slice(0, 40) || (slides ? 'Photo slideshow' : 'Cooking video');
     const tags = [kcal > 0 && kcal < 400 && 'Under 400', p >= 25 && 'High protein'].filter((x): x is string => !!x);
     const shared = canPost && post;
     const why = shared && blockedReason([name, caption, ing, steps, ...(video?.texts ?? []).map((t) => t.text)].join('\n'));
     if (why) return Alert.alert('Change a few words', why);
     const id = addRecipe({
       own: true, shared, posted: shared ? Date.now() : undefined, title: name, caption: caption.trim() || undefined, cat,
-      min: Number(n.min) || (video ? 0 : 20), serv: Number(n.serv) || 1, kcal, p, c: Number(n.c) || 0, f: Number(n.f) || 0, tags, ing: lines(ing), steps: lines(steps),
+      min: Number(n.min) || (hasMedia ? 0 : 20), serv: Number(n.serv) || 1, kcal, p, c: Number(n.c) || 0, f: Number(n.f) || 0, tags, ing: lines(ing), steps: lines(steps),
       video: video?.uri, speed: video?.speed, trim: video?.trim, cuts: video?.cuts, filter: video?.filter,
-      music: video?.music, mvol: video?.mvol, ovol: video?.ovol, texts: video?.texts, cover: video?.cover,
+      slides: slides ?? undefined, music: video ? video.music : slideMusic, mvol: video ? video.mvol : slideMusic ? 0.8 : undefined, ovol: video?.ovol, texts: video?.texts, cover: video?.cover,
     });
     if (photo) setPhoto(id, photo);
     if (shared && userId) {
@@ -82,6 +89,13 @@ export default function WriteRecipe() {
               <T style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Remove</T>
             </Pressable>
           </View>
+        ) : slides ? (
+          <View style={{ width: 112, height: 190, borderRadius: Radius.md, overflow: 'hidden' }}>
+            <Slideshow slides={slides} autoPlay music={slideMusic} dots={false} style={{ flex: 1 }} />
+            <Pressable onPress={() => { slides.forEach((u) => deleteRecipePhoto(u)); setSlides(null); }} style={{ position: 'absolute', bottom: 6, left: 6, right: 6, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center' }}>
+              <T style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Remove</T>
+            </Pressable>
+          </View>
         ) : (
           <Pressable onPress={choosePhoto} accessibilityLabel={photo ? 'Change photo' : 'Add a photo'}
             style={{ width: 112, height: 190, borderRadius: Radius.md, overflow: 'hidden', backgroundColor: Colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
@@ -89,15 +103,28 @@ export default function WriteRecipe() {
           </Pressable>
         )}
       </Row>
-      {!video && (
+      {slides && (
+        <View style={{ gap: 8 }}>
+          <T variant="label">Sound</T>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <Chip label="No sound" selected={!slideMusic} onPress={() => setSlideMusic(undefined)} />
+            {SOUNDS.map((x) => <Chip key={x.id} label={`♪ ${x.name}`} selected={slideMusic === x.id} onPress={() => setSlideMusic(x.id)} />)}
+          </ScrollView>
+        </View>
+      )}
+      {!hasMedia && (
         <Row>
           <Button title="Film a video" kind="primary" onPress={async () => { const v = await filmVideo(); if (v) setVideo(v); }} />
-          <Button title="Upload one" onPress={async () => { const uri = await pickRecipeVideo(); if (uri) setVideo({ uri, speed: 1 }); }} />
+          <Button title="Camera roll" onPress={async () => {
+            const g = await openGallery({ photos: true });
+            if (g?.kind === 'video') setVideo({ uri: g.uri, speed: 1 });
+            else if (g) { setSlides(g.uris); setSlideMusic('sunny'); }
+          }} />
         </Row>
       )}
-      {video && !more && <Button title="+ Add the recipe (optional)" kind="ghost" onPress={() => setMore(true)} />}
+      {hasMedia && !more && <Button title="+ Add the recipe (optional)" kind="ghost" onPress={() => setMore(true)} />}
 
-      {(!video || more) && <>
+      {(!hasMedia || more) && <>
       <T variant="label">Recipe</T>
       <Field label="Recipe name" value={title} onChangeText={setTitle} placeholder={tr("Mom's lentil salad")} />
       <Segmented value={cat} onChange={setCat} options={MEALS.map((m) => ({ value: m, label: m }))} />

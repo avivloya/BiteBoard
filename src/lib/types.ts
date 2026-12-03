@@ -35,6 +35,8 @@ export type Recipe = {
   ovol?: number;
   /** words placed on the video */
   texts?: VideoText[];
+  /** a photo slideshow post: the photos, played with `music` (files on this phone, web links for posts) */
+  slides?: string[];
   /** the cover frame picked in the editor */
   cover?: string;
   /** short text shown with the post, like a TikTok caption */

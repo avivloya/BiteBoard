@@ -47,7 +47,7 @@ export default function Account() {
 
   const name = me?.name || profile?.name || 'You';
   const bio = me?.bio || profile?.bio || '';
-  const posts = [...mine].sort((a, b) => Number(!!b.video) - Number(!!a.video));
+  const posts = [...mine].sort((a, b) => Number(!!(b.video || b.slides?.length)) - Number(!!(a.video || a.slides?.length)));
 
   return (
     <Screen onRefresh={load}>
@@ -129,9 +129,9 @@ function Posts({ recipes }: { recipes: Recipe[] }) {
       </Pressable>
       {recipes.map((r) => (
         <Pressable key={r.id} onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })} style={styles.tile} accessibilityLabel={`${r.title}${r.video ? ', video' : ''}`}>
-          {r.cover ? <Image source={{ uri: r.cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
-          {r.video && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>}
-          {r.shared && !r.video && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>Posted</T></View>}
+          {r.cover || r.slides?.[0] ? <Image source={{ uri: r.cover ?? r.slides![0] }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
+          {(r.video || !!r.slides?.length) && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>}
+          {r.shared && !r.video && !r.slides?.length && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>Posted</T></View>}
         </Pressable>
       ))}
     </View>
@@ -163,7 +163,7 @@ function Saved() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 3, borderRadius: Radius.md, overflow: 'hidden' }}>
           {videos.map((r, i) => (
             <Pressable key={r.id} onPress={() => watch(i)} style={styles.tile} accessibilityLabel={`${r.title || 'Cooking video'}, video`}>
-              {r.cover ? <Image source={{ uri: r.cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
+              {r.cover || r.slides?.[0] ? <Image source={{ uri: r.cover ?? r.slides![0] }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
               <View style={styles.mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>
             </Pressable>
           ))}

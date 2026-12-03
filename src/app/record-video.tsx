@@ -14,7 +14,8 @@ import { Button, T } from '@/components/ui';
 import { TextChip } from '@/components/video-texts';
 // Camera and video screens are always dark, so they keep the light-theme cream accents.
 import { LightColors as Colors } from '@/constants/theme';
-import { keepVideo, pickRecipeVideo } from '@/lib/photos';
+import { openGallery } from '@/lib/gallery';
+import { keepVideo } from '@/lib/photos';
 import { tr } from '@/lib/i18n';
 import { cutsToParam, type Filmed, finishFilming } from '@/lib/recorder';
 import { SOUNDS, soundName } from '@/lib/sounds';
@@ -109,7 +110,15 @@ export default function RecordVideo() {
     } else router.back();
   };
   const review = (u: string, secs: number) => { if (!secs) { setClips([]); setCuts([]); } setUri(u); setPanel(null); setPhase('review'); };
-  const upload = async () => { const u = await pickRecipeVideo(); if (u) review(u, 0); };
+  // Chompo's own camera roll. A new post can also pick photos for a slideshow with a sound.
+  const upload = async () => {
+    const g = await openGallery({ photos: !!post });
+    if (!g) return;
+    if (g.kind === 'video') return review(g.uri, 0);
+    done.current = true;
+    finishFilming(null);
+    router.replace({ pathname: '/write-recipe', params: { slides: JSON.stringify(g.uris), music: 'sunny' } });
+  };
 
   const canPause = !!ref.current?.getSupportedFeatures().toggleRecordingAsyncAvailable;
   const live = phase === 'recording' || phase === 'paused';

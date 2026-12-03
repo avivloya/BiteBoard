@@ -4,6 +4,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import { RecipeArt } from '@/components/plate';
 import { RecipeVideo } from '@/components/recipe-video';
+import { Slideshow } from '@/components/slideshow';
 import { Row, Screen } from '@/components/screen';
 import { BackButton, Button, Chip, Field, Panel, Segmented, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
@@ -12,7 +13,8 @@ import { setShared, socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
 import { findRecipe, useStore } from '@/lib/store';
 import { MEALS, type Meal } from '@/lib/types';
-import { deleteRecipePhoto, pickRecipePhoto, pickRecipeVideo } from '@/lib/photos';
+import { openGallery } from '@/lib/gallery';
+import { deleteRecipePhoto, pickRecipePhoto } from '@/lib/photos';
 import { type Filmed, filmVideo } from '@/lib/recorder';
 
 export default function RecipeScreen() {
@@ -53,10 +55,11 @@ export default function RecipeScreen() {
 
   // Same for the cooking video.
   const changeVideo = async (how: 'film' | 'upload' | null) => {
-    const picked = how === 'film' ? await filmVideo() : how === 'upload' ? await pickRecipeVideo().then((uri): Filmed | null => (uri ? { uri, speed: 1 } : null)) : null;
+    const picked = how === 'film' ? await filmVideo() : how === 'upload' ? await openGallery({ photos: false }).then((g): Filmed | null => (g?.kind === 'video' ? { uri: g.uri, speed: 1 } : null)) : null;
     if (how && !picked) return;
     deleteRecipePhoto(recipe.video ?? undefined);
-    const patch = { video: picked?.uri ?? null, speed: picked?.speed ?? 1, trim: picked?.trim, cuts: picked?.cuts, filter: picked?.filter };
+    recipe.slides?.forEach((u) => deleteRecipePhoto(u));
+    const patch = { slides: undefined, video: picked?.uri ?? null, speed: picked?.speed ?? 1, trim: picked?.trim, cuts: picked?.cuts, filter: picked?.filter };
     updateRecipe(recipe.id, patch);
     if (recipe.shared && userId) {
       await setShared(userId, { ...recipe, ...patch }, true, useStore.getState().photos[recipe.id]).catch((e) => Alert.alert('Could not update your post', e instanceof Error ? e.message : ''));
@@ -71,7 +74,7 @@ export default function RecipeScreen() {
     <Screen edges={[]} bg={Colors.surface} style={{ padding: 0, gap: 0 }} back={false}>
       <BackButton style={{ marginHorizontal: 20, marginVertical: 10 }} />
       {/* A video post shows the video at the top, with no picture above it. */}
-      {!recipe.video && <View>
+      {!recipe.video && !recipe.slides?.length && <View>
         <RecipeArt recipe={recipe} style={{ height: 300 }} />
         {own && (
           <Row style={{ position: 'absolute', left: 16, bottom: 16 }}>
@@ -81,6 +84,7 @@ export default function RecipeScreen() {
         )}
       </View>}
       {recipe.video && <RecipeVideo uri={recipe.video} speed={recipe.speed} trim={recipe.trim} cuts={recipe.cuts} filter={recipe.filter} music={recipe.music} mvol={recipe.mvol} ovol={recipe.ovol} texts={recipe.texts} style={{ height: 420 }} />}
+      {!recipe.video && !!recipe.slides?.length && <Slideshow slides={recipe.slides} autoPlay music={recipe.music} mvol={recipe.mvol} texts={recipe.texts} style={{ height: 420 }} />}
       <View style={{ padding: 20, gap: 18 }}>
         <View style={{ gap: 4 }}>
           {!!facts && <T variant="muted">{facts}</T>}
@@ -149,7 +153,7 @@ export default function RecipeScreen() {
           <Row>
             <Button title={recipe.video ? 'Film a new video' : 'Film a cooking video'} kind="primary" onPress={() => changeVideo('film')} />
             <Button title="Upload one" onPress={() => changeVideo('upload')} />
-            {recipe.video && <Button title="Remove video" kind="ghost" onPress={() => changeVideo(null)} />}
+            {(recipe.video || !!recipe.slides?.length) && <Button title={recipe.video ? 'Remove video' : 'Remove slideshow'} kind="ghost" onPress={() => changeVideo(null)} />}
           </Row>
         )}
 

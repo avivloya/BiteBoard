@@ -66,8 +66,8 @@ export default function Search() {
     return pool.filter((r) => tagOnly ? tagsOf(r).some((x) => x.startsWith(term))
       : `${r.title} ${r.caption ?? ''} ${r.by ?? ''} ${r.ing.join(' ')} ${tagsOf(r).join(' ')}`.toLowerCase().includes(term));
   }, [pool, term, tagOnly, atOnly]);
-  const videos = found.filter((r) => r.video);
-  const recipes = found.filter((r) => !r.video || r.kcal > 0);
+  const videos = found.filter((r) => r.video || r.slides?.length);
+  const recipes = found.filter((r) => (!r.video && !r.slides?.length) || r.kcal > 0);
   const tags = useMemo(() => {
     const n: Record<string, number> = {};
     for (const r of pool) for (const x of tagsOf(r)) if (!term || x.includes(term)) n[x] = (n[x] ?? 0) + 1;
@@ -95,7 +95,7 @@ export default function Search() {
     <View style={s.grid}>
       {list.map((r, i) => (
         <Pressable key={`${r.byId ?? ''}:${r.id}`} onPress={() => watch(i)} style={s.vid} accessibilityRole="button" accessibilityLabel={r.caption || r.title}>
-          {r.cover ? <Image source={{ uri: r.cover }} style={{ flex: 1 }} contentFit="cover" /> : <RecipeVideo uri={r.video!} controls={false} muted speed={r.speed} filter={r.filter} style={{ flex: 1 }} />}
+          {r.cover || r.slides?.[0] ? <Image source={{ uri: r.cover ?? r.slides![0] }} style={{ flex: 1 }} contentFit="cover" /> : <RecipeVideo uri={r.video!} controls={false} muted speed={r.speed} filter={r.filter} style={{ flex: 1 }} />}
           <View style={s.vidInfo}>{!!r.by && <T style={s.vidText}>@{r.by}</T>}<T style={[s.vidText, { fontWeight: '700' }]} numberOfLines={1}>{r.caption || r.title}</T></View>
         </Pressable>
       ))}

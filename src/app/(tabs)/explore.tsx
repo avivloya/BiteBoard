@@ -46,7 +46,7 @@ export default function Explore() {
   // People you follow first, then everyone else, newest first.
   const posts = useMemo(() => [...forYou].sort((a, b) =>
     Number(friends.includes(b.byId ?? '')) - Number(friends.includes(a.byId ?? '')) || (b.posted ?? 0) - (a.posted ?? 0)), [forYou, friends]);
-  const reels = useMemo(() => [...posts, ...mine.filter((r) => r.shared)].filter((r) => r.video), [posts, mine]);
+  const reels = useMemo(() => [...posts, ...mine.filter((r) => r.shared)].filter((r) => r.video || r.slides?.length), [posts, mine]);
 
   const term = q.trim().toLowerCase();
   const recipes = useMemo(() => [...posts, ...mine.filter((r) => !r.shared), ...LIBRARY].filter(

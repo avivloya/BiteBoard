@@ -4,6 +4,7 @@ import { FlatList, Pressable, View } from 'react-native';
 
 import { RecipeVideo } from '@/components/recipe-video';
 import { Row } from '@/components/screen';
+import { Slideshow } from '@/components/slideshow';
 import { Avatar, Verified } from '@/components/social';
 import { Button, T } from '@/components/ui';
 import { Radius } from '@/constants/theme';
@@ -22,10 +23,16 @@ export function Reels({ posts }: { posts: Recipe[] }) {
   const item = useCallback(({ item: r }: { item: Recipe }) => (
     <View style={{ height, paddingBottom: 12 }}>
       <View style={{ flex: 1, borderRadius: Radius.lg, overflow: 'hidden', backgroundColor: '#000' }}>
-        <RecipeVideo uri={r.video!} autoPlay active={r.id === current} muted={muted} controls={false} speed={r.speed} trim={r.trim} cuts={r.cuts} filter={r.filter} music={r.music} mvol={r.mvol} ovol={r.ovol} texts={r.texts} style={{ flex: 1 }} />
-        {/* Tap the video to watch full screen with likes, comments and sharing. */}
-        <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} accessibilityRole="button" accessibilityLabel="Watch full screen"
-          onPress={() => { useSocial.getState().set({ watch: { posts, index: posts.findIndex((p) => p.id === r.id) } }); router.push('/watch'); }} />
+        {r.slides?.length ? (
+          // A photo slideshow: swipe the photos, tap one to watch full screen.
+          <Slideshow slides={r.slides} autoPlay active={r.id === current} muted={muted} music={r.music} mvol={r.mvol} texts={r.texts} style={{ flex: 1 }}
+            onPress={() => { useSocial.getState().set({ watch: { posts, index: posts.findIndex((p) => p.id === r.id) } }); router.push('/watch'); }} />
+        ) : <>
+          <RecipeVideo uri={r.video!} autoPlay active={r.id === current} muted={muted} controls={false} speed={r.speed} trim={r.trim} cuts={r.cuts} filter={r.filter} music={r.music} mvol={r.mvol} ovol={r.ovol} texts={r.texts} style={{ flex: 1 }} />
+          {/* Tap the video to watch full screen with likes, comments and sharing. */}
+          <Pressable style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} accessibilityRole="button" accessibilityLabel="Watch full screen"
+            onPress={() => { useSocial.getState().set({ watch: { posts, index: posts.findIndex((p) => p.id === r.id) } }); router.push('/watch'); }} />
+        </>}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, gap: 6, backgroundColor: 'rgba(0,0,0,0.35)' }}>
           {r.byId && (
             <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: r.byId! } })} accessibilityRole="link">
