@@ -25,7 +25,7 @@ import { useSocial } from '@/lib/social-store';
 import { aiLeft, useStore } from '@/lib/store';
 import type { Reminders } from '@/lib/types';
 import { setThemePref } from '@/lib/theme-pref';
-import { widgetsSupported } from '@/lib/widgets';
+import { liveActivitySupported } from '@/lib/widgets';
 
 const REMINDERS: { key: keyof Reminders; title: string; sub: string; icon: IconName }[] = [
   { key: 'meals', title: 'Meal reminders', sub: 'Breakfast 8:30, lunch 12:30, dinner 6:30', icon: 'clock' },
@@ -228,8 +228,8 @@ export default function Settings() {
           </View>
           <LangPicker />
         </View>
-        {widgetsSupported() && <Item icon="grid" tint={TINTS.brown} title="Lock Screen and Dynamic Island" sub="Show calories left live while you track today" right={sw(liveActivity, (v) => setExtras({ liveActivity: v }))} />}
-        <Item icon="grid" tint={TINTS.caramel} title="Home Screen widgets" sub={Platform.OS === 'ios' ? 'Touch and hold your Home Screen, tap Edit, then Add Widget and pick Chompo' : 'Coming to Android soon'} />
+        {liveActivitySupported() && <Item icon="grid" tint={TINTS.brown} title="Lock Screen and Dynamic Island" sub="Show calories left live while you track today" right={sw(liveActivity, (v) => setExtras({ liveActivity: v }))} />}
+        <Item icon="grid" tint={TINTS.caramel} title="Home Screen widgets" sub={Platform.OS === 'ios' ? 'Calories left, goal weight and streak. Touch and hold your Home Screen, tap Edit, then Add Widget and pick Chompo' : 'Calories left, goal weight and streak. Touch and hold your Home Screen, tap Widgets, then pick Chompo'} />
         <Item icon="mic" tint={TINTS.olive} title={Platform.OS === 'ios' ? 'Siri shortcuts' : 'Assistant shortcuts'} sub="Log a meal or check calories by voice" onPress={() => router.push('/shortcuts')} last />
       </Section>
 
