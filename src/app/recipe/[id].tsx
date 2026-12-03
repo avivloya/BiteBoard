@@ -5,7 +5,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { RecipeArt } from '@/components/plate';
 import { RecipeVideo } from '@/components/recipe-video';
 import { Row, Screen } from '@/components/screen';
-import { Button, Chip, Field, Panel, Segmented, T } from '@/components/ui';
+import { BackButton, Button, Chip, Field, Panel, Segmented, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { guessMeal } from '@/lib/dates';
 import { setShared, socialConfigured } from '@/lib/social';
@@ -68,7 +68,8 @@ export default function RecipeScreen() {
   const facts = [hasRecipe && recipe.cat, recipe.min > 0 && `${recipe.min} min`, hasRecipe && `${recipe.serv} serving${recipe.serv > 1 ? 's' : ''}`, recipe.ai && 'Created with AI'].filter(Boolean).join(' · ');
 
   return (
-    <Screen edges={[]} bg={Colors.surface} style={{ padding: 0, gap: 0 }}>
+    <Screen edges={[]} bg={Colors.surface} style={{ padding: 0, gap: 0 }} back={false}>
+      <BackButton style={{ marginHorizontal: 20, marginVertical: 10 }} />
       {/* A video post shows the video at the top, with no picture above it. */}
       {!recipe.video && <View>
         <RecipeArt recipe={recipe} style={{ height: 300 }} />

@@ -100,6 +100,7 @@ main .wrap{padding-block:28px 64px}
 .btn.ghost:hover{color:var(--ink);background:var(--surface-2)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.sm{padding:6px 12px;font-size:13px}
+.btn.back{color:var(--ink);font-weight:700;font-size:15px}
 
 .search{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .search input{flex:1 1 auto;min-width:0;border:1px solid transparent;background:color-mix(in srgb,var(--surface) 70%,transparent);border-radius:999px;padding:13px 20px}
@@ -917,7 +918,7 @@ function viewActivity(){const items=activity(),read=actRead();socSet("activity-r
       <span><b>@${esc(p.handle)}</b>${vb(x.by,p.handle)} ${actText[x.type]}${x.text?` <q data-notr>${esc(x.text)}</q>`:""} <small class="note">${x.at?ago(x.at):""}</small></span>
       ${x.type==="follow"&&!S.friends.includes(x.by)?`<i class="btn sm primary" data-friend="${esc(x.by)}">Follow back</i>`:post?.cover?`<img class="act-thumb" src="${esc(post.cover)}" alt="">`:""}</button>`};
   const today=items.filter(x=>Date.now()-x.at<864e5),older=items.filter(x=>Date.now()-x.at>=864e5);
-  return `<div class="inbox"><a class="btn ghost sm" href="#account">← Account</a><h1>Activity</h1>
+  return `<div class="inbox"><a class="btn ghost sm back" href="#account">← Account</a><h1>Activity</h1>
     ${notifyCard()}
     ${items.length?`${today.length?`<div class="label">Today</div><div class="act-list">${today.map(row).join("")}</div>`:""}${older.length?`<div class="label">Earlier</div><div class="act-list">${older.map(row).join("")}</div>`:""}`
       :`<div class="empty"><h3>Nothing yet</h3>When people like, comment on or share your posts, or follow you, it shows up here.</div>`}</div>`}
@@ -952,7 +953,7 @@ async function biteyAsk(q){const c=[...biteyChat(),{from:"me",text:q,at:Date.now
   socSet("bitey",[...biteyChat(),{from:"bitey",text:a,at:Date.now()}].slice(-60));if(UI.chat==="bitey")render()}
 const BITEY_AVATAR=`<span class="avatar bitey-av" style="width:48px;height:48px"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="bm"><rect width="64" height="64" fill="#fff"/><circle cx="51" cy="12" r="11"/><circle cx="61" cy="27" r="8.5"/><circle cx="38" cy="3" r="8"/></mask></defs><g mask="url(#bm)"><circle cx="32" cy="32" r="28" fill="#e2ceb1"/><circle cx="24" cy="30" r="3.5" fill="#6b4026"/><circle cx="38" cy="30" r="3.5" fill="#6b4026"/><path d="M23 40q8 7 16 0" stroke="#6b4026" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg></span>`;
 function viewBitey(){const c=biteyChat();
-  return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm" data-act="chat-back">←</button><span class="person-main">${BITEY_AVATAR}<span><b>Bitey</b><small>Your Chompo helper</small></span></span></div>
+  return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm back" data-act="chat-back">←</button><span class="person-main">${BITEY_AVATAR}<span><b>Bitey</b><small>Your Chompo helper</small></span></span></div>
     <div class="chat-list" id="chatList">${[{from:"bitey",text:"Hi! I'm Bitey 🍳 Ask me anything about Chompo, like how to edit a video, log a meal, or get verified."},...c].map(m=>`<div class="bubble ${m.from==="me"?"me":""}"><p data-notr>${esc(m.text)}</p>${m.at?`<small>${ago(m.at)}</small>`:""}</div>`).join("")}
     ${c.length&&c[c.length-1].from==="me"?`<div class="bubble typing"><p>…</p></div>`:""}</div>
     ${c.length?"":`<div class="bitey-chips">${["How do I add music?","How do I log a meal?","How do I get verified?","How do I block someone?"].map(x=>`<button class="chip" data-bitey-q="${esc(x)}">${x}</button>`).join("")}</div>`}
@@ -1051,12 +1052,12 @@ document.addEventListener("submit",e=>{const f=e.target.closest("[data-pl-form],
 
 // ---------- inbox ----------
 function viewInbox(){
-  const back=`<a class="btn ghost sm" href="#account">← Account</a>`;
+  const back=`<a class="btn ghost sm back" href="#account">← Account</a>`;
   const biteyRow=`<button class="dm-row bitey-row" data-chat="bitey">${BITEY_AVATAR}<span><b>Bitey</b><small>${esc(biteyChat().slice(-1)[0]?.text||"Your Chompo helper. Ask me anything about the app.")}</small></span></button>`;
   if(UI.chat==="bitey")return viewBitey();
   if(!uidUser)return `<div class="inbox">${back}<h1>Inbox</h1><div class="dm-list">${biteyRow}</div><div class="empty"><h3>Messages need an account</h3>On this website everything stays on your phone, so there's no one to message yet. In the Chompo app you can message people you follow and get videos they send you.</div></div>`;
   if(UI.chat&&S.people[UI.chat]){const id=UI.chat,p=S.people[id],c=convo(id);markRead(id);
-    return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm" data-act="chat-back">←</button><button class="person-main" data-person="${esc(id)}">${avatar(p,36)}<span><b>${esc(p.name||p.handle)}${vb(id,p.handle)}</b><small>@${esc(p.handle)}</small></span></button></div>
+    return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm back" data-act="chat-back">←</button><button class="person-main" data-person="${esc(id)}">${avatar(p,36)}<span><b>${esc(p.name||p.handle)}${vb(id,p.handle)}</b><small>@${esc(p.handle)}</small></span></button></div>
       <div class="chat-list" id="chatList">${c.length?c.map(m=>`<div class="bubble ${m.from===uidUser?"me":""}">${m.post?`<button class="dm-post" data-dm-post="${esc(m.id)}" data-from="${esc(m.from)}">${m.post.video?`<video src="${esc(m.post.video)}" muted playsinline preload="metadata" ${vFilter(m.post.filter,m.post.mirror)}></video>`:""}<span><b>@${esc(m.post.by)}</b>${esc(m.post.title||m.post.caption||"Cooking video")}</span></button>`:""}${m.text?`<p>${esc(m.text)}</p>`:""}<small>${ago(m.at)}</small></div>`).join(""):`<p class="note" style="text-align:center">Say hi to @${esc(p.handle)}.</p>`}</div>
       <form class="pl-say" data-dm-form="${esc(id)}"><input id="dmSay" maxlength="1000" placeholder="Message…" autocomplete="off"><button class="btn primary sm">Send</button></form>
       <p class="note" style="text-align:center;font-size:12px">In this preview, messages aren't private. In the Chompo app only you and @${esc(p.handle)} can read them.</p></div>`}
@@ -1211,7 +1212,7 @@ function viewSnap(){
   else right=`<p class="note snap-hint">Shoot from above. AI lists each food with its calories and macros, and you can fix anything before logging it.</p>
     ${s.err?`<p class="note" style="color:var(--accent);margin:0">${esc(s.err)}</p>`:""}
     ${canAI?"":`${cloudSignInBtn("Sign in with Google to get AI estimates")}<button class="btn ghost sm" data-act="demo-snap" style="justify-self:start">See an example estimate</button>`}`;
-  return `<div class="view-head"><div><a class="btn ghost sm" href="#today">← Tracker</a><h1 style="margin-top:6px">Snap a meal</h1><p>Take a photo and get an instant calorie estimate.</p></div></div>
+  return `<div class="view-head"><div><a class="btn ghost sm back" href="#today">← Tracker</a><h1 style="margin-top:6px">Snap a meal</h1><p>Take a photo and get an instant calorie estimate.</p></div></div>
     <div class="snap-grid">
       <label class="drop" id="drop" for="photo" ${res&&!s.url?"hidden":""}>
         ${s.url?`<img src="${s.url}" alt="Your meal photo">`:`<div><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><p>Tap to take or choose a photo</p><span class="btn primary">Choose photo</span></div>`}
@@ -1246,7 +1247,7 @@ function viewBoards(){
   if(UI.board){
     const b=S.boards.find(x=>x.id===UI.board);
     if(b){const rs=b.ids.map(recipeById).filter(Boolean);
-      return `<div class="view-head"><div><button class="btn ghost sm" data-act="boards-back">← Account</button><h1 style="margin-top:6px">${esc(b.name)}</h1><p>${rs.length} recipe${rs.length===1?"":"s"}</p></div>
+      return `<div class="view-head"><div><button class="btn ghost sm back" data-act="boards-back">← Account</button><h1 style="margin-top:6px">${esc(b.name)}</h1><p>${rs.length} recipe${rs.length===1?"":"s"}</p></div>
         <div class="actions"><button class="btn" data-act="rename-board">Rename</button><button class="btn" data-act="delete-board">Delete board</button></div></div>
         ${rs.length?`<div class="masonry">${rs.map(card).join("")}</div>`:`<div class="empty"><h3>This board is empty</h3>Tap the bookmark on any recipe in Explore to save it here.</div>`}
         <div id="confirmBox"></div>`;}
@@ -1392,7 +1393,7 @@ function personRow(id){const pp=S.people[id],fr=S.friends.includes(id);
 // Account: picture, name and bio, then Posts and Saved, which slide sideways.
 function viewAccount(){
   const social=S.mode==="db",me=social?S.people[uidUser]:null;
-  if(social&&!me)return viewFriends().replace(/<h1>People<\/h1><p>[^<]*<\/p>/,"<h1>Account</h1><p>Make your recipe page so people can follow you.</p>").replace(/<a class="btn ghost sm" href="#account">← Account<\/a>/,"");
+  if(social&&!me)return viewFriends().replace(/<h1>People<\/h1><p>[^<]*<\/p>/,"<h1>Account</h1><p>Make your recipe page so people can follow you.</p>").replace(/<a class="btn ghost sm back" href="#account">← Account<\/a>/,"");
   const who=me||{name:S.profile?.name||"You",photo:S.profile?.photo,handle:S.profile?.handle},bio=me?.bio||S.profile?.bio||"";
   const posts=[...S.mine].sort((a,b)=>!!b.video-!!a.video);
   const page=UI.acctPage||0;
@@ -1567,7 +1568,7 @@ function editProfileSheet(){UI.lpPhoto=null;
     <div class="ob-actions"><button class="btn primary">Save</button></div></form></div>`)}
 
 function viewFriends(){
-  const head=`<div class="view-head"><div><a class="btn ghost sm" href="#account">← Account</a><h1 style="margin-top:6px">People</h1><p>Follow people to see what they cook.</p></div></div>`;
+  const head=`<div class="view-head"><div><a class="btn ghost sm back" href="#account">← Account</a><h1 style="margin-top:6px">People</h1><p>Follow people to see what they cook.</p></div></div>`;
   if(S.mode!=="db")return head+`<div class="empty"><h3>Sign in to use Friends</h3>Friends and public profiles need you to be signed in, so your profile can be shared.${cloudSignInBtn()}</div>`;
   const me=S.people[uidUser];
   if(!me)return head+`<div class="panel" style="max-width:520px"><h3 style="font-size:22px">Create your public profile</h3><p class="note" style="margin:0">Friends find you by your handle. Only the recipes you choose to share appear on it. Your weight and food log stay private.</p>

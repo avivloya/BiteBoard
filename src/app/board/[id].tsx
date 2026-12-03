@@ -18,7 +18,7 @@ export default function BoardScreen() {
   const recipes = board.ids.map((r) => findRecipe(r)).filter((r) => !!r);
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} back={false}>
       <Stack.Screen options={{ title: '' }} />
       {editing ? (
         <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}>

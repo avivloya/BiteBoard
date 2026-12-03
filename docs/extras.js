@@ -13,7 +13,7 @@ const imp=()=>(S.profile?.units||"imperial")==="imperial";
 const showKg=kg=>imp()?`${(kg*2.20462).toFixed(1)} lb`:`${(+kg).toFixed(1)} kg`;
 const niceDate=d=>d.toLocaleDateString(undefined,{month:"long",day:"numeric",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined});
 const buzz=(ms=8)=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-const back=(to="#more",label="More")=>`<a class="btn ghost sm" href="${to}">← ${label}</a>`;
+const back=(to="#more",label="More")=>`<a class="btn ghost sm back" href="${to}">← ${label}</a>`;
 const head=(title,sub,to,label)=>`<div>${back(to,label)}<h1 style="margin-top:6px">${title}</h1>${sub?`<p class="x-sub">${sub}</p>`:""}</div>`;
 const spin=t=>`<div class="row"><span class="spinner"></span><b>${t}</b></div>`;
 const signInHint=()=>{const c=cloud();return c.configured&&!c.signedIn?cloudSignInBtn():""};

@@ -35,7 +35,7 @@ export default function Portions() {
 
   if (!perm?.granted) {
     return (
-      <Screen edges={['top']} bg={Colors.surface}>
+      <Screen edges={['top']} bg={Colors.surface} back>
         <T variant="h2">Portion guide</T>
         <T variant="muted">Point your camera at your plate to see what a portion looks like.</T>
         <Button title="Allow camera" kind="primary" onPress={ask} />

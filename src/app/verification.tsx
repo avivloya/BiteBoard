@@ -31,7 +31,7 @@ export default function Verification() {
     } finally { setBusy(false); }
   };
   return (
-    <Screen edges={[]} bg={Colors.surface}>
+    <Screen edges={[]} bg={Colors.surface} back={false}>
       <T variant="h2">Verification rules</T>
       <T>{VERIFY_RULES.means}</T>
       {verified && (

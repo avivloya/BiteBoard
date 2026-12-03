@@ -27,7 +27,7 @@ export default function Boards() {
   const [name, setName] = useState('');
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} back={false}>
       <View style={{ gap: 6 }}>
         <T variant="title">Your boards</T>
         <T variant="muted">Pin recipes into collections, like a weekly meal plan or go-to snacks.</T>
