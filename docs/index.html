@@ -39,7 +39,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-sel
 :root{
   --bg:#e2ceb1; --surface:#f8efe2; --surface-2:#eedfc9; --ink:#4a2e1c; --muted:#75563f; --line:#cfb592;
   --accent:#6b4026; --accent-ink:#fff8ee; --leaf:#7d8a4a; --warn:#b5562c;
-  --protein:#6b4026; --carbs:#c9a27c; --fat:#a8735a;
+  --protein:#6b4026; --carbs:#c9a27c; --fat:#a8735a; --fiber:#7f8a5a;
   --tile:#efe2cf; --tile-2:#dcc4a3; --plate:#fffaf2; --blob-s:34%; --blob-l:46%;
   --shadow:0 1px 2px rgba(42,29,21,.05),0 10px 30px rgba(42,29,21,.06);
   --f-display:"Urbanist",ui-sans-serif,system-ui,sans-serif;
@@ -100,6 +100,7 @@ main .wrap{padding-block:28px 64px}
 .btn.ghost:hover{color:var(--ink);background:var(--surface-2)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.sm{padding:6px 12px;font-size:13px}
+.btn.back{color:var(--ink);font-weight:700;font-size:15px}
 
 .search{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .search input{flex:1 1 auto;min-width:0;border:1px solid transparent;background:color-mix(in srgb,var(--surface) 70%,transparent);border-radius:999px;padding:13px 20px}
@@ -424,7 +425,10 @@ body.ob nav.tabs,body.ob .today-pill{display:none}
 .reel-cap{margin:2px 0 4px;color:#fff;font-size:14px}
 body.cam-open{overflow:hidden}
 .cam{position:fixed;inset:0;z-index:100;background:#1d140d;color:#fff;font-family:inherit;-webkit-user-select:none;user-select:none}
-.cam .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cam .full.fit{object-fit:contain}.cam .mirror{transform:scaleX(-1)}
+.cam .full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* The live camera fills the whole screen, edge to edge, with the buttons on top. */
+.cam video.live{position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;height:100lvh;max-width:none;max-height:none;object-fit:cover;background:#1d140d;-webkit-transform:translateZ(0)}
+.cam canvas.live-fill{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;background:#1d140d}.cam .full.fit{object-fit:contain}.cam .mirror{transform:scaleX(-1)}
 .cam-shade{position:absolute;left:0;right:0;pointer-events:none}.cam-shade.top{top:0;height:160px;background:linear-gradient(rgba(29,20,13,.55),transparent)}.cam-shade.bottom{bottom:0;height:260px;background:linear-gradient(transparent,rgba(29,20,13,.7))}
 .cam-top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 14px) 16px 0;display:flex;align-items:center;justify-content:space-between}
 .cam-spacer{width:42px}
@@ -839,7 +843,9 @@ function streakInfo(){
   return {n,today,best:Math.max(best,n)};
 }
 const dayEntries=k=>S.days[k]||[];
-const totals=k=>dayEntries(k).reduce((a,e)=>({kcal:a.kcal+e.kcal,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f}),{kcal:0,p:0,c:0,f:0});
+const totals=k=>dayEntries(k).reduce((a,e)=>({kcal:a.kcal+e.kcal,p:a.p+e.p,c:a.c+e.c,f:a.f+e.f,fb:a.fb+(+e.fb||0)}),{kcal:0,p:0,c:0,f:0,fb:0});
+/* daily fiber goal: 14 g per 1,000 kcal, kept between 21 and 38 g (same as the app) */
+const fiberGoal=kcal=>Math.min(38,Math.max(21,Math.round(kcal/1000*14)));
 const isSaved=id=>S.boards.some(b=>b.ids.includes(id));
 
 // ---------- UI state ----------
@@ -936,7 +942,7 @@ function viewActivity(){const items=activity(),read=actRead();socSet("activity-r
       <span><b>@${esc(p.handle)}</b>${vb(x.by,p.handle)} ${actText[x.type]}${x.text?` <q data-notr>${esc(x.text)}</q>`:""} <small class="note">${x.at?ago(x.at):""}</small></span>
       ${x.type==="follow"&&!S.friends.includes(x.by)?`<i class="btn sm primary" data-friend="${esc(x.by)}">Follow back</i>`:post?.cover?`<img class="act-thumb" src="${esc(post.cover)}" alt="">`:""}</button>`};
   const today=items.filter(x=>Date.now()-x.at<864e5),older=items.filter(x=>Date.now()-x.at>=864e5);
-  return `<div class="inbox"><a class="btn ghost sm" href="#account">← Account</a><h1>Activity</h1>
+  return `<div class="inbox"><a class="btn ghost sm back" href="#account">← Account</a><h1>Activity</h1>
     ${notifyCard()}
     ${items.length?`${today.length?`<div class="label">Today</div><div class="act-list">${today.map(row).join("")}</div>`:""}${older.length?`<div class="label">Earlier</div><div class="act-list">${older.map(row).join("")}</div>`:""}`
       :`<div class="empty"><h3>Nothing yet</h3>When people like, comment on or share your posts, or follow you, it shows up here.</div>`}</div>`}
@@ -971,7 +977,7 @@ async function biteyAsk(q){const c=[...biteyChat(),{from:"me",text:q,at:Date.now
   socSet("bitey",[...biteyChat(),{from:"bitey",text:a,at:Date.now()}].slice(-60));if(UI.chat==="bitey")render()}
 const BITEY_AVATAR=`<span class="avatar bitey-av" style="width:48px;height:48px"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="bm"><rect width="64" height="64" fill="#fff"/><circle cx="51" cy="12" r="11"/><circle cx="61" cy="27" r="8.5"/><circle cx="38" cy="3" r="8"/></mask></defs><g mask="url(#bm)"><circle cx="32" cy="32" r="28" fill="#e2ceb1"/><circle cx="24" cy="30" r="3.5" fill="#6b4026"/><circle cx="38" cy="30" r="3.5" fill="#6b4026"/><path d="M23 40q8 7 16 0" stroke="#6b4026" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg></span>`;
 function viewBitey(){const c=biteyChat();
-  return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm" data-act="chat-back">←</button><span class="person-main">${BITEY_AVATAR}<span><b>Bitey</b><small>Your Chompo helper</small></span></span></div>
+  return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm back" data-act="chat-back">←</button><span class="person-main">${BITEY_AVATAR}<span><b>Bitey</b><small>Your Chompo helper</small></span></span></div>
     <div class="chat-list" id="chatList">${[{from:"bitey",text:"Hi! I'm Bitey 🍳 Ask me anything about Chompo, like how to edit a video, log a meal, or get verified."},...c].map(m=>`<div class="bubble ${m.from==="me"?"me":""}"><p data-notr>${esc(m.text)}</p>${m.at?`<small>${ago(m.at)}</small>`:""}</div>`).join("")}
     ${c.length&&c[c.length-1].from==="me"?`<div class="bubble typing"><p>…</p></div>`:""}</div>
     ${c.length?"":`<div class="bitey-chips">${["How do I add music?","How do I log a meal?","How do I get verified?","How do I block someone?"].map(x=>`<button class="chip" data-bitey-q="${esc(x)}">${x}</button>`).join("")}</div>`}
@@ -1070,12 +1076,12 @@ document.addEventListener("submit",e=>{const f=e.target.closest("[data-pl-form],
 
 // ---------- inbox ----------
 function viewInbox(){
-  const back=`<a class="btn ghost sm" href="#account">← Account</a>`;
+  const back=`<a class="btn ghost sm back" href="#account">← Account</a>`;
   const biteyRow=`<button class="dm-row bitey-row" data-chat="bitey">${BITEY_AVATAR}<span><b>Bitey</b><small>${esc(biteyChat().slice(-1)[0]?.text||"Your Chompo helper. Ask me anything about the app.")}</small></span></button>`;
   if(UI.chat==="bitey")return viewBitey();
   if(!uidUser)return `<div class="inbox">${back}<h1>Inbox</h1><div class="dm-list">${biteyRow}</div><div class="empty"><h3>Messages need an account</h3>On this website everything stays on your phone, so there's no one to message yet. In the Chompo app you can message people you follow and get videos they send you.</div></div>`;
   if(UI.chat&&S.people[UI.chat]){const id=UI.chat,p=S.people[id],c=convo(id);markRead(id);
-    return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm" data-act="chat-back">←</button><button class="person-main" data-person="${esc(id)}">${avatar(p,36)}<span><b>${esc(p.name||p.handle)}${vb(id,p.handle)}</b><small>@${esc(p.handle)}</small></span></button></div>
+    return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm back" data-act="chat-back">←</button><button class="person-main" data-person="${esc(id)}">${avatar(p,36)}<span><b>${esc(p.name||p.handle)}${vb(id,p.handle)}</b><small>@${esc(p.handle)}</small></span></button></div>
       <div class="chat-list" id="chatList">${c.length?c.map(m=>`<div class="bubble ${m.from===uidUser?"me":""}">${m.post?`<button class="dm-post" data-dm-post="${esc(m.id)}" data-from="${esc(m.from)}">${m.post.video?`<video src="${esc(m.post.video)}" muted playsinline preload="metadata" ${vFilter(m.post.filter,m.post.mirror)}></video>`:""}<span><b>@${esc(m.post.by)}</b>${esc(m.post.title||m.post.caption||"Cooking video")}</span></button>`:""}${m.text?`<p>${esc(m.text)}</p>`:""}<small>${ago(m.at)}</small></div>`).join(""):`<p class="note" style="text-align:center">Say hi to @${esc(p.handle)}.</p>`}</div>
       <form class="pl-say" data-dm-form="${esc(id)}"><input id="dmSay" maxlength="1000" placeholder="Message…" autocomplete="off"><button class="btn primary sm">Send</button></form>
       <p class="note" style="text-align:center;font-size:12px">In this preview, messages aren't private. In the Chompo app only you and @${esc(p.handle)} can read them.</p></div>`}
@@ -1230,7 +1236,7 @@ function viewSnap(){
   else right=`<p class="note snap-hint">Shoot from above. AI lists each food with its calories and macros, and you can fix anything before logging it.</p>
     ${s.err?`<p class="note" style="color:var(--accent);margin:0">${esc(s.err)}</p>`:""}
     ${canAI?"":`${cloudSignInBtn("Sign in with Google to get AI estimates")}<button class="btn ghost sm" data-act="demo-snap" style="justify-self:start">See an example estimate</button>`}`;
-  return `<div class="view-head"><div><a class="btn ghost sm" href="#today">← Tracker</a><h1 style="margin-top:6px">Snap a meal</h1><p>Take a photo and get an instant calorie estimate.</p></div></div>
+  return `<div class="view-head"><div><a class="btn ghost sm back" href="#today">← Tracker</a><h1 style="margin-top:6px">Snap a meal</h1><p>Take a photo and get an instant calorie estimate.</p></div></div>
     <div class="snap-grid">
       <label class="drop" id="drop" for="photo" ${res&&!s.url?"hidden":""}>
         ${s.url?`<img src="${s.url}" alt="Your meal photo">`:`<div><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.6"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><p>Tap to take or choose a photo</p><span class="btn primary">Choose photo</span></div>`}
@@ -1243,13 +1249,13 @@ function viewSnap(){
     </div>`;
 }
 function resultPanel(res){
-  const tot=res.items.reduce((a,i)=>({kcal:a.kcal+(+i.kcal||0),p:a.p+(+i.protein||0),c:a.c+(+i.carbs||0),f:a.f+(+i.fat||0)}),{kcal:0,p:0,c:0,f:0});
+  const tot=res.items.reduce((a,i)=>({kcal:a.kcal+(+i.kcal||0),p:a.p+(+i.protein||0),c:a.c+(+i.carbs||0),f:a.f+(+i.fat||0),fb:a.fb+(+i.fiber||0)}),{kcal:0,p:0,c:0,f:0,fb:0});
   return `<div class="panel">
     <div class="row" style="justify-content:space-between"><h3 style="font-size:20px">${esc(res.meal_name||"Your meal")}</h3>${res.example?'<span class="badge">Example estimate</span>':`<span class="badge ${esc(res.confidence)}">${esc(res.confidence||"medium")} confidence</span>`}</div>
     ${res.items.length?`<div class="items-list">${res.items.map((it,i)=>`<div class="it"><input class="it-name" data-item="${i}" data-k="name" value="${esc(it.name)}" aria-label="Food name">
         <label class="it-num"><input data-item="${i}" data-k="grams" inputmode="decimal" value="${r0(it.grams)}" aria-label="Grams">g</label>
         <span class="num it-kcal">${r0(it.kcal)} kcal</span><button class="icon-btn" data-rmitem="${i}" aria-label="Remove ${esc(it.name)}">✕</button></div>`).join("")}</div>
-      <div class="it-total"><b class="num">${r0(tot.kcal)} kcal</b><span class="note num">${r0(tot.p)}g protein · ${r0(tot.c)}g carbs · ${r0(tot.f)}g fat</span></div>`:`<p>No food found in this photo. Try a clearer shot of the plate.</p>`}
+      <div class="it-total"><b class="num">${r0(tot.kcal)} kcal</b><span class="note num">${r0(tot.p)}g protein · ${r0(tot.c)}g carbs · ${r0(tot.f)}g fat · ${r0(tot.fb)}g fiber</span></div>`:`<p>No food found in this photo. Try a clearer shot of the plate.</p>`}
     ${res.notes?`<p class="note" style="margin:0">${esc(res.notes)}</p>`:""}
     <div class="row snap-actions"><select id="snapMeal" aria-label="Meal" class="btn sm">${MEALS.map(m=>`<option ${m===UI.snap.meal?"selected":""}>${m}</option>`).join("")}</select>
       <button class="btn ghost sm" data-act="clear-snap">Start over</button><button class="btn primary" data-act="log-snap" ${res.items.length?"":"disabled"} style="margin-left:auto">Add to today</button></div>
@@ -1265,7 +1271,7 @@ function viewBoards(){
   if(UI.board){
     const b=S.boards.find(x=>x.id===UI.board);
     if(b){const rs=b.ids.map(recipeById).filter(Boolean);
-      return `<div class="view-head"><div><button class="btn ghost sm" data-act="boards-back">← Account</button><h1 style="margin-top:6px">${esc(b.name)}</h1><p>${rs.length} recipe${rs.length===1?"":"s"}</p></div>
+      return `<div class="view-head"><div><button class="btn ghost sm back" data-act="boards-back">← Account</button><h1 style="margin-top:6px">${esc(b.name)}</h1><p>${rs.length} recipe${rs.length===1?"":"s"}</p></div>
         <div class="actions"><button class="btn" data-act="rename-board">Rename</button><button class="btn" data-act="delete-board">Delete board</button></div></div>
         ${rs.length?`<div class="masonry">${rs.map(card).join("")}</div>`:`<div class="empty"><h3>This board is empty</h3>Tap the bookmark on any recipe in Explore to save it here.</div>`}
         <div id="confirmBox"></div>`;}
@@ -1296,7 +1302,7 @@ function viewToday(){
         <div class="panel"><div class="ring-wrap">
           <div class="ring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="72" fill="none" stroke="var(--surface-2)" stroke-width="14"/><circle cx="85" cy="85" r="72" fill="none" stroke="${over?"var(--warn)":"var(--accent)"}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}"/></svg>
             <div class="c"><b>${r0(Math.abs(g.kcal-t.kcal))}</b><small>${over?"kcal over":"kcal left"}</small><small class="num">${r0(t.kcal)} of ${g.kcal}</small></div></div>
-          <div class="bars">${bar("Protein",t.p,g.p,"var(--protein)")}${bar("Carbs",t.c,g.c,"var(--carbs)")}${bar("Fat",t.f,g.f,"var(--fat)")}<div class="row"><button class="btn ghost sm" data-act="goals">Edit targets</button><button class="btn ghost sm" data-act="profile">Update my profile</button></div></div>
+          <div class="bars">${bar("Protein",t.p,g.p,"var(--protein)")}${bar("Carbs",t.c,g.c,"var(--carbs)")}${bar("Fat",t.f,g.f,"var(--fat)")}${bar("Fiber",t.fb,fiberGoal(g.kcal),"var(--fiber)")}</div>
         </div></div>
       </div>
       <div class="panel" style="align-content:start">
@@ -1411,7 +1417,7 @@ function personRow(id){const pp=S.people[id],fr=S.friends.includes(id);
 // Account: picture, name and bio, then Posts and Saved, which slide sideways.
 function viewAccount(){
   const social=S.mode==="db",me=social?S.people[uidUser]:null;
-  if(social&&!me)return viewFriends().replace(/<h1>People<\/h1><p>[^<]*<\/p>/,"<h1>Account</h1><p>Make your recipe page so people can follow you.</p>").replace(/<a class="btn ghost sm" href="#account">← Account<\/a>/,"");
+  if(social&&!me)return viewFriends().replace(/<h1>People<\/h1><p>[^<]*<\/p>/,"<h1>Account</h1><p>Make your recipe page so people can follow you.</p>").replace(/<a class="btn ghost sm back" href="#account">← Account<\/a>/,"");
   const who=me||{name:S.profile?.name||"You",photo:S.profile?.photo,handle:S.profile?.handle},bio=me?.bio||S.profile?.bio||"";
   const posts=[...S.mine].sort((a,b)=>!!b.video-!!a.video);
   const page=UI.acctPage||0;
@@ -1586,7 +1592,7 @@ function editProfileSheet(){UI.lpPhoto=null;
     <div class="ob-actions"><button class="btn primary">Save</button></div></form></div>`)}
 
 function viewFriends(){
-  const head=`<div class="view-head"><div><a class="btn ghost sm" href="#account">← Account</a><h1 style="margin-top:6px">People</h1><p>Follow people to see what they cook.</p></div></div>`;
+  const head=`<div class="view-head"><div><a class="btn ghost sm back" href="#account">← Account</a><h1 style="margin-top:6px">People</h1><p>Follow people to see what they cook.</p></div></div>`;
   if(S.mode!=="db")return head+`<div class="empty"><h3>Sign in to use Friends</h3>Friends and public profiles need you to be signed in, so your profile can be shared.${cloudSignInBtn()}</div>`;
   const me=S.people[uidUser];
   if(!me)return head+`<div class="panel" style="max-width:520px"><h3 style="font-size:22px">Create your public profile</h3><p class="note" style="margin:0">Friends find you by your handle. Only the recipes you choose to share appear on it. Your weight and food log stay private.</p>
@@ -1871,8 +1877,20 @@ function camRender(){
   // The live picture is created once and never moved; only the buttons around it are redrawn.
   // (iPhone shrinks a camera picture that gets moved or rebuilt.)
   let lv=el.querySelector(":scope>video.live"),ui=el.querySelector(":scope>.cam-ui");
-  if(!lv||!ui){el.innerHTML=`<video class="live full" autoplay muted playsinline></video><div class="cam-ui"></div>`;lv=el.firstChild;ui=el.lastChild}
-  lv.setAttribute("style",camFilterCss(CAM.filter,CAM.facing==="user"&&CAM.mirror));
+  if(!lv||!ui){el.innerHTML=`<video class="live full" autoplay muted playsinline></video><div class="cam-ui"></div>`;lv=el.firstChild;ui=el.lastChild;
+    // iPhone can keep drawing the camera at its first small size when the picture's shape changes.
+    // Nudging the size makes it redraw edge to edge.
+    const fill=()=>{lv.style.width="99.9vw";requestAnimationFrame(()=>{lv.style.width=""})};
+    ["loadedmetadata","resize","playing"].forEach(ev=>lv.addEventListener(ev,fill));addEventListener("orientationchange",fill);
+    // Safari sometimes ignores "cover" for a live camera and shows it as a small box, so the picture is
+    // also painted onto a full-screen canvas on top of it, cropped to fill the screen like TikTok.
+    const cv=document.createElement("canvas");cv.className="live-fill";el.insertBefore(cv,ui);const g=cv.getContext("2d");
+    const paint=()=>{if(!cv.isConnected)return;const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,d=Math.min(devicePixelRatio||1,2),vw=lv.videoWidth,vh=lv.videoHeight;
+      if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+      if(vw&&vh&&lv.readyState>=2){const k=Math.max(cv.width/vw,cv.height/vh),dw=vw*k,dh=vh*k;g.drawImage(lv,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh)}
+      requestAnimationFrame(paint)};
+    requestAnimationFrame(paint)}
+  lv.setAttribute("style",camFilterCss(CAM.filter,CAM.facing==="user"&&CAM.mirror));el.querySelector(":scope>canvas.live-fill")?.setAttribute("style",camFilterCss(CAM.filter,CAM.facing==="user"&&CAM.mirror));
   ui.innerHTML=`<div class="cam-shade top"></div><div class="cam-shade bottom"></div>
     <div class="cam-top">${live?`<span class="cam-spacer"></span>`:`<button class="cam-x" data-cam="close" aria-label="Close">${camSvg("close")}</button>`}
       ${live?`<span class="cam-time ${CAM.phase}"><i></i>${mmss(CAM.secs)}</span>`:brand}<span class="cam-spacer"></span></div>
@@ -2019,7 +2037,7 @@ function goalsSheet(){
     <p class="note" style="margin:0">A common starting point for weight loss is about 500 kcal below your maintenance calories, with protein around 1.6 g per kg of body weight.</p>
     <form data-form="goals" style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
       ${[["kcal","Calories (kcal)"],["p","Protein (g)"],["c","Carbs (g)"],["f","Fat (g)"]].map(([k,l])=>`<label class="field">${l}<input id="g_${k}" type="number" min="1" value="${g[k]}" required></label>`).join("")}
-      <div style="grid-column:1/-1"><button class="btn primary">Save goals</button></div></form></div>`);
+      <p class="note" style="grid-column:1/-1;margin:0">Fiber goal: ${fiberGoal(g.kcal)} g a day (14 g for every 1,000 kcal).</p><div style="grid-column:1/-1"><button class="btn primary">Save goals</button></div></form></div>`);
 }
 function manualSheet(){
   openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Quick add</h2>
@@ -2035,13 +2053,13 @@ function addEntry(k,e){const first=k===todayKey()&&!dayEntries(k).length;S.days[
   if(first){const n=streakInfo().n;setTimeout(()=>toast(n>1?`${n} day streak. Keep it going!`:"Streak started. Log tomorrow to keep it going."),2700);publishProfile()}}
 async function analyze(){
   const s=UI.snap;if(!s.file||!sample)return;s.busy=true;s.err=null;render();
-  const prompt=`You are a nutrition estimator for a weight-loss app. The attached image is a photo of a meal or food. Identify each distinct food or drink you can see, estimate its portion in grams, and estimate its calories (kcal), protein, carbs and fat in grams for that portion, using standard nutrition values. Be realistic about oils, sauces and dressings.
+  const prompt=`You are a nutrition estimator for a weight-loss app. The attached image is a photo of a meal or food. Identify each distinct food or drink you can see, estimate its portion in grams, and estimate its calories (kcal), protein, carbs, fat and fiber in grams for that portion, using standard nutrition values. Be realistic about oils, sauces and dressings.
 Return ONLY JSON in this exact shape:
-{"meal_name": "short descriptive name", "items": [{"name": "food", "grams": 0, "kcal": 0, "protein": 0, "carbs": 0, "fat": 0}], "confidence": "low" | "medium" | "high", "notes": "one short sentence on anything uncertain, e.g. hidden oil or portion size"}
+{"meal_name": "short descriptive name", "items": [{"name": "food", "grams": 0, "kcal": 0, "protein": 0, "carbs": 0, "fat": 0, "fiber": 0}], "confidence": "low" | "medium" | "high", "notes": "one short sentence on anything uncertain, e.g. hidden oil or portion size"}
 If the image contains no food, return {"meal_name": "", "items": [], "confidence": "low", "notes": "No food visible."}`;
   try{
     const out=await sample.json(prompt,{images:[s.file],modelTier:"default"});
-    s.result={meal_name:out.meal_name||"Your meal",items:(out.items||[]).map(i=>({name:i.name,grams:+i.grams||0,kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0})),confidence:out.confidence||"medium",notes:out.notes||""};
+    s.result={meal_name:out.meal_name||"Your meal",items:(out.items||[]).map(i=>({name:i.name,grams:+i.grams||0,kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0,fiber:+i.fiber||0})),confidence:out.confidence||"medium",notes:out.notes||""};
   }catch(e){
     s.err=e?.userMessage?e.userMessage:e?.code==="rate_limited"?"Too many requests right now. Wait a minute and try again.":e?.code==="not_granted"?"Claude access was declined for this page, so photos can't be analysed.":e?.code==="image_rejected"?"That image couldn't be read. Try a JPG or PNG under the size limit.":"The estimate didn't come back. Try again.";
   }
@@ -2145,8 +2163,8 @@ document.addEventListener("click",e=>{
   if(a==="analyze")analyze();
   if(a==="clear-snap"){if(UI.snap.url)URL.revokeObjectURL(UI.snap.url);UI.snap={file:null,url:null,busy:false,result:null,err:null,meal:guessMeal()};render()}
   if(a==="demo-snap"){UI.snap.result={example:true,meal_name:"Grilled chicken, rice & salad",confidence:"medium",notes:"This is an example of what a photo estimate looks like.",
-    items:[{name:"Grilled chicken breast",grams:150,kcal:248,protein:46,carbs:0,fat:5},{name:"White rice",grams:160,kcal:208,protein:4,carbs:45,fat:0},{name:"Mixed green salad",grams:80,kcal:15,protein:1,carbs:3,fat:0},{name:"Olive oil dressing",grams:10,kcal:88,protein:0,carbs:0,fat:10}]};render()}
-  if(a==="log-snap"){const res=UI.snap.result,t=res.items.reduce((a,i)=>({kcal:a.kcal+(+i.kcal||0),p:a.p+(+i.protein||0),c:a.c+(+i.carbs||0),f:a.f+(+i.fat||0)}),{kcal:0,p:0,c:0,f:0});
+    items:[{name:"Grilled chicken breast",grams:150,kcal:248,protein:46,carbs:0,fat:5,fiber:0},{name:"White rice",grams:160,kcal:208,protein:4,carbs:45,fat:0,fiber:1},{name:"Mixed green salad",grams:80,kcal:15,protein:1,carbs:3,fat:0,fiber:2},{name:"Olive oil dressing",grams:10,kcal:88,protein:0,carbs:0,fat:10}]};render()}
+  if(a==="log-snap"){const res=UI.snap.result,t=res.items.reduce((a,i)=>({kcal:a.kcal+(+i.kcal||0),p:a.p+(+i.protein||0),c:a.c+(+i.carbs||0),f:a.f+(+i.fat||0),fb:a.fb+(+i.fiber||0)}),{kcal:0,p:0,c:0,f:0,fb:0});
     addEntry(todayKey(),{name:res.meal_name||"Photo meal",...t,meal:$("#snapMeal").value,src:"photo",hue:hashStr(res.meal_name||"x")%360});
     if(UI.snap.url)URL.revokeObjectURL(UI.snap.url);UI.snap={file:null,url:null,busy:false,result:null,err:null,meal:guessMeal()};UI.day=todayKey();location.hash="#today";toast(`Logged ${r0(t.kcal)} kcal`);render()}
 });
@@ -2158,7 +2176,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="fq"){UI.fq=e.target.value;const pos=e.target.selectionStart;render();const q=$("#fq");q.focus();q.setSelectionRange(pos,pos)}
   if(e.target.id==="q"){UI.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();q.setSelectionRange(pos,pos)}
   if(e.target.dataset.item!==undefined){const it=UI.snap.result.items[+e.target.dataset.item],k=e.target.dataset.k;
-    if(k==="grams"){const g=+e.target.value||0,f=it.grams>0?g/it.grams:0;if(f)["kcal","protein","carbs","fat"].forEach(m=>it[m]=(+it[m]||0)*f);it.grams=g}else it[k]=k==="name"?e.target.value:(+e.target.value||0);
+    if(k==="grams"){const g=+e.target.value||0,f=it.grams>0?g/it.grams:0;if(f)["kcal","protein","carbs","fat","fiber"].forEach(m=>it[m]=(+it[m]||0)*f);it.grams=g}else it[k]=k==="name"?e.target.value:(+e.target.value||0);
     clearTimeout(window._rt);if(k!=="name")window._rt=setTimeout(()=>{const id=document.activeElement?.dataset;render();if(id?.item!==undefined){const el=$(`[data-item="${id.item}"][data-k="${id.k}"]`);el&&el.focus()}},600)}
 });
 document.addEventListener("change",e=>{

@@ -12,7 +12,7 @@ const str = { type: 'string' };
 const obj = (properties: Record<string, unknown>) => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties });
 const list = (items: unknown) => ({ type: 'array', items });
 
-const ITEM = obj({ name: str, grams: num, kcal: num, protein: num, carbs: num, fat: num });
+const ITEM = obj({ name: str, grams: num, kcal: num, protein: num, carbs: num, fat: num, fiber: num });
 const MEAL = obj({ meal_name: str, items: list(ITEM), confidence: { type: 'string', enum: ['low', 'medium', 'high'] }, notes: str });
 const CAT = { type: 'string', enum: ['Breakfast', 'Lunch', 'Dinner', 'Snack'] };
 const TAGS = list({ type: 'string', enum: ['High protein', 'Under 400', 'Low carb', 'Vegetarian', 'Vegan', 'Meal prep', 'No cook'] });
@@ -39,7 +39,7 @@ export async function handleExtra(body: Record<string, unknown>, ask: Ask): Prom
     case 'text': {
       const said = clip(body.text, 500);
       if (!said) throw new Error('Say or type what you ate.');
-      return ask([text(`A user of a weight-loss app described what they ate: "${said}". Split it into separate foods, assume typical portions unless an amount is given, and estimate grams, calories (kcal), protein, carbs and fat for each. In notes, give one short sentence on any assumption about portion size.`)], MEAL);
+      return ask([text(`A user of a weight-loss app described what they ate: "${said}". Split it into separate foods, assume typical portions unless an amount is given, and estimate grams, calories (kcal), protein, carbs, fat and fiber for each. In notes, give one short sentence on any assumption about portion size.`)], MEAL);
     }
 
     // AI coach: what to eat next with the calories that are left today.

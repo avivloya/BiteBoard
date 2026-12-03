@@ -69,7 +69,7 @@ export default function LiveSnap() {
 
   if (result) {
     return (
-      <Screen edges={['top']} bg={Colors.surface}>
+      <Screen edges={['top']} bg={Colors.surface} back>
         <MealResult result={result} onChange={setResult} onReset={() => { setResult(null); setLive(true); frames.current = 0; }}
           onAdd={(name, sum, meal) => { addEntry({ name, ...sum, meal, src: 'photo' }); router.back(); }} />
       </Screen>
@@ -78,7 +78,7 @@ export default function LiveSnap() {
 
   if (!perm?.granted) {
     return (
-      <Screen edges={['top']} bg={Colors.surface}>
+      <Screen edges={['top']} bg={Colors.surface} back>
         <T variant="h2">Live calories</T>
         <T variant="muted">Allow the camera to see calories while you point at your plate.</T>
         <Button title="Allow camera" kind="primary" onPress={requestPerm} />

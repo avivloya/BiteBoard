@@ -13,7 +13,7 @@ const imp=()=>(S.profile?.units||"imperial")==="imperial";
 const showKg=kg=>imp()?`${(kg*2.20462).toFixed(1)} lb`:`${(+kg).toFixed(1)} kg`;
 const niceDate=d=>d.toLocaleDateString(undefined,{month:"long",day:"numeric",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined});
 const buzz=(ms=8)=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-const back=(to="#more",label="More")=>`<a class="btn ghost sm" href="${to}">← ${label}</a>`;
+const back=(to="#more",label="More")=>`<a class="btn ghost sm back" href="${to}">← ${label}</a>`;
 const head=(title,sub,to,label)=>`<div>${back(to,label)}<h1 style="margin-top:6px">${title}</h1>${sub?`<p class="x-sub">${sub}</p>`:""}</div>`;
 const spin=t=>`<div class="row"><span class="spinner"></span><b>${t}</b></div>`;
 const signInHint=()=>{const c=cloud();return c.configured&&!c.signedIn?cloudSignInBtn():""};
@@ -270,7 +270,7 @@ async function estimateText(t){const x=XS.voice;x.text=t;x.busy=true;x.err=null;
   try{const out=await ai({mode:"text",text:t});x.busy=false;showEstimate(out)}catch(e){x.busy=false;x.err=errMsg(e);paint()}}
 function showEstimate(out){
   if(UI.snap.url)URL.revokeObjectURL(UI.snap.url);
-  UI.snap={file:null,url:null,busy:false,err:null,meal:guessMeal(),result:{meal_name:out.meal_name||"Your meal",items:(out.items||[]).map(i=>({name:i.name,grams:+i.grams||0,kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0})),confidence:out.confidence||"medium",notes:out.notes||""}};
+  UI.snap={file:null,url:null,busy:false,err:null,meal:guessMeal(),result:{meal_name:out.meal_name||"Your meal",items:(out.items||[]).map(i=>({name:i.name,grams:+i.grams||0,kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0,fiber:+i.fiber||0})),confidence:out.confidence||"medium",notes:out.notes||""}};
   location.hash="#snap";
 }
 
@@ -456,7 +456,7 @@ const insertAfter=(html,marker,add)=>{const i=html.indexOf(marker);if(i<0)return
 // Logging tools: a brown screwdriver button at the top of the Tracker and Snap screens opens this list.
 const SCREWDRIVER='<g transform="rotate(45 12 12)"><rect x="9.2" y="1" width="5.6" height="9.5" rx="2.2" fill="currentColor"/><path d="M8.8 11.3h6.4" stroke-width="2.4"/><path d="M12 11.5v8.6" stroke-width="2.6"/><path d="M10.6 21.6h2.8" stroke-width="2"/></g>';
 const TOOLS_BTN=`<button class="x-tools" data-x="tools" aria-label="Logging tools" title="Logging tools">${icon(SCREWDRIVER,24)}</button>`;
-const LOG_TOOLS=[["📸","Snap a meal","Photo, then AI counts it","#snap"],["📷","Live camera","Point at food and see calories","#more/live"],["🎙️","Say it","Tell Chompo what you ate","#more/voice"],["✍️","Quick add","Type the food or calories","manual"],["🍽️","Menu scan","What fits when eating out","#more/menu"],["🥣","Portion guide","See what a portion looks like","#more/portions"]];
+const LOG_TOOLS=[["📸","Snap a meal","Photo, then AI counts it","#snap"],["📷","Live camera","Point at food and see calories","#more/live"],["🎙️","Say it","Tell Chompo what you ate","#more/voice"],["✍️","Quick add","Type the food or calories","manual"],["🍽️","Menu scan","What fits when eating out","#more/menu"],["🥣","Portion guide","See what a portion looks like","#more/portions"],["✨","All tools","Everything else Chompo can do","#more"]];
 function toolsSheet(){openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Log a meal</h2><p class="note" style="margin:0 0 12px">Pick how you want to log it${UI.day!==todayKey()?` for ${esc(fmtDay(UI.day))}`:""}.</p>
   <div class="x-list">${LOG_TOOLS.map(([e,n,s,go])=>`<button class="x-row x-toolrow" data-x="tool" data-go="${go}"><span class="x-toolemoji">${e}</span><div class="grow"><b>${n}</b><small class="note" style="display:block">${s}</small></div><span aria-hidden="true">›</span></button>`).join("")}</div></div>`)}
 const _snapV=viewSnap;
@@ -493,7 +493,7 @@ manualSheet=function(){_manual();QA.text="";QA.res=null;QA.err=null;QA.busy=fals
   h.insertAdjacentHTML("afterend",`<div id="xQA" class="x-card" style="background:var(--bg)"></div><div class="label">Or type the numbers</div>`);qaDraw();
   if(SR&&cloud().ai&&cloud().signedIn)qaListen()};
 function qaDraw(){const el=$("#xQA");if(!el)return;const r=QA.res;
-  if(r){const t=r.items.reduce((a,i)=>({kcal:a.kcal+(+i.kcal||0),p:a.p+(+i.protein||0),c:a.c+(+i.carbs||0),f:a.f+(+i.fat||0)}),{kcal:0,p:0,c:0,f:0});
+  if(r){const t=r.items.reduce((a,i)=>({kcal:a.kcal+(+i.kcal||0),p:a.p+(+i.protein||0),c:a.c+(+i.carbs||0),f:a.f+(+i.fat||0),fb:a.fb+(+i.fiber||0)}),{kcal:0,p:0,c:0,f:0,fb:0});
     el.innerHTML=`<div class="row" style="justify-content:space-between"><b>${esc(r.meal_name||"Your meal")}</b><span class="badge">${esc(r.confidence||"medium")} confidence</span></div>
       <div class="x-list">${r.items.map(i=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span>${esc(i.name)} <small class="note num">${r0(i.grams)} g</small></span><span class="num">${r0(i.kcal)} kcal</span></div>`).join("")}</div>
       <div class="row" style="justify-content:space-between"><b class="num">${r0(t.kcal)} kcal</b><span class="note num">${r0(t.p)}P ${r0(t.c)}C ${r0(t.f)}F</span></div>
@@ -511,7 +511,7 @@ function qaListen(){if(QA.on){qaRec?.stop();return}if(!SR)return;
   qaRec.onend=()=>{QA.on=false;qaDraw()};qaRec.onerror=e=>{QA.on=false;if(e.error==="not-allowed")QA.err="Allow the microphone for this site to talk.";qaDraw()};
   QA.on=true;QA.err=null;try{qaRec.start()}catch(e){QA.on=false}qaDraw()}
 async function qaEstimate(t){if(!t.trim())return;QA.busy=true;QA.err=null;qaDraw();
-  try{const o=await ai({mode:"text",text:t});QA.res={meal_name:o.meal_name,items:(o.items||[]).map(i=>({name:i.name,grams:+i.grams||0,kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0})),confidence:o.confidence,notes:o.notes}}
+  try{const o=await ai({mode:"text",text:t});QA.res={meal_name:o.meal_name,items:(o.items||[]).map(i=>({name:i.name,grams:+i.grams||0,kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0,fiber:+i.fiber||0})),confidence:o.confidence,notes:o.notes}}
   catch(e){QA.err=errMsg(e)}QA.busy=false;qaDraw()}
 
 // Saved videos: a bookmark on cooking videos (in Explore and the full-screen player), shown in Account › Saved.
@@ -569,8 +569,8 @@ document.addEventListener("click",async e=>{
   if(a==="qa-mic"){qaListen();return}
   if(a==="qa-again"){QA.res=null;QA.text="";qaDraw();qaListen();return}
   if(a==="qa-edit"){const r=QA.res;closeSheet();showEstimate(r);return}
-  if(a==="qa-log"){const r=QA.res,t=r.items.reduce((x,i)=>({kcal:x.kcal+i.kcal,p:x.p+i.protein,c:x.c+i.carbs,f:x.f+i.fat}),{kcal:0,p:0,c:0,f:0});
-    addEntry(UI.day,{name:r.meal_name||"Meal",kcal:r0(t.kcal),p:r0(t.p),c:r0(t.c),f:r0(t.f),meal:$("#xQAMeal").value,src:"voice",hue:hashStr(r.meal_name||"x")%360});closeSheet();render();toast(`Logged ${r0(t.kcal)} kcal`);return}
+  if(a==="qa-log"){const r=QA.res,t=r.items.reduce((x,i)=>({kcal:x.kcal+i.kcal,p:x.p+i.protein,c:x.c+i.carbs,f:x.f+i.fat,fb:x.fb+(+i.fiber||0)}),{kcal:0,p:0,c:0,f:0,fb:0});
+    addEntry(UI.day,{name:r.meal_name||"Meal",kcal:r0(t.kcal),p:r0(t.p),c:r0(t.c),f:r0(t.f),fb:r0(t.fb),meal:$("#xQAMeal").value,src:"voice",hue:hashStr(r.meal_name||"x")%360});closeSheet();render();toast(`Logged ${r0(t.kcal)} kcal`);return}
   if(a==="story"){openStory(el.dataset.kind);return}
   if(a==="share-card"){shareCard(el.dataset.kind);return}
   if(a==="write"){aiRecipeSheet();const t=$("#aiPrompt");if(t)t.value=el.dataset.t;return}

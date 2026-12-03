@@ -67,7 +67,7 @@ export default function Snap() {
   };
 
   const items = result?.items ?? [];
-  const sum = items.reduce((a, i) => ({ kcal: a.kcal + i.kcal, p: a.p + i.protein, c: a.c + i.carbs, f: a.f + i.fat }), { kcal: 0, p: 0, c: 0, f: 0 });
+  const sum = items.reduce((a, i) => ({ kcal: a.kcal + i.kcal, p: a.p + i.protein, c: a.c + i.carbs, f: a.f + i.fat, fb: a.fb + (i.fiber ?? 0) }), { kcal: 0, p: 0, c: 0, f: 0, fb: 0 });
   // Changing the grams rescales that food's calories and macros.
   const edit = (i: number, key: 'name' | 'grams', v: string) =>
     setResult((r) => r && {
@@ -76,7 +76,7 @@ export default function Snap() {
         if (j !== i) return it;
         if (key === 'name') return { ...it, name: v };
         const g = Number(v) || 0, f = it.grams > 0 && g > 0 ? g / it.grams : 1;
-        return { ...it, grams: g, kcal: it.kcal * f, protein: it.protein * f, carbs: it.carbs * f, fat: it.fat * f };
+        return { ...it, grams: g, kcal: it.kcal * f, protein: it.protein * f, carbs: it.carbs * f, fat: it.fat * f, fiber: (it.fiber ?? 0) * f };
       }),
     });
   const boxHeight = result ? 140 : Math.min(340, height * 0.42);
@@ -134,7 +134,7 @@ export default function Snap() {
           )) : <T>No food found in this photo. Try a clearer shot of the plate.</T>}
           <View>
             <T variant="num" style={{ fontSize: 22 }}>{Math.round(sum.kcal)} kcal</T>
-            <T variant="muted">{Math.round(sum.p)}g protein · {Math.round(sum.c)}g carbs · {Math.round(sum.f)}g fat</T>
+            <T variant="muted">{Math.round(sum.p)}g protein · {Math.round(sum.c)}g carbs · {Math.round(sum.f)}g fat · {Math.round(sum.fb)}g fiber</T>
           </View>
           {!!result.notes && <T variant="muted" style={{ fontSize: 12 }}>{result.notes}</T>}
           {aiConfigured && (

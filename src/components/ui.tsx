@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 
@@ -28,6 +29,23 @@ export function Button({
       style={({ pressed }) => [styles.btn, kind === 'primary' && styles.btnPrimary, kind === 'ghost' && styles.btnGhost, (pressed || disabled) && { opacity: disabled ? 0.5 : 0.85 }, style]}>
       {icon}
       <Text style={[styles.btnText, kind === 'primary' && { color: Colors.accentInk }]}>{t(title)}</Text>
+    </Pressable>
+  );
+}
+
+/** The brown "← Back" link at the top of every page that opens over another. */
+export function BackButton({ color = Colors.ink, style }: { color?: string; style?: ViewStyle }) {
+  const t = useTr();
+  const back = () => {
+    haptic.select();
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+  return (
+    <Pressable onPress={back} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Back')}
+      style={({ pressed }) => [{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, opacity: pressed ? 0.6 : 1 }, style]}>
+      <Text style={{ color, fontSize: 20, fontWeight: '700', lineHeight: 22 }}>←</Text>
+      <Text style={{ color, fontSize: 16, fontWeight: '700' }}>{t('Back')}</Text>
     </Pressable>
   );
 }

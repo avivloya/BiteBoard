@@ -72,8 +72,8 @@ const MEAL_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['name', 'grams', 'kcal', 'protein', 'carbs', 'fat'],
-        properties: { name: { type: 'string' }, grams: num, kcal: num, protein: num, carbs: num, fat: num },
+        required: ['name', 'grams', 'kcal', 'protein', 'carbs', 'fat', 'fiber'],
+        properties: { name: { type: 'string' }, grams: num, kcal: num, protein: num, carbs: num, fat: num, fiber: num },
       },
     },
   },
@@ -93,10 +93,10 @@ const RECIPE_SCHEMA = {
   },
 };
 
-const MEAL_PROMPT = `The image is a photo of a meal for a weight-loss tracking app. Identify each distinct food or drink you can see, estimate its portion in grams, and estimate calories (kcal), protein, carbs and fat in grams for that portion using standard nutrition values. Be realistic about oils, sauces and dressings. In notes, give one short sentence on anything uncertain, such as hidden oil or portion size. If there is no food in the image, return an empty items list and say so in notes.`;
+const MEAL_PROMPT = `The image is a photo of a meal for a weight-loss tracking app. Identify each distinct food or drink you can see, estimate its portion in grams, and estimate calories (kcal), protein, carbs, fat and fiber in grams for that portion using standard nutrition values. Be realistic about oils, sauces and dressings. In notes, give one short sentence on anything uncertain, such as hidden oil or portion size. If there is no food in the image, return an empty items list and say so in notes.`;
 
 const fixPrompt = (estimate: unknown, correction: string) =>
-  `Earlier you estimated this meal for a weight-loss tracking app:\n${JSON.stringify(estimate).slice(0, 4000)}\n\nThe user corrected it: "${correction}". Return the full corrected estimate. Keep foods the user didn't mention, change or add the ones they did, and recalculate grams, calories, protein, carbs and fat with standard nutrition values. In notes, say in one short sentence what you changed.`;
+  `Earlier you estimated this meal for a weight-loss tracking app:\n${JSON.stringify(estimate).slice(0, 4000)}\n\nThe user corrected it: "${correction}". Return the full corrected estimate. Keep foods the user didn't mention, change or add the ones they did, and recalculate grams, calories, protein, carbs, fat and fiber with standard nutrition values. In notes, say in one short sentence what you changed.`;
 
 const recipePrompt = (request: string) =>
   `Write one healthy, realistic recipe for a weight-loss app. The user asked for: "${request}". Use metric amounts in the ingredients. Give calories and macros per serving, and keep them consistent: kcal should be close to 4*protein + 4*carbs + 9*fat. Keep each step to one short sentence.`;

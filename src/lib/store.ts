@@ -165,7 +165,7 @@ export const findRecipe = (id: string, extra: Recipe[] = []) =>
   useStore.getState().mine.find((r) => r.id === id) ?? LIBRARY.find((r) => r.id === id) ?? extra.find((r) => r.id === id);
 
 export const totals = (entries: Entry[] = []) =>
-  entries.reduce((a, e) => ({ kcal: a.kcal + e.kcal, p: a.p + e.p, c: a.c + e.c, f: a.f + e.f }), { kcal: 0, p: 0, c: 0, f: 0 });
+  entries.reduce((a, e) => ({ kcal: a.kcal + e.kcal, p: a.p + e.p, c: a.c + e.c, f: a.f + e.f, fb: a.fb + (e.fb ?? 0) }), { kcal: 0, p: 0, c: 0, f: 0, fb: 0 });
 
 export const FREE_LIMITS = { scans: 3, recipes: 3 } as const;
 

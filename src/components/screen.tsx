@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { showSplash } from '@/components/intro';
 import { Logo } from '@/components/logo';
+import { BackButton } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 
@@ -15,9 +16,11 @@ const PULL = 80; // how far you pull before it reloads
  * Screens with nothing to fetch still get the reload, it just re-shows the splash.
  * Off by default for sheets (no top edge), since pulling down there closes the sheet.
  */
-export function Screen({ children, style, edges = ['top'], bg = Colors.bg, onRefresh, refreshable = edges.length > 0 }: {
+export function Screen({ children, style, edges = ['top'], bg = Colors.bg, onRefresh, refreshable = edges.length > 0, back = edges.length === 0 }: {
   children: ReactNode; style?: ViewStyle; edges?: ('top' | 'bottom')[]; bg?: string;
   onRefresh?: () => Promise<unknown> | void; refreshable?: boolean;
+  /** Show the "← Back" link at the top. On by default for pages that open over another (no top edge). */
+  back?: boolean;
 }) {
   const [refreshing, setRefreshing] = useState(false);
   const pull = useRef(new Animated.Value(0)).current;
@@ -62,6 +65,7 @@ export function Screen({ children, style, edges = ['top'], bg = Colors.bg, onRef
             <RefreshControl refreshing={refreshing} onRefresh={reload} tintColor="transparent"
               colors={['transparent']} progressBackgroundColor="transparent" style={{ backgroundColor: 'transparent' }} />
           ) : undefined}>
+          {back && <BackButton style={{ marginBottom: -Spacing.sm }} />}
           {children}
         </Animated.ScrollView>
         {refreshable && (

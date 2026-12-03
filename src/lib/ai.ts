@@ -4,7 +4,7 @@ import type { Meal } from './types';
 // Calls the Chompo backend (supabase/functions/ai). The Anthropic API key lives only on the server.
 const API_URL = process.env.EXPO_PUBLIC_AI_URL;
 
-export type MealItem = { name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number };
+export type MealItem = { name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number; fiber?: number };
 export type MealEstimate = { meal_name: string; items: MealItem[]; confidence: 'low' | 'medium' | 'high'; notes: string };
 export type RecipeDraft = {
   title: string; cat: Meal; min: number; serv: number; kcal: number; p: number; c: number; f: number;
