@@ -52,7 +52,8 @@ html[data-theme="dark"] .cam,html[data-theme="dark"] .player,html[data-theme="da
 .x-celebrate b{font-family:var(--f-display);font-size:22px}
 
 /* ---------- Shared bits for the new screens ---------- */
-.x-page{display:grid;gap:18px;max-width:760px}
+.x-page{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:760px;min-width:0}
+.x-page>*{min-width:0}
 .x-page h1{font-size:30px}
 .x-sub{color:var(--muted);margin:4px 0 0}
 .x-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
