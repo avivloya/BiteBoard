@@ -4,9 +4,10 @@ const KEY = 'snapspoon:theme';
 export function readThemePref(): ThemePref {
   try {
     const v = globalThis.localStorage?.getItem(KEY);
-    return v === 'light' || v === 'dark' ? v : 'auto';
+    // Light is the main look. "Auto" (follow the phone) and dark are options in Settings.
+    return v === 'auto' || v === 'dark' ? v : 'light';
   } catch {
-    return 'auto';
+    return 'light';
   }
 }
 

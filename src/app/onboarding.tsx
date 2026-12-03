@@ -7,6 +7,7 @@ import { Logo } from '@/components/logo';
 import { Row, Screen } from '@/components/screen';
 import { Button, Field, Panel, Segmented, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
+import { DEFAULT_UNITS } from '@/constants/app';
 import { ACTIVITY, PACE, calcPlan, kgToLb, lbToKg, minHealthyKg } from '@/lib/plan';
 import { ensureSession, handleProblem, saveProfile, socialConfigured } from '@/lib/social';
 import { refreshSocial } from '@/components/social';
@@ -22,7 +23,7 @@ export default function Onboarding() {
   const saved = useStore((s) => s.profile);
   const finish = useStore((s) => s.finishOnboarding);
   const [step, setStep] = useState(editing ? 1 : 0);
-  const [d, setD] = useState<Draft>(saved ? { ...saved } : { units: 'metric', activity: 1.375, pace: 0.5 });
+  const [d, setD] = useState<Draft>(saved ? { ...saved } : { units: DEFAULT_UNITS, activity: 1.375, pace: 0.5 });
   // Signed back in to an old account: fill in its name and username.
   const me = useSocial((s) => s.me);
   useEffect(() => { if (me && !editing) setD((x) => ({ ...x, name: x.name || me.name, handle: me.handle })); }, [me?.id]);
@@ -110,7 +111,7 @@ export default function Onboarding() {
         <Row style={{ justifyContent: 'space-between' }}>
           <T style={{ fontSize: 13, fontWeight: '600' }}>Height and weight</T>
           <View style={{ width: 170 }}>
-            <Segmented value={d.units} onChange={switchUnits} options={[{ value: 'metric', label: 'kg / cm' }, { value: 'imperial', label: 'lb / ft' }]} />
+            <Segmented value={d.units} onChange={switchUnits} options={[{ value: 'imperial', label: 'lb / ft' }, { value: 'metric', label: 'kg / cm' }]} />
           </View>
         </Row>
         {imp ? (

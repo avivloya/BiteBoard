@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem("snapspoon:theme")||"auto";document.documentElement.dataset.theme=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){}</script>
+<script>try{var t=localStorage.getItem("snapspoon:theme")||"light";document.documentElement.dataset.theme=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){}</script>
 <title>Chompo</title>
 <meta name="description" content="Healthy recipes, AI photo calorie estimates and a daily calorie tracker.">
 <script src="vendor/supabase-2.118.0.js"></script>
@@ -406,6 +406,16 @@ body.ob nav.tabs,body.ob .today-pill{display:none}
 .set-group{display:grid;gap:8px}.set-card{background:var(--bg);border-radius:18px;overflow:hidden}
 .set-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px;background:none;border:0;border-bottom:1px solid rgba(207,181,146,.35);font:inherit;color:inherit;text-align:left;cursor:pointer}
 .set-item:last-child{border-bottom:0}.set-item>span:first-child{display:grid;gap:2px}.set-item.danger b{color:var(--warn)}
+.set-sheet{gap:22px}.set-item{min-height:56px;padding:11px 14px}.set-item.static{cursor:default}.set-item:not(.static):active{background:rgba(207,181,146,.3)}
+.set-ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.set-tx{flex:1;min-width:0;display:grid;gap:2px}.set-tx b{font-size:16px;font-weight:600}.set-tx small{font-size:13px}
+.set-val{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;font-size:15px}.set-act{font-weight:700;color:var(--accent)}
+.chev{color:var(--muted);font-size:22px;line-height:1;margin-left:-4px}
+.set-foot{margin:0 6px;font-size:12px}.set-group>.label{margin-left:6px}
+.set-profile{display:flex;align-items:center;gap:14px;width:100%;padding:16px;background:var(--bg);border:0;border-radius:18px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.set-profile .set-tx b{font-size:19px;font-weight:800;display:flex;align-items:center;gap:6px}.set-link{color:var(--accent);font-weight:700;font-size:13px;margin-top:2px}
+.set-ver{text-align:center;font-size:12px;margin:0}.set-ver b{font-size:15px}
+.set-lang .lang-seg{flex-basis:100%}
 .seg{display:flex;background:var(--surface-2);border-radius:999px;padding:3px}.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink)}
 .post-top{display:grid;grid-template-columns:1fr 112px;gap:12px}
 .post-top textarea{min-height:190px;border:0;background:var(--bg);border-radius:14px;padding:12px;font:inherit;font-size:16px;color:var(--ink);resize:none}
@@ -1124,7 +1134,7 @@ function render(){
   const navTab=tab==="snap"?"today":tab==="people"||tab==="inbox"?"account":tab==="search"?"explore":tab;
   document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.tab===navTab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   const v=$("#view");
-  if(!S.profile&&!UI.ob&&S.ready){let kept=null;try{kept=JSON.parse(sessionStorage.getItem("chompo:ob"));sessionStorage.removeItem("chompo:ob")}catch(e){}UI.ob={step:0,editing:false,d:{units:"metric",activity:"1.375",pace:"0.5",...(kept||{})}}};
+  if(!S.profile&&!UI.ob&&S.ready){let kept=null;try{kept=JSON.parse(sessionStorage.getItem("chompo:ob"));sessionStorage.removeItem("chompo:ob")}catch(e){}UI.ob={step:0,editing:false,d:{units:"imperial",activity:"1.375",pace:"0.5",...(kept||{})}}};
   document.body.classList.toggle("ob",!!UI.ob||!S.ready&&!S.profile);
   if(!S.ready&&!S.profile){v.innerHTML=`<div class="ob-wrap" style="place-items:center;min-height:40vh"><span class="spinner" style="color:var(--accent)"></span></div>`;return}
   if(UI.ob){v.innerHTML=viewOnboard();return}
@@ -1317,7 +1327,7 @@ function viewOnboard(){
     <form class="ob-form" data-form="ob-1">
       <div class="field">Gender<div class="seg" role="radiogroup">${[["female","Female"],["male","Male"],["other","Other"]].map(([v,l])=>`<label><input type="radio" name="sex" value="${v}" ${d.sex===v?"checked":""} required>${l}</label>`).join("")}</div></div>
       <label class="field">Age<input id="ob_age" type="number" inputmode="numeric" min="16" max="100" required value="${d.age||""}" placeholder="28"></label>
-      <div class="unit"><span class="field">Height and weight</span><div class="seg">${[["metric","kg / cm"],["imperial","lb / ft"]].map(([v,l])=>`<label><input type="radio" name="units" value="${v}" ${d.units===v?"checked":""} data-units>${l}</label>`).join("")}</div></div>
+      <div class="unit"><span class="field">Height and weight</span><div class="seg">${[["imperial","lb / ft"],["metric","kg / cm"]].map(([v,l])=>`<label><input type="radio" name="units" value="${v}" ${d.units===v?"checked":""} data-units>${l}</label>`).join("")}</div></div>
       ${imp?`<div class="two"><label class="field">Height (ft)<input id="ob_ft" type="number" min="3" max="8" required value="${ft}" placeholder="5"></label><label class="field">Height (in)<input id="ob_in" type="number" min="0" max="11" required value="${inch}" placeholder="7"></label></div>`
            :`<label class="field">Height (cm)<input id="ob_cm" type="number" min="120" max="230" required value="${d.heightCm?Math.round(d.heightCm):""}" placeholder="170"></label>`}
       <label class="field">Current weight (${imp?"lb":"kg"})<input id="ob_w" type="number" step="0.1" min="${imp?66:30}" max="${imp?660:300}" required value="${d.weightKg?(imp?kgToLb(d.weightKg):d.weightKg).toFixed(1).replace(/\.0$/,""):""}" placeholder="${imp?"180":"82"}"></label>
@@ -1411,7 +1421,6 @@ function savedList(){
       :`<p class="note">Tap the bookmark on any recipe to save it here.</p>`}
     ${b?`<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-board="${esc(b)}">Open board</button></div>`:""}`;
 }
-// Settings: everything an account needs, grouped like a phone's own Settings.
 // The verification rules, the same as the Chompo verification rules doc.
 const VERIFY_RULES={
   means:"The badge means Chompo checked that the account really belongs to the person or brand it names. It isn't a reward for being popular, and it doesn't mean Chompo approves every recipe or health claim the account posts.",
@@ -1433,28 +1442,88 @@ function verifySheet(){const R=VERIFY_RULES,ul=a=>`<ul class="vr-list">${a.map(x
     <div class="label">When it's removed</div>${ul(R.lose)}
     <p class="note">Think it was removed by mistake? Reply to the Inbox message within 30 days.</p>
     ${isVerified(uidUser)?"":`<button class="btn primary" data-act="soon">Get Verified · $10/month</button><button class="btn" data-act="soon">Apply for free</button>`}</div>`)}
+// Settings: grouped like a phone's own Settings, each row with a small colored icon. Same groups as the phone app (src/app/settings.tsx).
+const SET_ICONS={
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/>',
+  login:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/><path d="M14.5 12.5l2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>',
+  scale:'<path d="M12 3v18M5 21h14M3 7h18"/><path d="M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',
+  heart:'<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+  bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  block:'<circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l14.14 14.14"/>',
+  badge:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+  moon:'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  bubble:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+  alert:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+  share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4M12 2v13"/>',
+  doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
+  erase:'<circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>',
+  trash:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'};
+const TINT={brown:"#6B4026",terracotta:"#B5562C",caramel:"#B8864F",olive:"#6F7D4E",slate:"#5A6E85",rose:"#A0605A",plum:"#7A5A78",red:"#B23A2E"};
+const setIc=(n,t)=>`<i class="set-ic" style="background:${t}" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SET_ICONS[n]}</svg></i>`;
+// One row. act: the data-act to run (or "" for no tap). opts: {sub, value, right, danger, x (use data-x instead), attrs}
+const setRow=(icon,tint,title,act,o={})=>{const tap=act||o.x,tag=tap?"button":"div",
+  at=o.x?`data-x="${o.x}"`:act?`data-act="${act}"`:"";
+  return `<${tag} class="set-item${o.danger?" danger":""}${tap?"":" static"}" ${at} ${o.attrs||""}>${setIc(icon,tint)}<span class="set-tx"><b>${title}</b>${o.sub?`<small class="note">${o.sub}</small>`:""}</span>${o.right!=null?o.right:`${o.value?`<span class="set-val">${o.value}</span>`:""}${o.action?`<span class="set-act">${o.action}</span>`:tap?`<span class="chev">›</span>`:""}`}</${tag}>`};
+const setGroup=(title,rows,foot="")=>`<div class="set-group"><div class="label">${title}</div><div class="set-card">${rows}</div>${foot?`<p class="note set-foot">${foot}</p>`:""}</div>`;
+const SUPPORT_EMAIL="snapspoonapp@gmail.com";
 function settingsSheet(){
-  const me=S.mode==="db"?S.people[uidUser]:null,imp=S.profile?.units==="imperial";
-  const item=(act,title,sub="",cls="")=>`<button class="set-item ${cls}" data-act="${act}"><span><b>${title}</b>${sub?`<small class="note">${sub}</small>`:""}</span><span class="note">›</span></button>`;
-  openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Settings</h2>
-    <div class="set-group"><div class="label">Account</div><div class="set-card">
-      ${window.SnapCloud?.configured?(SnapCloud.signedIn?item("cloud-signout","Sign out",esc(SnapCloud.email?`Signed in with Google as ${SnapCloud.email}`:"Signed in with Google")):item("cloud-signin","Sign in with Google","Save your food log, boards and posts, and use AI")):""}
-      ${item("edit-profile","Edit profile",me?"Picture, name, handle and bio":"Name and bio")}
-      ${item("profile","Personal info and goals",esc([S.profile?.name,S.profile?.email].filter(Boolean).join(" · ")))}
-      ${item("goals","Daily calorie and macro targets",`${S.settings.kcal} kcal a day`)}
-      <div class="set-item set-lang"><span><b>Language</b></span>${langPicker()}</div>
-      <div class="set-item"><span><b>Units</b></span><span class="seg"><button data-act="units" data-u="metric" aria-pressed="${!imp}">kg, cm</button><button data-act="units" data-u="imperial" aria-pressed="${imp}">lb, ft</button></span></div>
-    </div></div>
-    <div class="set-group"><div class="label">Verification</div><div class="set-card">${item("verify-rules","Verification rules",isVerified(uidUser)?"Your account is verified":"Who can get the badge and how")}</div></div>
-    <div class="set-group"><div class="label">Notifications</div><div class="set-card">${!("Notification" in window)?`<div class="set-item"><span><b>Likes, comments and follows</b><small class="note">This browser can't show notifications. The phone app can.</small></span></div>`:Notification.permission==="granted"?`<div class="set-item"><span><b>Likes, comments and follows</b><small class="note">${socGet("notify",true)?"On for this device":"Off for this device"}</small></span><span class="seg"><button data-act="notify-off" aria-pressed="${socGet("notify",true)}">On</button><button data-act="notify-off" aria-pressed="${!socGet("notify",true)}">Off</button></span></div>`:Notification.permission==="denied"?`<div class="set-item"><span><b>Likes, comments and follows</b><small class="note">Blocked in your browser settings.</small></span></div>`:`<div class="set-item"><span><b>Likes, comments and follows</b><small class="note">Get notified on this device</small></span><button class="btn sm primary" data-act="notify-on">Turn on</button></div>`}
-      <div class="set-item"><span><b>Reminders</b><small class="note">Meal, streak and weigh-in reminders are in the phone app.</small></span></div></div></div>
-    <div class="set-group"><div class="label">Safety</div><div class="set-card">${item("blocked-list","Blocked accounts",S.blocked.length?`${S.blocked.length} blocked`:"No one")}</div></div>
-    <div class="set-group"><div class="label">Privacy</div><div class="set-card"><div class="set-item"><span><small class="note" style="font-size:14px">Your recipe page, posts, videos and who you follow are public. Your weight, food log and goals are private to you.</small></span></div>
-      ${item("open-privacy","Privacy policy")}${item("open-terms","Terms of use")}</div></div>
-    <div class="set-group"><div class="label">Help</div><div class="set-card">${item("soon","Contact support")}${item("share-app","Share Chompo")}</div></div>
-    <div class="set-group"><div class="label">Your data</div><div class="set-card">${item("clear-data","Clear my data","Food log, weight, boards and recipes","danger")}${me?item("delete-account","Delete account","Removes your recipe page and posts too","danger"):""}</div></div>
-    <p class="note" style="text-align:center">${window.SnapCloud?.configured?"Chompo":"Chompo prototype"}</p></div>`);
+  const me=S.mode==="db"?S.people[uidUser]:null,p=S.profile||{},imp=(p.units||"imperial")==="imperial",g=S.settings,cloudOn=window.SnapCloud?.configured,signed=cloudOn&&SnapCloud.signedIn;
+  const kg=v=>v?(imp?`${Math.round(v*2.20462)} lb`:`${Math.round(v*10)/10} kg`):"";
+  const ht=cm=>{if(!cm)return"";if(!imp)return`${Math.round(cm)} cm`;const i=Math.round(cm/2.54);return`${Math.floor(i/12)}′ ${i%12}″`};
+  const name=me?.name||p.name||"Your profile",handle=me?.handle||p.handle;
+  const theme=typeof themePref==="function"?themePref():"light";
+  const N="Notification" in window?Notification.permission:"none",on=socGet("notify",true);
+  const notifyRight=N==="granted"?`<span class="seg"><button data-act="notify-off" aria-pressed="${on}">On</button><button data-act="notify-off" aria-pressed="${!on}">Off</button></span>`:N==="default"?`<button class="btn sm primary" data-act="notify-on">Turn on</button>`:"";
+  const notifySub=N==="none"?"This browser can't show notifications. The phone app can.":N==="denied"?"Blocked in your browser settings.":N==="granted"?(on?"On for this device":"Off for this device"):"Get notified on this device";
+  openSheet(`<div class="inner set-sheet"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Settings</h2>
+    <button class="set-profile" data-act="edit-profile">${avatar(me||{name,photo:p.photo},60)}<span class="set-tx"><b>${esc(name)} ${me&&isVerified(uidUser)?vb(uidUser,null,16):""}</b><small class="note">${[handle?"@"+esc(handle):"",signed?"Synced with Google":"Saved in this browser"].filter(Boolean).join(" · ")}</small><span class="set-link">Edit profile</span></span><span class="chev">›</span></button>
+    ${setGroup("Account",
+      (cloudOn?(signed?setRow("login",TINT.brown,"Sign-in","",{value:"Google"}):setRow("login",TINT.brown,"Sign in with Google","cloud-signin",{sub:"Save your food log, boards and posts, and use AI"})):"")
+      +setRow("mail",TINT.slate,"Email","profile",{value:esc((signed&&SnapCloud.email)||p.email||"Add")})
+      +setRow("user",TINT.caramel,"Personal info","profile",{sub:"Name, age, sex and activity"})
+      +(signed?setRow("logout",TINT.rose,"Sign out","cloud-signout"):""))}
+    ${setGroup("Goals and body",
+      setRow("flame",TINT.terracotta,"Daily calories","goals",{value:`${(+g.kcal).toLocaleString()} kcal`})
+      +setRow("pie",TINT.caramel,"Macros","goals",{value:`${g.p}P · ${g.c}C · ${g.f}F`})
+      +setRow("scale",TINT.brown,"Current weight","",{x:"weight",value:kg(p.weightKg)})
+      +setRow("flag",TINT.olive,"Goal weight","profile",{value:kg(p.goalKg)})
+      +setRow("ruler",TINT.slate,"Height","profile",{value:ht(p.heightCm)})
+      +setRow("globe",TINT.plum,"Units","",{right:`<span class="seg"><button data-act="units" data-u="imperial" aria-pressed="${imp}">lb, ft</button><button data-act="units" data-u="metric" aria-pressed="${!imp}">kg, cm</button></span>`}))}
+    ${setGroup("Connected apps",setRow("heart",TINT.red,"Apple Health and Health Connect","",{sub:"Sync weight, steps and workouts in the phone app",value:"Phone app"}),"Chompo only reads what you allow, and never sells your health data.")}
+    ${setGroup("Notifications",setRow("chat",TINT.slate,"Likes, comments and follows","",{sub:notifySub,right:notifyRight})
+      +setRow("clock",TINT.caramel,"Reminders","",{sub:"Meal, streak and weigh-in reminders. On the website they only show while Chompo is open."}))}
+    ${setGroup("Privacy and security",setRow("block",TINT.rose,"Blocked accounts","blocked-list",{value:S.blocked.length?String(S.blocked.length):"None"})
+      +setRow("badge",TINT.olive,"Verification","verify-rules",isVerified(uidUser)?{value:"Verified"}:{sub:"Who can get the badge and how"}),
+      "Your recipe page, posts, videos and who you follow are public. Your weight, food log and goals are private to you.")}
+    ${setGroup("Subscription",setRow("star",TINT.caramel,"Free plan","",{sub:"Chompo Pro is bought in the phone app, and works here once you sign in with the same account."}))}
+    ${setGroup("Appearance",setRow("moon",TINT.plum,"Theme","",{right:`<span class="seg">${[["light","Light"],["dark","Dark"],["auto","Auto"]].map(([k,l])=>`<button data-x="theme" data-v="${k}" aria-pressed="${theme===k}">${l}</button>`).join("")}</span>`})
+      +`<div class="set-item static set-lang">${setIc("globe",TINT.slate)}<span class="set-tx"><b>Language</b></span>${langPicker()}</div>`)}
+    ${setGroup("Help and support",setRow("bubble",TINT.brown,"Help center","help-center",{sub:"Ask Bitey anything about Chompo"})
+      +setRow("mail",TINT.slate,"Contact support","contact-support",{value:"Email"})
+      +setRow("alert",TINT.terracotta,"Report a problem","report-problem")
+      +setRow("share",TINT.olive,"Share Chompo","share-app"))}
+    ${setGroup("Legal",setRow("doc",TINT.brown,"Terms of use","open-terms")+setRow("shield",TINT.slate,"Privacy policy","open-privacy"))}
+    ${setGroup("Your data",setRow("download",TINT.olive,"Export my data","export-data",{sub:"Your food log, weight, recipes and boards"})
+      +setRow("erase",TINT.terracotta,"Clear my data","clear-data",{sub:"Food log, weight, boards and recipes",danger:true})
+      +(me?setRow("trash",TINT.red,"Delete account","delete-account",{sub:"Removes your recipe page and posts too",danger:true}):""))}
+    <p class="note set-ver"><b>Chompo</b><br>${cloudOn?"Website":"Website preview"} · Version 1.0.0</p></div>`);
 }
+function mailSupport(subject,body=""){location.href=`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+function exportData(){const data={profile:S.profile,targets:S.settings,boards:S.boards,recipes:S.mine,foodLog:S.days};
+  if(typeof E!=="undefined")data.weights=E.weights;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="chompo-data.json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Your data is downloading")}
 // Profile picture cropper: drag the picture and zoom it inside the circle, then save just what's in the circle.
 function cropPhoto(file){return new Promise((ok,no)=>{const img=new Image(),url=URL.createObjectURL(file);
   img.onerror=()=>{URL.revokeObjectURL(url);no(new Error("bad image"))};
@@ -2009,6 +2078,10 @@ document.addEventListener("click",e=>{
   if(a==="notify-off"){socSet("notify",!socGet("notify",true));settingsSheet();return}
   if(a==="cloud-signin"){toast("Opening Google…");if(UI.ob){const d=UI.ob.d;for(const k of ["name","handle","email"]){const v=$("#ob_"+k)?.value?.trim();if(v)d[k]=k==="handle"?v.replace(/^@/,""):v}try{sessionStorage.setItem("chompo:ob",JSON.stringify(d))}catch(e){}}window.SnapCloud?.signIn();return}
   if(a==="cloud-signout"){window.SnapCloud?.signOut();return}
+  if(a==="contact-support"){mailSupport("Chompo help");return}
+  if(a==="report-problem"){mailSupport("Problem in Chompo",`What happened?\n\n\nWhat did you expect?\n\n\n---\nChompo website · ${navigator.userAgent}`);return}
+  if(a==="export-data"){exportData();return}
+  if(a==="help-center"){closeSheet();UI.chat="bitey";if(route()!=="inbox")location.hash="#inbox";else render();return}
   if(a==="soon")toast("This will be added before Chompo is in the App Store.");
   if(a==="share-app"){const t="I'm using Chompo to cook healthy and track calories.";if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard?.writeText(t);toast("Copied to share")}}
   if(a==="clear-data")openSheet(`<div class="inner"><h2 style="font-size:22px">Clear your data?</h2><p class="note">Your food log, weight, boards and recipes are erased. This can't be undone.</p><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="clear-data-yes">Clear</button></div></div>`);
@@ -2107,7 +2180,7 @@ document.addEventListener("submit",e=>{
   if(f==="new-board"||f==="new-board-save"){const name=$("#nbName").value.trim();if(!name)return;const b={id:"b"+uid(),name,ids:f==="new-board-save"?[e.target.dataset.id]:[]};S.boards=[...S.boards,b];saveBoards();
     if(f==="new-board-save"){saveSheet(e.target.dataset.id);toast(`Saved to ${name}`)}else{closeSheet();UI.board=b.id;location.hash="#account"}render()}
   if(f==="rename-board"){const b=S.boards.find(x=>x.id===UI.board);b.name=$("#nbName").value.trim()||b.name;saveBoards();closeSheet();render()}
-  if(f==="goals"){S.settings={kcal:r0($("#g_kcal").value),p:r0($("#g_p").value),c:r0($("#g_c").value),f:r0($("#g_f").value)};saveSettings();closeSheet();render();toast("Goals saved")}
+  if(f==="goals"){if(r0($("#g_kcal").value)<1200){toast("Eating less than 1200 kcal a day isn't safe without a doctor, so the lowest goal is 1200.");return}S.settings={kcal:r0($("#g_kcal").value),p:r0($("#g_p").value),c:r0($("#g_c").value),f:r0($("#g_f").value)};saveSettings();closeSheet();render();toast("Goals saved")}
   if(f==="manual"){addEntry(UI.day,{name:$("#m_name").value.trim(),kcal:+$("#m_kcal").value||0,p:+$("#m_p").value||0,c:+$("#m_c").value||0,f:+$("#m_f").value||0,meal:$("#m_meal").value,src:"manual",hue:150});closeSheet();render();toast("Added")}
   if(f==="ai-recipe"){const t=$("#aiPrompt").value.trim();if(t)createAIRecipe(t)}
 });

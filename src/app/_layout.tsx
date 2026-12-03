@@ -64,6 +64,7 @@ export default function RootLayout() {
         <Stack.Screen name="follows" options={sheet} />
         <Stack.Screen name="weight" options={sheet} />
         <Stack.Screen name="settings" options={sheet} />
+        <Stack.Screen name="goals" options={sheet} />
         <Stack.Screen name="edit-profile" options={sheet} />
         <Stack.Screen name="pro" options={sheet} />
         <Stack.Screen name="voice-log" options={sheet} />

@@ -10,6 +10,7 @@ import { Row, Screen } from '@/components/screen';
 import { Button, Field, Panel, Segmented, T } from '@/components/ui';
 import { WeightChart } from '@/components/weight-chart';
 import { Colors } from '@/constants/theme';
+import { isImperial } from '@/constants/app';
 import { type MealEstimate, aiConfigured, estimateText } from '@/lib/ai';
 import { useExtras } from '@/lib/extras';
 import { goalDate, niceDate } from '@/lib/goal-date';
@@ -104,9 +105,9 @@ export default function Today() {
 
       <WaterPanel glasses={water?.[day] ?? 0} onAdd={(n) => addWater(n, day)} />
 
-      <WeekPanel days={days} weights={weights} target={targets.kcal} imperial={profile?.units === 'imperial'} />
+      <WeekPanel days={days} weights={weights} target={targets.kcal} imperial={isImperial(profile)} />
 
-      <WeightPanel weights={weights} goalKg={profile?.goalKg ?? 0} imperial={profile?.units === 'imperial'} />
+      <WeightPanel weights={weights} goalKg={profile?.goalKg ?? 0} imperial={isImperial(profile)} />
 
       <Panel>
         <T variant="h3">Food log</T>

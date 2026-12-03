@@ -10,9 +10,10 @@ export function readThemePref(): ThemePref {
   try {
     const f = file();
     const v = f.exists ? f.textSync().trim() : '';
-    return v === 'light' || v === 'dark' ? v : 'auto';
+    // Light is the main look. "Auto" (follow the phone) and dark are options in Settings.
+    return v === 'auto' || v === 'dark' ? v : 'light';
   } catch {
-    return 'auto';
+    return 'light';
   }
 }
 

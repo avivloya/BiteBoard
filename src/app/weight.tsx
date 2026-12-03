@@ -5,12 +5,13 @@ import { Row, Screen } from '@/components/screen';
 import { Button, Field, Panel, T } from '@/components/ui';
 import { WeightChart } from '@/components/weight-chart';
 import { Colors } from '@/constants/theme';
+import { isImperial } from '@/constants/app';
 import { kgToLb, lbToKg } from '@/lib/plan';
 import { useStore } from '@/lib/store';
 
 export default function WeightScreen() {
   const { weights, profile, logWeight, removeWeight } = useStore();
-  const imp = profile?.units === 'imperial';
+  const imp = isImperial(profile);
   const unit = imp ? 'lb' : 'kg';
   const show = (kg: number) => Math.round((imp ? kgToLb(kg) : kg) * 10) / 10;
   const [value, setValue] = useState('');

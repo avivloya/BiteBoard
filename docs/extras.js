@@ -9,7 +9,7 @@
 const cloud=()=>window.SnapCloud||{};
 const kcalOf=e=>+e.kcal||0;
 const meLeft=()=>{const t=totals(todayKey()),g=S.settings;return{kcal:Math.max(0,g.kcal-t.kcal),p:Math.max(0,g.p-t.p),c:Math.max(0,g.c-t.c),f:Math.max(0,g.f-t.f)}};
-const imp=()=>S.profile?.units==="imperial";
+const imp=()=>(S.profile?.units||"imperial")==="imperial";
 const showKg=kg=>imp()?`${(kg*2.20462).toFixed(1)} lb`:`${(+kg).toFixed(1)} kg`;
 const niceDate=d=>d.toLocaleDateString(undefined,{month:"long",day:"numeric",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined});
 const buzz=(ms=8)=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
@@ -84,7 +84,7 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
 function celebrate(title,sub){confetti();buzz([20,40,20]);const b=document.createElement("div");b.className="x-celebrate";b.setAttribute("role","status");b.innerHTML=`<b>${esc(title)}</b>${sub?`<span class="note">${esc(sub)}</span>`:""}`;document.body.appendChild(b);setTimeout(()=>b.remove(),3200)}
 
 // ---------- dark mode ----------
-function themePref(){try{return localStorage.getItem("snapspoon:theme")||"auto"}catch(e){return "auto"}}
+function themePref(){try{return localStorage.getItem("snapspoon:theme")||"light"}catch(e){return "light"}}
 function applyTheme(){const p=themePref(),dark=p==="dark"||(p==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme=dark?"dark":"light";const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#1E140D":"#E2CEB1"}
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",applyTheme);
@@ -482,10 +482,9 @@ const _person=personSheet;
 personSheet=function(id){_person(id);if(id===uidUser||S.mode!=="db"||isBlocked(id))return;const row=$("#layer .sheet .inner .row");
   row&&row.insertAdjacentHTML("afterend",`<div class="row"><button class="btn sm" data-x="high-five" data-id="${esc(id)}">🙌 High five</button></div>`)};
 const _settings=settingsSheet;
-settingsSheet=function(){_settings();const g=$("#layer .sheet .set-group");if(!g)return;const p=themePref(),times=learnedTimes();
-  g.insertAdjacentHTML("beforebegin",`<div class="set-group"><div class="label">Appearance</div><div class="set-card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Theme</b><span class="seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button data-x="theme" data-v="${k}" aria-pressed="${p===k}">${l}</button>`).join("")}</span></div></div>`);
+settingsSheet=function(){_settings();const g=$("#layer .sheet .set-group");if(!g)return;const times=learnedTimes();
   const n=[...document.querySelectorAll("#layer .set-group")].find(x=>/Notifications/.test(x.textContent));
-  if(n&&times.length)n.querySelector(".set-card")?.insertAdjacentHTML("beforeend",`<div style="padding:12px 14px"><b>Smart reminders</b><small class="note" style="display:block">Learned from when you usually eat: ${times.map(t=>`${t.meal.toLowerCase()} around ${t.label}`).join(", ")}. On the website they only show while Chompo is open.</small></div>`)};
+  if(n&&times.length)n.querySelector(".set-card")?.insertAdjacentHTML("beforeend",`<div class="set-item static">${setIc("clock",TINT.olive)}<span class="set-tx"><b>Smart reminders</b><small class="note">Learned from when you usually eat: ${times.map(t=>`${t.meal.toLowerCase()} around ${t.label}`).join(", ")}. On the website they only show while Chompo is open.</small></span></div>`)};
 
 // Quick add: the mic opens straight away. Say what you ate, AI splits it into foods, one tap logs it. Typing still works below.
 const QA={};

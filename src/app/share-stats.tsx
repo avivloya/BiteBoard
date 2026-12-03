@@ -5,6 +5,7 @@ import { Logo } from '@/components/logo';
 import { Screen } from '@/components/screen';
 import { Button, Segmented, T } from '@/components/ui';
 import { Colors, LightColors } from '@/constants/theme';
+import { isImperial } from '@/constants/app';
 import { kgToLb } from '@/lib/plan';
 import { shareView } from '@/lib/share-image';
 import { myStats } from '@/lib/stats';
@@ -19,7 +20,7 @@ const LOOKS = [
 /** A pretty card of your streak and progress to post on Instagram stories or send to friends. */
 export default function ShareStats() {
   const ref = useRef<ComponentRef<typeof View>>(null);
-  const imperial = useStore((s) => s.profile?.units === 'imperial');
+  const imperial = useStore((s) => isImperial(s.profile));
   const [look, setLook] = useState<(typeof LOOKS)[number]['value']>('cream');
   const st = myStats(7);
   const L = LOOKS.find((x) => x.value === look)!;
