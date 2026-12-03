@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -21,7 +22,10 @@ export default function WeightScreen() {
 
   return (
     <Screen edges={[]} bg={Colors.surface}>
-      <T variant="h2">Weight</T>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T variant="h2">Weight</T>
+        <Pressable onPress={() => router.push('/weight-progress')} hitSlop={10} accessibilityRole="button"><T variant="muted">💧 See progress ›</T></Pressable>
+      </Row>
       <Row style={{ flexWrap: 'nowrap' }}>
         {[['Now', latest], ['Change', latest != null && start != null ? Math.round((latest - start) * 10) / 10 : undefined], ['To goal', latest != null ? Math.round((latest - goal) * 10) / 10 : undefined]].map(([l, v]) => (
           <Panel key={l as string} style={{ flex: 1, padding: 12, gap: 2, backgroundColor: Colors.bg }}>

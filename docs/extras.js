@@ -157,7 +157,7 @@ function weightSheet(){
   const last=Object.keys(E.weights).sort().pop(),v=last?E.weights[last]:S.profile?.weightKg;
   openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Log your weight</h2>
     <p class="note" style="margin:0">Weigh in a few times a week, at the same time of day. After 3 weigh-ins Chompo predicts when you'll reach your goal.</p>
-    <form data-xform="weight" class="row"><input id="xKg" class="x-input" style="max-width:160px" type="number" step="0.1" min="20" max="700" required value="${v?(imp()?v*2.20462:v).toFixed(1):""}" aria-label="Weight"><span>${imp()?"lb":"kg"}</span><button class="btn primary">Save</button></form></div>`);
+    <form data-xform="weight" class="row"><input id="xKg" class="x-input" style="max-width:160px" type="number" step="0.1" min="20" max="700" required value="${v?(imp()?v*2.20462:v).toFixed(1):""}" aria-label="Weight"><span>${imp()?"lb":"kg"}</span><button class="btn primary">Save</button></form>${location.hash==="#more/goal"?"":`<a class="btn ghost sm" href="#more/goal" data-act="close">💧 See your progress</a>`}</div>`);
 }
 
 // ---------- moods ----------
@@ -243,7 +243,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const GROUPS=[
   ["Log faster",[["📷","Live camera","Calories as you point","live"],["🎙️","Say it","Log by voice","voice"],["🍽️","Menu scan","What fits when eating out","menu"],["🥣","Portion guide","See what a portion looks like","portions"]]],
   ["Plan and cook",[["🤖","What to eat","AI coach ideas","coach"],["🗓️","Meal plan","A week + grocery list","plan"],["🧊","Fridge scan","Recipes from what you have","fridge"],["🔗","Import recipe","From a link or TikTok","import"]]],
-  ["Progress",[["🏅","Badges and XP","Levels and streak freezes","badges"],["🎬","Weekly recap","Your week as a story","recap"],["🎁","Wrapped","Your year in food","wrapped"],["🪞","Progress photos","Before and after","progress"],["🙂","Mood check-in","Food and how you feel","mood"],["📊","Share stats","A card for your story","share"],["⚖️","Weight","Weigh-ins and goal date","weight"]]],
+  ["Progress",[["🏅","Badges and XP","Levels and streak freezes","badges"],["🎬","Weekly recap","Your week as a story","recap"],["🎁","Wrapped","Your year in food","wrapped"],["💧","Weight progress","Watch your goal glass empty","goal"],["🪞","Progress photos","Before and after","progress"],["🙂","Mood check-in","Food and how you feel","mood"],["📊","Share stats","A card for your story","share"],["⚖️","Weight","Weigh-ins and goal date","weight"]]],
   ["Together",[["🏁","Challenges","Leaderboards with friends","challenges"],["🔴","Live classes","Cook along with chefs","classes"],["👩‍🍳","Healthy chefs","Verified creators","chefs"]]],
 ];
 const tile=([e,n,s,p])=>p==="weight"?`<button class="x-tile" data-x="weight"><span class="e">${e}</span><b>${n}</b><small>${s}</small></button>`:`<a class="x-tile" href="#more/${p}"><span class="e">${e}</span><b>${n}</b><small>${s}</small></a>`;
@@ -393,6 +393,43 @@ PAGES.progress=()=>{const ps=[...P].sort((a,b)=>a.at-b.at),a=ps[0],b=ps[ps.lengt
   ${ps.length?`<div class="x-photos">${ps.slice().reverse().map(p=>`<figure><img src="${esc(p.url)}" alt="Progress photo" loading="lazy"><figcaption>${fmtDay(p.date)}${p.kg?` · ${showKg(p.kg)}`:""}</figcaption><button class="rm" data-x="prog-rm" data-id="${esc(p.id)}" aria-label="Delete photo">✕</button></figure>`).join("")}</div>`:`<div class="empty"><h3>No photos yet</h3>Your first photo is your starting point.</div>`}</div>`};
 MOUNT.progress=()=>{};
 
+// Weight progress: a glass of liquid that drains from your start weight down to your goal weight.
+function weightProg(){
+  const g=S.profile?.goalKg,days=Object.keys(E.weights).filter(d=>E.weights[d]>0).sort();
+  const start=S.profile?.weightKg||(days.length?E.weights[days[0]]:0),now=days.length?E.weights[days[days.length-1]]:start;
+  if(!g||!start||!now)return null;
+  const losing=g<=start,span=Math.abs(start-g),done=losing?start-now:now-start,left=Math.max(0,losing?now-g:g-now);
+  const pct=span<.05?1:Math.min(1,Math.max(0,done/span));
+  return{start,now,goal:g,done,left,pct,fill:1-pct,losing,reached:left<.05,count:days.length};
+}
+const wNum=kg=>(imp()?kg*2.20462:+kg).toFixed(1).replace(/\.0$/,""),wUnit=()=>imp()?"lb":"kg";
+PAGES.goal=()=>{const p=weightProg(),gd=goalDate();
+  if(!p)return `<div class="x-page">${head("Your progress","Log your weight to see how far you have come.")}<div class="row"><button class="btn primary" data-x="weight">Log weight</button></div></div>`;
+  return `<div class="x-page">${head("Your progress","The glass empties as you get closer to your goal.")}
+  <div class="x-fluid" id="xFluid" data-fill="${p.fill}" role="img" aria-label="${Math.round(p.pct*100)}% of the way to your goal weight">
+    <svg viewBox="0 0 260 260" aria-hidden="true"><defs><clipPath id="xFluidClip"><circle cx="130" cy="130" r="122"/></clipPath></defs>
+      <circle cx="130" cy="130" r="122" class="glass"/><g clip-path="url(#xFluidClip)"><path class="back"/><path class="front"/></g>
+      <circle cx="130" cy="130" r="126" class="rim"/><path d="M65 78 A86 86 0 0 1 109 44" class="shine"/></svg>
+    <div class="c"><b class="num">${wNum(Math.max(0,p.done))}</b><span>${wUnit()} ${p.losing?"lost":"gained"}</span><small>${p.reached?"Goal reached 🎉":Math.round(p.pct*100)+"% of the way"}</small></div>
+  </div>
+  <div class="x-grid" style="grid-template-columns:repeat(3,1fr)">${[["Start",p.start],["Now",p.now],["Goal",p.goal]].map(([l,kg])=>`<div class="x-card" style="text-align:center;gap:2px"><b class="num" style="font-size:20px">${wNum(kg)}</b><span class="note">${l} (${wUnit()})</span></div>`).join("")}</div>
+  <div class="x-card"><b style="font-size:18px">${p.reached?"You made it to your goal weight!":`${wNum(p.left)} ${wUnit()} to go`}</b>${gd&&gd.date?`<span class="note">At your pace (${wNum(Math.abs(gd.perWeek))} ${wUnit()} a week) you'll get there by ${niceDate(gd.date)}.</span>`:""}${p.count<2?`<span class="note">Log your weight every few days and watch the glass go down.</span>`:""}</div>
+  <div class="row"><button class="btn primary" data-x="weight">Log weight</button></div></div>`+(setTimeout(goalMount,0),"")};
+// The page can redraw while open (a weigh-in, cloud sync), so keep one animation clock per visit.
+const FL={};
+function goalMount(){const el=$("#xFluid");if(!el)return;cancelAnimationFrame(FL.raf);const back=el.querySelector(".back"),front=el.querySelector(".front"),target=+el.dataset.fill;
+  if(FL.hash!==location.hash){FL.hash=location.hash;FL.t0=performance.now();FL.from=1;cleanup.push(()=>{cancelAnimationFrame(FL.raf);FL.hash=null})}
+  else if(FL.target!==target){FL.from=FL.lvl??1;FL.t0=performance.now()-350}
+  FL.target=target;
+  const still=matchMedia("(prefers-reduced-motion: reduce)").matches,t0=FL.t0,from=FL.from,delay=350,dur=1800+Math.abs(from-target)*2200;
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,amp=5.5;
+  const wave=(y,len,ph)=>{let d=`M0 260 L0 ${(y+amp*Math.sin(ph)).toFixed(1)}`;for(let x=4;x<=264;x+=4)d+=` L${x} ${(y+amp*Math.sin(x/len*Math.PI*2+ph)).toFixed(1)}`;return d+" L264 260Z"};
+  const tick=now=>{if(!el.isConnected)return;const k=still?1:Math.min(1,Math.max(0,(now-t0-delay)/dur)),lvl=from+(target-from)*ease(k);FL.lvl=lvl;
+    const y=8+(1-lvl)*244-(lvl>.98?amp:0),ph=still?0:(now-t0)/3200*Math.PI*2;
+    back.setAttribute("d",wave(y-amp*.4,234,-ph+1.2));front.setAttribute("d",wave(y,195,ph));if(!still||k<1)FL.raf=requestAnimationFrame(tick)};
+  FL.raf=requestAnimationFrame(tick);
+}
+
 // Mood check-ins.
 PAGES.mood=()=>{const m=E.moods[todayKey()]||{},ins=moodInsights(),days=[...Array(14)].map((_,i)=>shiftDay(todayKey(),i-13));
   return `<div class="x-page">${head("Mood check-in","How you feel, next to what you ate. After a couple of weeks Chompo spots patterns.")}
@@ -467,7 +504,7 @@ viewToday=function(){
   const cards=`<div class="x-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px">
     <a class="x-card" href="#more/coach" style="text-decoration:none;color:inherit"><div class="label">AI coach</div><b>${l.kcal>0?`${r0(l.kcal)} kcal left. See what fits.`:"You've hit today's calories. See light snack ideas."}</b></a>
     ${m?`<a class="x-card" href="#more/mood" style="text-decoration:none;color:inherit"><div class="label">Mood</div><b>${FACES[(m.mood||3)-1]} ${BOLTS[(m.energy||3)-1]} Checked in today</b></a>`:`<a class="x-card" href="#more/mood" style="text-decoration:none;color:inherit"><div class="label">Mood check-in</div><b>How do you feel today? 🙂</b></a>`}
-    <button class="x-card" data-x="weight" style="border:0;font:inherit;color:inherit;text-align:left;cursor:pointer"><div class="label">Goal date</div><b>${gd?gd.reached?"You've reached your goal weight! 🎉":`At this pace, you'll reach your goal by ${niceDate(gd.date)}.`:"Log your weight 3 times to see when you'll reach your goal."}</b><small class="note">Tap to log your weight</small></button>
+    <a class="x-card" href="#more/goal" style="text-decoration:none;color:inherit"><div class="label">💧 Weight progress${(()=>{const p=weightProg();return p&&p.done>0?` · ${wNum(p.done)} ${wUnit()} ${p.losing?"lost":"gained"}`:""})()}</div><b>${gd?gd.reached?"You've reached your goal weight! 🎉":`At this pace, you'll reach your goal by ${niceDate(gd.date)}.`:"Log your weight 3 times to see when you'll reach your goal."}</b><small class="note">Tap to see your progress</small></a>
     <a class="x-card" href="#more/badges" style="text-decoration:none;color:inherit"><div class="label">Level ${x.level} · ${E.freezes} 🧊</div><div class="x-bar"><i style="width:${x.into/x.size*100}%"></i></div><small class="note num">${x.xp} XP · ${x.badges.filter(b=>b.done).length} badges</small></a></div>`;
   return h.replace('<div id="goalsBox"></div>',cards+'<div id="goalsBox"></div>');
 };
