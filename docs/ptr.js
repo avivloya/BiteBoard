@@ -1,8 +1,10 @@
-/* Pull to reload: pull down at the top of a page and the Chompo spoon spins at the top
-   while the page reloads. The opening splash is skipped after a pull. */
+/* Pull to reload: pull down at the top of a page and the Chompo spoon spins,
+   then the opening splash shows (the spoon keeps spinning at the top) while the page reloads. */
 (() => {
   const intro = document.getElementById("intro");
   if (!intro) return;
+  const splash = intro.cloneNode(true); // kept for later, the first one removes itself
+  splash.id = "intro";
   const svg = intro.querySelector("svg").outerHTML.replace(/biteIntro/g, "bitePull").replace(/width="96" height="96"/, 'width="30" height="30"');
 
   const css = document.createElement("style");
@@ -11,6 +13,8 @@
   background:var(--surface,#f8efe2);box-shadow:0 4px 14px rgba(74,46,28,.18);display:grid;place-items:center;pointer-events:none;opacity:0;transform:translateY(-60px)}
 #pullSpoon.back{transition:transform .25s ease,opacity .25s ease}
 #pullSpoon.spin svg{animation:pullSpin .7s linear infinite}
+#intro.reload .intro-in{animation:none}
+#pullSpoon.over{z-index:10000}
 @keyframes pullSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){#pullSpoon.spin svg{animation:none}}`;
   document.head.appendChild(css);
@@ -71,9 +75,14 @@
     spoon.classList.add("back", "spin");
     icon.style.transform = "";
     spoon.style.transform = `translateY(${PULL * 0.7 - 50}px)`;
-    // Only the spoon at the top spins; the page reloads underneath it, with no splash in the middle.
-    try { sessionStorage.setItem("chompo:pulled", "1"); } catch (err) {}
-    setTimeout(() => location.reload(), 600);
+    // Let the spoon spin for a moment, then bring back the splash and reload.
+    setTimeout(() => {
+      spoon.classList.add("over"); // the spoon keeps spinning at the top, over the splash
+      splash.classList.add("reload", "out");
+      document.body.appendChild(splash);
+      requestAnimationFrame(() => requestAnimationFrame(() => splash.classList.remove("out")));
+      setTimeout(() => location.reload(), 650);
+    }, 450);
   });
   addEventListener("touchcancel", () => { if (!busy && startY !== null) { startY = null; reset(); } });
 })();

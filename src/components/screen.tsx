@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Animated, Easing, KeyboardAvoidingView, Platform, RefreshControl, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { showSplash } from '@/components/intro';
 import { Logo } from '@/components/logo';
 import { Colors, Spacing } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
@@ -10,8 +11,8 @@ const PULL = 80; // how far you pull before it reloads
 
 /**
  * Scrollable page with the cream background and standard gutters.
- * Pull down at the top to reload: the Chompo spoon spins at the top while `onRefresh` runs.
- * Screens with nothing to fetch still get the reload, it just spins for a moment.
+ * Pull down at the top to reload: the Chompo spoon spins, then the splash shows while `onRefresh` runs.
+ * Screens with nothing to fetch still get the reload, it just re-shows the splash.
  * Off by default for sheets (no top edge), since pulling down there closes the sheet.
  */
 export function Screen({ children, style, edges = ['top'], bg = Colors.bg, onRefresh, refreshable = edges.length > 0 }: {
@@ -33,9 +34,10 @@ export function Screen({ children, style, edges = ['top'], bg = Colors.bg, onRef
   const reload = useCallback(async () => {
     haptic.tap();
     setRefreshing(true);
-    // Only the spoon at the top spins while the data reloads (no splash in the middle). It spins for at least a moment.
+    // Let the spoon spin for a moment, then cover the page with the splash while the data reloads.
+    await new Promise((r) => setTimeout(r, 450));
     const work = Promise.resolve().then(() => onRefresh?.()).catch(() => {});
-    await Promise.all([work, new Promise((r) => setTimeout(r, 900))]);
+    await showSplash(work);
     setRefreshing(false);
   }, [onRefresh]);
 
