@@ -485,7 +485,6 @@ PAGES.chefs=()=>{if(CF.rows===null&&!CF.busy)setTimeout(loadChefs,0);const rows=
 
 // ---------- extra buttons on the existing screens ----------
 const insertAfter=(html,marker,add)=>{const i=html.indexOf(marker);if(i<0)return html;const j=html.indexOf("</div>",i);return j<0?html:html.slice(0,j+6)+add+html.slice(j+6)};
-const qtile=([e,n,s,p])=>`<a class="x-tile" href="#more${p==="hub"?"":"/"+p}"><span class="e">${e}</span><b>${n}</b><small>${s}</small></a>`;
 // Logging tools: a brown screwdriver button at the top of the Tracker and Snap screens opens this list.
 const SCREWDRIVER='<g transform="rotate(45 12 12)"><rect x="9.2" y="1" width="5.6" height="9.5" rx="2.2" fill="currentColor"/><path d="M8.8 11.3h6.4" stroke-width="2.4"/><path d="M12 11.5v8.6" stroke-width="2.6"/><path d="M10.6 21.6h2.8" stroke-width="2"/></g>';
 const TOOLS_BTN=`<button class="x-tools" data-x="tools" aria-label="Logging tools" title="Logging tools">${icon(SCREWDRIVER,24)}</button>`;
@@ -507,9 +506,7 @@ viewToday=function(){
     <a class="x-card" href="#more/badges" style="text-decoration:none;color:inherit"><div class="label">Level ${x.level} · ${E.freezes} 🧊</div><div class="x-bar"><i style="width:${x.into/x.size*100}%"></i></div><small class="note num">${x.xp} XP · ${x.badges.filter(b=>b.done).length} badges</small></a></div>`;
   return h.replace('<div id="goalsBox"></div>',cards+'<div id="goalsBox"></div>');
 };
-const _acct=viewAccount;
-viewAccount=function(){const h=_acct();if(!h.includes('class="acct-actions"'))return h;
-  return insertAfter(h,'class="acct-actions"',`<div class="x-strip" style="margin:4px 0 6px">${[["🏅","Badges",`Level ${myXp().level}`,"badges"],["🪞","Progress","Photos","progress"],["🏁","Challenges","With friends","challenges"],["🎁","Wrapped","Your year","wrapped"],["✨","More","All tools","hub"]].map(qtile).join("")}</div>`)};
+// Account page has no tools strip (Aviv asked to remove it).
 const _recipe=recipeSheet;
 recipeSheet=function(id){_recipe(id);const r=recipeById(id);if(!r)return;const inner=[...document.querySelectorAll("#layer .sheet .inner")].pop();if(!inner)return;
   const b=[r.steps?.length?`<a class="btn sm" href="#more/cook/${encodeURIComponent(r.id)}" data-act="close">👩‍🍳 Cook hands-free</a>`:"",r.kcal&&r.ing?.length?`<a class="btn sm" href="#more/lighter/${encodeURIComponent(r.id)}" data-act="close">🥗 Make it lighter</a>`:""].join("");
