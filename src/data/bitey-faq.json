@@ -8,7 +8,7 @@
    "estimate",
    "calories in"
   ],
-  "a": "To log a meal from a photo, open Tracker and tap Snap a meal. Take or pick a photo and Snapspoon estimates the calories, protein, carbs and fat. Check the amounts, change anything that looks off, then tap Add to today."
+  "a": "To log a meal from a photo, open Tracker and tap Snap a meal. Take or pick a photo and Chompo estimates the calories, protein, carbs and fat. Check the amounts, change anything that looks off, then tap Add to today."
  },
  {
   "k": [
@@ -17,7 +17,7 @@
    "packaged",
    "label"
   ],
-  "a": "In the phone app, open Tracker and tap Barcode. Point the camera at the barcode on the package and Snapspoon looks up the nutrition for you."
+  "a": "In the phone app, open Tracker and tap Barcode. Point the camera at the barcode on the package and Chompo looks up the nutrition for you."
  },
  {
   "k": [
@@ -77,7 +77,7 @@
    "song",
    "audio"
   ],
-  "a": "After filming, tap Sound and pick one of the free Snapspoon beats. Then tap Volume to set the music against your voice. Famous songs aren't available yet because they need a music license."
+  "a": "After filming, tap Sound and pick one of the free Chompo beats. Then tap Volume to set the music against your voice. Famous songs aren't available yet because they need a music license."
  },
  {
   "k": [
@@ -147,7 +147,7 @@
    "send video",
    "send to"
   ],
-  "a": "Tap Share on a video to send it to someone you follow in the Inbox, or Share outside Snapspoon to send the link anywhere."
+  "a": "Tap Share on a video to send it to someone you follow in the Inbox, or Share outside Chompo to send the link anywhere."
  },
  {
   "k": [
@@ -182,7 +182,7 @@
    "check mark",
    "verification"
   ],
-  "a": "The verified badge means Snapspoon checked who the account belongs to. You can get it with Snapspoon Verified for $10 a month (plus an ID check) or for free if you're a well-known creator, health professional, chef or brand. See Settings › Verification rules."
+  "a": "The verified badge means Chompo checked who the account belongs to. You can get it with Chompo Verified for $10 a month (plus an ID check) or for free if you're a well-known creator, health professional, chef or brand. See Settings › Verification rules."
  },
  {
   "k": [
@@ -193,7 +193,7 @@
    "cost",
    "pay"
   ],
-  "a": "Snapspoon is free with 3 photo scans and 3 AI recipes a week. Snapspoon Pro gives you unlimited scans and AI recipes. Snapspoon Verified ($10 a month) is separate and gives you the verified badge after an ID check."
+  "a": "Chompo is free with 3 photo scans and 3 AI recipes a week. Chompo Pro gives you unlimited scans and AI recipes. Chompo Verified ($10 a month) is separate and gives you the verified badge after an ID check."
  },
  {
   "k": [
@@ -204,7 +204,7 @@
    "abuse",
    "unsafe"
   ],
-  "a": "Tap ⋯ on a video or a profile, or Report under a comment, to report it. Snapspoon reviews reports within 24 hours. Block someone to hide their posts, comments and messages from you. Unblock them from their profile any time."
+  "a": "Tap ⋯ on a video or a profile, or Report under a comment, to report it. Chompo reviews reports within 24 hours. Block someone to hide their posts, comments and messages from you. Unblock them from their profile any time."
  },
  {
   "k": [
@@ -215,7 +215,7 @@
    "russian",
    "english"
   ],
-  "a": "Change the language in Settings › Language. Snapspoon speaks English, Hebrew, Chinese, Spanish and Russian."
+  "a": "Change the language in Settings › Language. Chompo speaks English, Hebrew, Chinese, Spanish and Russian."
  },
  {
   "k": [
@@ -268,7 +268,7 @@
    "swear",
    "filter"
   ],
-  "a": "Snapspoon keeps comments, messages, posts and profiles friendly. Hate, threats, self-harm and pro-eating-disorder words can't be posted, and swear words are starred out. Change those words and try again."
+  "a": "Chompo keeps comments, messages, posts and profiles friendly. Hate, threats, self-harm and pro-eating-disorder words can't be posted, and swear words are starred out. Change those words and try again."
  },
  {
   "k": [
@@ -306,7 +306,7 @@
    "groceries",
    "ingredients list"
   ],
-  "a": "Open a board under Saved and tap Shopping list. Snapspoon puts every ingredient from those recipes in one list you can send to Notes, Reminders or a friend."
+  "a": "Open a board under Saved and tap Shopping list. Chompo puts every ingredient from those recipes in one list you can send to Notes, Reminders or a friend."
  },
  {
   "k": [
@@ -335,6 +335,6 @@
    "teenager",
    "young"
   ],
-  "a": "If you're under 18, Snapspoon doesn't set a calorie cut, because your body is still growing. Your plan keeps you steady and healthy. Talk to a doctor or a parent before trying to lose weight."
+  "a": "If you're under 18, Chompo doesn't set a calorie cut, because your body is still growing. Your plan keeps you steady and healthy. Talk to a doctor or a parent before trying to lose weight."
  }
 ]

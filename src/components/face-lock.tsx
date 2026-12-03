@@ -21,7 +21,7 @@ export async function biometricName() {
 }
 
 export const unlock = async () =>
-  (await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Snapspoon', fallbackLabel: 'Use passcode' })).success;
+  (await LocalAuthentication.authenticateAsync({ promptMessage: 'Unlock Chompo', fallbackLabel: 'Use passcode' })).success;
 
 /** Covers the app until you unlock it, when the lock is on. Locks again after a minute in the background. */
 export function FaceLock() {
@@ -50,7 +50,7 @@ export function FaceLock() {
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.bg, alignItems: 'center', justifyContent: 'center', gap: 18, padding: 32 }]}>
       <Logo size={72} />
-      <T variant="h2">Snapspoon is locked</T>
+      <T variant="h2">Chompo is locked</T>
       <Button title="Unlock" kind="primary" onPress={tryUnlock} />
     </View>
   );

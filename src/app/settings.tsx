@@ -28,14 +28,14 @@ const REMINDERS: { key: keyof Reminders; title: string; sub: string }[] = [
   { key: 'weighIn', title: 'Weekly weigh-in', sub: 'Mondays at 8:00' },
 ];
 
-// Shows the learned times once Snapspoon knows when you usually eat.
+// Shows the learned times once Chompo knows when you usually eat.
 const mealSub = () => {
   const t = learnedMealTimes();
   const fmt = (m: (typeof t)[number]) => `${m.hour}:${String(m.minute).padStart(2, '0')}`;
   return `Breakfast ${fmt(t[0])}, lunch ${fmt(t[1])}, dinner ${fmt(t[2])}${t.some((m) => m.learned) ? ' · learned from when you eat' : ''}`;
 };
 
-const soon = (what: string) => Alert.alert(`${what} is coming soon`, 'This will be added before Snapspoon is in the App Store.');
+const soon = (what: string) => Alert.alert(`${what} is coming soon`, 'This will be added before Chompo is in the App Store.');
 const openUrl = (url: string, what: string) => (url ? WebBrowser.openBrowserAsync(url) : soon(what));
 
 /** Everything an account needs, grouped like a phone's own Settings. */
@@ -55,7 +55,7 @@ export default function Settings() {
 
   const toggle = async (key: keyof Reminders, on: boolean) => {
     if (on && !(await askPermission())) {
-      return Alert.alert('Notifications are off', 'Turn on notifications for Snapspoon in your phone settings to get reminders.');
+      return Alert.alert('Notifications are off', 'Turn on notifications for Chompo in your phone settings to get reminders.');
     }
     setReminders({ ...reminders, [key]: on });
     await syncReminders();
@@ -63,7 +63,7 @@ export default function Settings() {
 
   const exportData = () => {
     const { profile: p, targets, boards, mine, days, weights } = useStore.getState();
-    Share.share({ title: 'My Snapspoon data', message: JSON.stringify({ profile: p, targets, boards, recipes: mine, foodLog: days, weights }, null, 2) });
+    Share.share({ title: 'My Chompo data', message: JSON.stringify({ profile: p, targets, boards, recipes: mine, foodLog: days, weights }, null, 2) });
   };
 
   const clearPhone = () => Alert.alert('Clear everything on this phone?', 'Your food log, weight, boards and recipes on this phone are erased. Posts on your recipe page stay up.', [
@@ -111,13 +111,13 @@ export default function Settings() {
           <T style={{ fontWeight: '600' }}>Appearance</T>
           <Segmented value={themePref} onChange={(v) => v !== themePref && setThemePref(v)}
             options={[{ value: 'auto', label: 'Auto' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} />
-          <T variant="muted" style={{ fontSize: 12 }}>Snapspoon restarts to change its colors.</T>
+          <T variant="muted" style={{ fontSize: 12 }}>Chompo restarts to change its colors.</T>
         </View>
       </Section>
 
       <Section title="Privacy lock">
         {lockName ? (
-          <Item title={`Lock with ${lockName}`} sub="Ask when Snapspoon opens"
+          <Item title={`Lock with ${lockName}`} sub="Ask when Chompo opens"
             right={<Switch value={faceLock} onValueChange={async (v) => { if (await unlock().catch(() => false)) setExtras({ faceLock: v }); }} trackColor={{ true: Colors.accent, false: Colors.line }} />} />
         ) : <Item title="App lock" sub="Set up Face ID, Touch ID or a fingerprint on your phone to use this" />}
       </Section>
@@ -125,16 +125,16 @@ export default function Settings() {
       <Section title="Widgets and shortcuts">
         {widgetsSupported() && <Item title="Lock Screen and Dynamic Island" sub="Show calories left live while you track today"
           right={<Switch value={liveActivity} onValueChange={(v) => setExtras({ liveActivity: v })} trackColor={{ true: Colors.accent, false: Colors.line }} />} />}
-        <Item title="Home Screen widgets" sub={Platform.OS === 'ios' ? 'Touch and hold your Home Screen, tap Edit, then Add Widget and pick Snapspoon' : 'Coming to Android soon'} />
+        <Item title="Home Screen widgets" sub={Platform.OS === 'ios' ? 'Touch and hold your Home Screen, tap Edit, then Add Widget and pick Chompo' : 'Coming to Android soon'} />
         <Item title={Platform.OS === 'ios' ? 'Siri shortcuts' : 'Assistant shortcuts'} sub="Log a meal or check calories by voice" onPress={() => router.push('/shortcuts')} />
       </Section>
 
       <Section title="Subscription">
-        <Item title={isPro ? 'Snapspoon Pro' : 'Free plan'} sub={isPro ? 'Unlimited photo scans and AI recipes' : `${aiLeft('scans')} photo scans and ${aiLeft('recipes')} AI recipes left this week`}
+        <Item title={isPro ? 'Chompo Pro' : 'Free plan'} sub={isPro ? 'Unlimited photo scans and AI recipes' : `${aiLeft('scans')} photo scans and ${aiLeft('recipes')} AI recipes left this week`}
           onPress={isPro ? undefined : () => router.push('/pro')} action={isPro ? undefined : 'Upgrade'} />
         {proConfigured && <Item title="Restore purchases" onPress={async () => {
           const ok = await restore().catch(() => false);
-          Alert.alert(ok ? 'Pro restored' : 'Nothing to restore', ok ? 'Welcome back to Snapspoon Pro.' : 'We couldn’t find a Pro subscription on this account.');
+          Alert.alert(ok ? 'Pro restored' : 'Nothing to restore', ok ? 'Welcome back to Chompo Pro.' : 'We couldn’t find a Pro subscription on this account.');
         }} />}
       </Section>
 
@@ -164,8 +164,8 @@ export default function Settings() {
       </Section>
 
       <Section title="Help">
-        <Item title="Contact support" onPress={() => (SUPPORT_EMAIL ? Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=Snapspoon help`) : soon('Support email'))} />
-        <Item title="Share Snapspoon" onPress={() => Share.share({ message: `I'm using Snapspoon to cook healthy and track calories.${SHARE_URL ? ` ${SHARE_URL}` : ''}` })} />
+        <Item title="Contact support" onPress={() => (SUPPORT_EMAIL ? Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=Chompo help`) : soon('Support email'))} />
+        <Item title="Share Chompo" onPress={() => Share.share({ message: `I'm using Chompo to cook healthy and track calories.${SHARE_URL ? ` ${SHARE_URL}` : ''}` })} />
       </Section>
 
       <Section title="Your data">
@@ -174,7 +174,7 @@ export default function Settings() {
         <Item title="Delete account" onPress={removeAccount} danger />
       </Section>
 
-      <T variant="muted" style={{ textAlign: 'center', fontSize: 12 }}>Snapspoon {version}</T>
+      <T variant="muted" style={{ textAlign: 'center', fontSize: 12 }}>Chompo {version}</T>
     </Screen>
   );
 }

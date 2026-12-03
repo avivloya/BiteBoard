@@ -20,7 +20,7 @@ create or replace function public.web_docs_words() returns trigger language plpg
 begin
   if new.collection in ('profiles', 'comments', 'messages', 'challenges')
      and public.has_blocked_words((new.data - 'photo' - 'recipes')::text) then
-    raise exception 'That has words that aren''t allowed on Snapspoon. Please change it and try again.' using errcode = 'P0001';
+    raise exception 'That has words that aren''t allowed on Chompo. Please change it and try again.' using errcode = 'P0001';
   end if;
   new.updated_at := now();
   return new;

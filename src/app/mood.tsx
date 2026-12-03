@@ -12,7 +12,7 @@ import { useStore } from '@/lib/store';
 const MOODS = ['😣', '😕', '😐', '🙂', '😄'];
 const ENERGY = ['🪫', '😴', '🙂', '⚡', '🚀'];
 
-/** How do you feel today? Over time, Snapspoon shows how your food links to your mood and energy. */
+/** How do you feel today? Over time, Chompo shows how your food links to your mood and energy. */
 export default function Mood() {
   const { moods, set } = useExtras();
   const { days, targets } = useStore();

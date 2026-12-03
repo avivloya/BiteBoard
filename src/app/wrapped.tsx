@@ -9,7 +9,7 @@ import { myXp } from '@/lib/xp';
 
 const CREAM = LightColors.bg, COCOA = '#4A2E1C', SAND = '#F8EFE2', CARAMEL = '#C9A27C', CLAY = '#A8735A';
 
-/** Snapspoon Wrapped: your year in food, as a story to share. */
+/** Chompo Wrapped: your year in food, as a story to share. */
 export default function Wrapped() {
   const year = new Date().getFullYear();
   const r = recapSince(`${year}-01-01`);
@@ -18,7 +18,7 @@ export default function Wrapped() {
   const badges = xp.badges.filter((b) => b.done);
 
   const slides: Slide[] = [
-    { bg: COCOA, ink: SAND, body: <View style={{ gap: 12 }}><Small ink={SAND}>Snapspoon Wrapped</Small><Big ink={SAND} size={88}>{year}</Big><Small ink={SAND}>{r.name ? `${r.name}, here's` : "Here's"} your year in food.</Small></View> },
+    { bg: COCOA, ink: SAND, body: <View style={{ gap: 12 }}><Small ink={SAND}>Chompo Wrapped</Small><Big ink={SAND} size={88}>{year}</Big><Small ink={SAND}>{r.name ? `${r.name}, here's` : "Here's"} your year in food.</Small></View> },
     { bg: CREAM, body: <View style={{ gap: 8 }}><Small>You logged</Small><Big size={80}>{r.meals}</Big><Small>meals on {r.days} days</Small>{r.photos > 0 && <Small>and snapped {r.photos} of them 📸</Small>}</View> },
     { bg: SAND, body: (
       <View style={{ gap: 12 }}>

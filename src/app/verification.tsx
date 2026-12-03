@@ -12,7 +12,7 @@ import { PolicyLinks } from './pro';
 import { useSocial } from '@/lib/social-store';
 import { VERIFIED_PRICE, VERIFY_RULES } from '@/lib/verification';
 
-const soon = (what: string) => Alert.alert(`${what} is coming soon`, 'This will be added before Snapspoon is in the App Store.');
+const soon = (what: string) => Alert.alert(`${what} is coming soon`, 'This will be added before Chompo is in the App Store.');
 
 /** Settings › Verification rules: who can get the badge, how to apply, and how it's kept or lost. */
 export default function Verification() {
@@ -20,7 +20,7 @@ export default function Verification() {
   const { verifiedPlan, verifiedPackage } = usePro();
   const [busy, setBusy] = useState(false);
   const price = verifiedPackage ? `${verifiedPackage.product.priceString}/month` : VERIFIED_PRICE;
-  // Paying starts the ID check; the badge turns on only after Snapspoon checks it.
+  // Paying starts the ID check; the badge turns on only after Chompo checks it.
   const subscribe = async () => {
     if (!verifiedPackage) return soon('The Verified plan');
     setBusy(true);
@@ -50,7 +50,7 @@ export default function Verification() {
       <T variant="muted">{VERIFY_RULES.appeal}</T>
       {!verified && verifiedPlan && <T variant="muted">You're on the Verified plan. Your badge turns on once your ID is checked.</T>}
       {!verified && !verifiedPlan && <Button title={`Get Verified · ${price}`} kind="primary" onPress={subscribe} disabled={busy} />}
-      {!verified && <Button title="Apply for free" kind="secondary" onPress={() => (SUPPORT_EMAIL ? Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Snapspoon verification request')}&body=${encodeURIComponent('My username: @\nWhy I should be verified:\n')}`) : soon('Free verification requests'))} />}
+      {!verified && <Button title="Apply for free" kind="secondary" onPress={() => (SUPPORT_EMAIL ? Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Chompo verification request')}&body=${encodeURIComponent('My username: @\nWhy I should be verified:\n')}`) : soon('Free verification requests'))} />}
       {!verified && !verifiedPlan && <T variant="muted" style={{ fontSize: 11 }}>The Verified plan renews every month until cancelled. Cancel any time in your App Store or Google Play account settings.</T>}
       <PolicyLinks />
     </Screen>

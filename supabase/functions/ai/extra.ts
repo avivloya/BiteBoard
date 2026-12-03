@@ -62,7 +62,7 @@ export async function handleExtra(body: Record<string, unknown>, ask: Ask): Prom
       return ask([image(body), text(`This is a photo of a restaurant menu. The diner is losing weight and has ${n0(body.kcalLeft)} kcal left today. For up to 15 dishes you can read, estimate typical restaurant calories and protein for one serving. Mark fit "great" if it fits easily and is filling, "ok" if it fits with care, "heavy" if it would go over or is very rich. The tip is one short, practical sentence (for example: dressing on the side, swap fries for salad).`)],
         obj({ dishes: list(obj({ name: str, kcal: num, protein: num, fit: { type: 'string', enum: ['great', 'ok', 'heavy'] }, tip: str })) }));
 
-    // Recipe link (blog, TikTok, Instagram, YouTube) or pasted text, turned into a Snapspoon recipe.
+    // Recipe link (blog, TikTok, Instagram, YouTube) or pasted text, turned into a Chompo recipe.
     case 'import': {
       const source = clip(body.source, 6000);
       if (!source) throw new Error('Paste a recipe link or the recipe text.');
@@ -93,7 +93,7 @@ async function readPage(url: string) {
   let host = '';
   try { const u = new URL(url); host = u.protocol === 'https:' ? u.hostname : ''; } catch {}
   if (!host || !host.includes('.') || /^[\d.]+$|^\[|localhost|\.local$|\.internal$/i.test(host)) return `A recipe from this link: ${url}`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SnapspoonBot/1.0)' }, redirect: 'follow', signal: AbortSignal.timeout(8000) }).catch(() => null);
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ChompoBot/1.0)' }, redirect: 'follow', signal: AbortSignal.timeout(8000) }).catch(() => null);
   if (!res || !res.ok) return `A recipe from this link (the page could not be opened): ${url}`;
   const html = (await res.text()).slice(0, 400_000);
   const ld = [...html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).filter((x) => /Recipe/i.test(x)).join('\n').slice(0, 6000);

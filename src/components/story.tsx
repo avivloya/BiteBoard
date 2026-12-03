@@ -37,7 +37,7 @@ export function Story({ slides, music = 'upbeat', title }: { slides: Slide[]; mu
     <View style={{ flex: 1, backgroundColor: s.bg }}>
       <View ref={shot} collapsable={false} style={[StyleSheet.absoluteFill, { backgroundColor: s.bg }]}>
         <Animated.View key={i} entering={FadeIn.duration(450)} style={{ flex: 1, justifyContent: 'center', padding: 28 }}>{s.body}</Animated.View>
-        <T style={{ position: 'absolute', bottom: 40, alignSelf: 'center', color: ink, opacity: 0.6, fontWeight: '700' }}>Snapspoon</T>
+        <T style={{ position: 'absolute', bottom: 40, alignSelf: 'center', color: ink, opacity: 0.6, fontWeight: '700' }}>Chompo</T>
       </View>
       <Pressable style={[StyleSheet.absoluteFill, { flexDirection: 'row' }]} onLongPress={() => setPaused(true)} onPressOut={() => setPaused(false)}>
         <Pressable style={{ flex: 1 }} onPress={() => setI((x) => Math.max(0, x - 1))} />

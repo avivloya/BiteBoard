@@ -2,7 +2,7 @@ import Svg, { Circle, Defs, Ellipse, G, Mask, Path, Rect } from 'react-native-sv
 
 import { Colors } from '@/constants/theme';
 
-/** Snapspoon mark: a spoon with a bite taken out of the bowl. Same drawing as assets/brand/logo.svg. */
+/** Chompo mark: a spoon with a bite taken out of the bowl. Same drawing as assets/brand/logo.svg. */
 export function Logo({ size = 28, color = Colors.accent, ring = Colors.bg }: { size?: number; color?: string; ring?: string }) {
   return (
     <Svg width={size} height={size} viewBox="157 150 720 720">

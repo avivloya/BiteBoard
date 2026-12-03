@@ -20,7 +20,7 @@ let started = false;
 export async function initPro() {
   if (!apiKey || started) return;
   started = true;
-  // RevenueCat knows each buyer by their Snapspoon account id, so Pro follows the account to a new phone
+  // RevenueCat knows each buyer by their Chompo account id, so Pro follows the account to a new phone
   // and the AI server can check it (supabase/functions/ai).
   const session = supabase ? (await supabase.auth.getSession()).data.session : null;
   Purchases.configure({ apiKey, appUserID: session?.user.id ?? null });

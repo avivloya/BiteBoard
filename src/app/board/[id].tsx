@@ -53,5 +53,5 @@ function shoppingList(name: string, recipes: { title: string; ing: string[] }[])
       return items.length ? `${r.title}\n${items.map((i) => `☐ ${i}`).join('\n')}` : '';
     })
     .filter(Boolean);
-  return `Shopping list: ${name}\n\n${parts.join('\n\n')}\n\nMade with Snapspoon`;
+  return `Shopping list: ${name}\n\n${parts.join('\n\n')}\n\nMade with Chompo`;
 }

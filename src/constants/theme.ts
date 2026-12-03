@@ -2,7 +2,7 @@ import { Appearance, Platform } from 'react-native';
 
 import { readThemePref, type ThemePref } from '@/lib/theme-pref';
 
-// Snapspoon palette: warm cream ground (#E2CEB1) with coffee-brown ink.
+// Chompo palette: warm cream ground (#E2CEB1) with coffee-brown ink.
 const Light = {
   bg: '#E2CEB1',
   surface: '#F8EFE2',
@@ -24,7 +24,7 @@ const Light = {
   divider: 'rgba(207,181,146,0.35)',
 };
 
-// Dark mode: deep espresso ground with the same cream as ink, so it still feels like Snapspoon.
+// Dark mode: deep espresso ground with the same cream as ink, so it still feels like Chompo.
 const Dark: typeof Light = {
   bg: '#1E140D',
   surface: '#2A1D13',

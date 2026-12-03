@@ -48,7 +48,7 @@ insert into public.challenges (title, about, days, created_by) values
   ('10k steps a day', 'Walk 10,000 steps a day for a month.', 30, null)
 on conflict do nothing;
 
--- Healthy chef profiles: like the verified badge, only Snapspoon can turn this on.
+-- Healthy chef profiles: like the verified badge, only Chompo can turn this on.
 alter table public.profiles add column if not exists chef boolean not null default false;
 alter table public.profiles add column if not exists specialty text not null default '' check (char_length(specialty) <= 60);
 

@@ -1,6 +1,6 @@
-// Biteboard's word filter. Every comment, message, caption, recipe, on-video text and profile goes through it.
+// Chompo's word filter. Every comment, message, caption, recipe, on-video text and profile goes through it.
 // Hate, threats, self-harm and pro-eating-disorder words are refused; ordinary swearing is starred out.
-// The same lists run on the website (biteboard.html) and in the database (migration 0010). Keep all three in sync.
+// The same lists run on the website (docs/index.html) and in the database (migration 0010). Keep all three in sync.
 
 /** Refused outright. A trailing * also matches longer words (slur* matches slurs). */
 export const BLOCKED = [
@@ -39,7 +39,7 @@ export function blockedReason(text: string): string | null {
   return null;
 }
 
-export const BLOCKED_MSG = "That has words that aren't allowed on Biteboard. Please change it and try again.";
+export const BLOCKED_MSG = "That has words that aren't allowed on Chompo. Please change it and try again.";
 
 /** Stars out swear words, keeping the first letter: "shit" → "s***". */
 export const maskSwears = (text: string) =>

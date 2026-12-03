@@ -23,7 +23,7 @@ export default function Challenges() {
   const load = useCallback(() => { listChallenges().then(setList).catch((e) => setError(e.message)); }, []);
   useFocusEffect(load);
 
-  if (!socialConfigured) return <Screen edges={[]} bg={Colors.surface}><T variant="h2">Challenges</T><T variant="muted">Challenges need the Snapspoon server.</T></Screen>;
+  if (!socialConfigured) return <Screen edges={[]} bg={Colors.surface}><T variant="h2">Challenges</T><T variant="muted">Challenges need the Chompo server.</T></Screen>;
 
   const join = async (c: ChallengeItem) => {
     try { await joinChallenge(c.id, !c.joined); haptic.success(); load(); if (!c.joined) router.push({ pathname: '/challenge/[id]', params: { id: c.id } }); }

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Snapspoon logo: brown spoon with a bite taken out of the bowl -->
+  <!-- Chompo logo: brown spoon with a bite taken out of the bowl -->
   <defs>
     <mask id="bite" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000">
       <rect x="-2000" y="-2000" width="5000" height="5000" fill="#fff"/>

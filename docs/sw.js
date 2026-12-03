@@ -1,7 +1,7 @@
-// Snapspoon offline helper. Always tries the network first so updates show up right away,
+// Chompo offline helper. Always tries the network first so updates show up right away,
 // and falls back to the last saved copy when there's no connection.
 // Only this website's own files are cached; sign-in, data and AI requests go straight to the network.
-const CACHE = "snapspoon-v1";
+const CACHE = "chompo-v1";
 self.addEventListener("install", (e) => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())

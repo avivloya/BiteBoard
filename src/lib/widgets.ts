@@ -31,7 +31,7 @@ function push() {
     const live = w.CaloriesActivity.getInstances();
     if (useExtras.getState().liveActivity) {
       if (live.length) live.forEach((a) => a.update(p).catch(() => {}));
-      else w.CaloriesActivity.start(p, 'snapspoon://today');
+      else w.CaloriesActivity.start(p, 'chompo://today');
     } else live.forEach((a) => a.end('immediate').catch(() => {}));
   } catch {}
 }

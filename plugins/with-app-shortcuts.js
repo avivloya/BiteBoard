@@ -1,15 +1,15 @@
-// Android app shortcuts: long-press the Snapspoon icon (or ask Google Assistant to open them)
+// Android app shortcuts: long-press the Chompo icon (or ask Google Assistant to open them)
 // to jump straight to snapping a meal, logging by voice or the tracker.
-// Each shortcut opens a snapspoon:// link, which Expo Router turns into a screen.
+// Each shortcut opens a chompo:// link, which Expo Router turns into a screen.
 const fs = require('fs');
 const path = require('path');
 const { withAndroidManifest, withDangerousMod, AndroidConfig } = require('expo/config-plugins');
 
 const SHORTCUTS = [
-  { id: 'snap', short: 'Snap a meal', long: 'Snap a meal', url: 'snapspoon://snap' },
-  { id: 'voice', short: 'Log by voice', long: 'Log a meal by voice', url: 'snapspoon://voice-log' },
-  { id: 'today', short: 'Calories left', long: 'See calories left today', url: 'snapspoon://today' },
-  { id: 'coach', short: 'What to eat', long: 'Ask what to eat next', url: 'snapspoon://coach' },
+  { id: 'snap', short: 'Snap a meal', long: 'Snap a meal', url: 'chompo://snap' },
+  { id: 'voice', short: 'Log by voice', long: 'Log a meal by voice', url: 'chompo://voice-log' },
+  { id: 'today', short: 'Calories left', long: 'See calories left today', url: 'chompo://today' },
+  { id: 'coach', short: 'What to eat', long: 'Ask what to eat next', url: 'chompo://coach' },
 ];
 
 const xml = (pkg) => `<?xml version="1.0" encoding="utf-8"?>
@@ -30,7 +30,7 @@ module.exports = function withAppShortcuts(config) {
   config = withDangerousMod(config, ['android', async (c) => {
     const res = path.join(c.modRequest.platformProjectRoot, 'app/src/main/res');
     fs.mkdirSync(path.join(res, 'xml'), { recursive: true });
-    fs.writeFileSync(path.join(res, 'xml/shortcuts.xml'), xml(c.android?.package ?? 'com.avivloya.snapspoon'));
+    fs.writeFileSync(path.join(res, 'xml/shortcuts.xml'), xml(c.android?.package ?? 'com.avivloya.chompo'));
     fs.mkdirSync(path.join(res, 'values'), { recursive: true });
     const strings = `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n${SHORTCUTS.map((s) => `  <string name="shortcut_${s.id}_short">${s.short}</string>\n  <string name="shortcut_${s.id}_long">${s.long}</string>`).join('\n')}\n</resources>\n`;
     fs.writeFileSync(path.join(res, 'values/shortcut_strings.xml'), strings);

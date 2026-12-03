@@ -57,6 +57,6 @@ export const useExtras = create<Extras>()(
       savedVideos: [],
       set: (patch) => set(patch),
     }),
-    { name: 'snapspoon:extras', storage: createJSONStorage(() => AsyncStorage), partialize: ({ set: _s, ...rest }) => rest },
+    { name: 'chompo:extras', storage: createJSONStorage(() => AsyncStorage), partialize: ({ set: _s, ...rest }) => rest },
   ),
 );

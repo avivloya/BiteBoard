@@ -38,7 +38,7 @@ export default function ShareStats() {
       <View ref={ref} collapsable={false} style={{ backgroundColor: L.bg, borderRadius: 28, padding: 26, gap: 22, aspectRatio: 4 / 5, justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Logo size={30} color={L.ink} ring={L.bg} />
-          <T style={{ fontWeight: '800', fontSize: 18, color: L.ink }}>Snapspoon</T>
+          <T style={{ fontWeight: '800', fontSize: 18, color: L.ink }}>Chompo</T>
         </View>
         <View style={{ alignItems: 'center', gap: 4 }}>
           <T style={{ fontSize: 76, fontWeight: '900', color: L.ink, letterSpacing: -2 }}>🔥 {st.streak.current}</T>
@@ -49,7 +49,7 @@ export default function ShareStats() {
           <Stat big={st.avgKcal ? String(st.avgKcal) : '–'} label="average kcal a day" />
           <Stat big={lost > 0 ? `-${lost}` : '–'} label={imperial ? 'lb so far' : 'kg so far'} />
         </View>
-        <T style={{ textAlign: 'center', color: L.sub, fontSize: 13 }}>{st.name ? `${st.name} is ` : ''}eating well with Snapspoon</T>
+        <T style={{ textAlign: 'center', color: L.sub, fontSize: 13 }}>{st.name ? `${st.name} is ` : ''}eating well with Chompo</T>
       </View>
       <Segmented value={look} onChange={setLook} options={LOOKS.map((x) => ({ value: x.value, label: x.label }))} />
       <Button title="Share" kind="primary" onPress={() => shareView(ref)} />

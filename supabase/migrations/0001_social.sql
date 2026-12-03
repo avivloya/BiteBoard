@@ -1,4 +1,4 @@
--- Public profiles, friendships and shared recipes for Snapspoon.
+-- Public profiles, friendships and shared recipes for Chompo.
 -- Private data (weight, food log) stays on the device and is never stored here.
 
 create table public.profiles (

@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "Snapspoon",
-    "slug": "snapspoon",
+    "name": "Chompo",
+    "slug": "chompo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "snapspoon",
+    "scheme": "chompo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.avivloya.snapspoon",
+      "bundleIdentifier": "com.avivloya.chompo",
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -23,7 +23,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.avivloya.snapspoon"
+      "package": "com.avivloya.chompo"
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
@@ -41,16 +41,16 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Snapspoon uses your photos and videos to estimate the calories in your meals and to add pictures and cooking videos to your recipes.",
-          "cameraPermission": "Snapspoon uses the camera to snap your meals and estimate their calories.",
+          "photosPermission": "Chompo uses your photos and videos to estimate the calories in your meals and to add pictures and cooking videos to your recipes.",
+          "cameraPermission": "Chompo uses the camera to snap your meals and estimate their calories.",
           "microphonePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Snapspoon uses the camera to snap meals, scan food barcodes and film your cooking videos.",
-          "microphonePermission": "Snapspoon uses the microphone to record sound in your cooking videos.",
+          "cameraPermission": "Chompo uses the camera to snap meals, scan food barcodes and film your cooking videos.",
+          "microphonePermission": "Chompo uses the microphone to record sound in your cooking videos.",
           "recordAudioAndroid": true
         }
       ],
@@ -65,23 +65,23 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Snapspoon uses Face ID to keep your food log and weight private when you lock the app."
+          "faceIDPermission": "Chompo uses Face ID to keep your food log and weight private when you lock the app."
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Snapspoon uses the microphone so you can log meals and move through recipe steps by voice.",
-          "speechRecognitionPermission": "Snapspoon turns what you say into text to log meals and follow recipes hands-free."
+          "microphonePermission": "Chompo uses the microphone so you can log meals and move through recipe steps by voice.",
+          "speechRecognitionPermission": "Chompo turns what you say into text to log meals and follow recipes hands-free."
         }
       ],
       [
         "expo-widgets",
         {
-          "groupIdentifier": "group.com.avivloya.snapspoon",
+          "groupIdentifier": "group.com.avivloya.chompo",
           "widgets": [
             {
-              "name": "SnapspoonToday",
+              "name": "ChompoToday",
               "displayName": "Calories left",
               "description": "Calories left today and your streak.",
               "supportedFamilies": [

@@ -25,7 +25,7 @@ export default function Classes() {
   const load = useCallback(() => { listClasses().then(setList).catch((e) => setError(e.message)); }, []);
   useFocusEffect(load);
 
-  if (!socialConfigured) return <Screen edges={[]} bg={Colors.surface}><T variant="h2">Live classes</T><T variant="muted">Live classes need the Snapspoon server.</T></Screen>;
+  if (!socialConfigured) return <Screen edges={[]} bg={Colors.surface}><T variant="h2">Live classes</T><T variant="muted">Live classes need the Chompo server.</T></Screen>;
 
   const save = async (c: CookingClass) => {
     try {

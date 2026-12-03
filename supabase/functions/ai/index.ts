@@ -1,4 +1,4 @@
-// Snapspoon AI endpoint (Supabase Edge Function, Deno).
+// Chompo AI endpoint (Supabase Edge Function, Deno).
 // POST { mode: "meal", imageBase64, mediaType }  -> MealEstimate JSON
 // POST { mode: "recipe", prompt }                -> RecipeDraft JSON
 // POST { mode: "bitey", messages: [{role, content}] } -> { text } (Bitey, the helper in the Inbox)
@@ -49,8 +49,8 @@ async function useOne(userId: string, kind: Kind) {
   if (kind === 'fixes') return 'You made a lot of corrections this week. Change the grams by hand instead.';
   if (pro) return 'You reached this week\'s fair-use limit. It resets on Monday.';
   return kind === 'scans'
-    ? `You used your ${FREE_LIMITS.scans} free photo scans this week. Get Snapspoon Pro for unlimited scans.`
-    : `You used your ${FREE_LIMITS.recipes} free AI recipes this week. Get Snapspoon Pro for unlimited recipes.`;
+    ? `You used your ${FREE_LIMITS.scans} free photo scans this week. Get Chompo Pro for unlimited scans.`
+    : `You used your ${FREE_LIMITS.recipes} free AI recipes this week. Get Chompo Pro for unlimited recipes.`;
 }
 
 const cors = {
@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
   try {
     const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
     const { data: auth } = token ? await admin.auth.getUser(token) : { data: { user: null } };
-    if (!auth.user) return json({ error: 'Please open Snapspoon again so it can sign you in, then try again.' }, 401);
+    if (!auth.user) return json({ error: 'Please open Chompo again so it can sign you in, then try again.' }, 401);
     const userId = auth.user.id;
 
     const body = await req.json();

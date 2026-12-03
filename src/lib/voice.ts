@@ -22,17 +22,17 @@ export function useVoice({ continuous = false, onFinal }: { continuous?: boolean
   });
   useSpeechRecognitionEvent('error', (e) => {
     if (e.error === 'no-speech' || e.error === 'aborted') return;
-    setError(e.error === 'not-allowed' ? 'Allow the microphone and speech recognition for Snapspoon in Settings.' : 'Voice did not work. Try again or type it.');
+    setError(e.error === 'not-allowed' ? 'Allow the microphone and speech recognition for Chompo in Settings.' : 'Voice did not work. Try again or type it.');
   });
 
   const start = useCallback(async () => {
     setError(''); setText('');
     try {
       const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
-      if (!perm.granted) return setError('Allow the microphone and speech recognition for Snapspoon in Settings.');
+      if (!perm.granted) return setError('Allow the microphone and speech recognition for Chompo in Settings.');
       ExpoSpeechRecognitionModule.start({ lang: 'en-US', interimResults: true, continuous, addsPunctuation: true });
     } catch {
-      setError('Voice needs the latest Snapspoon app build. You can type instead.');
+      setError('Voice needs the latest Chompo app build. You can type instead.');
     }
   }, [continuous]);
   const stop = useCallback(() => { try { ExpoSpeechRecognitionModule.stop(); } catch {} }, []);

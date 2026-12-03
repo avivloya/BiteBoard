@@ -34,12 +34,12 @@ const GROUPS: { title: string; items: { emoji: string; name: string; sub: string
   ] },
 ];
 
-/** Every Snapspoon tool in one place. */
+/** Every Chompo tool in one place. */
 export default function More() {
   let n = 0;
   return (
     <Screen edges={[]} bg={Colors.surface}>
-      <T variant="h2">Everything Snapspoon</T>
+      <T variant="h2">Everything Chompo</T>
       {GROUPS.map((g) => (
         <View key={g.title} style={{ gap: 10 }}>
           <T variant="label">{g.title}</T>

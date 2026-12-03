@@ -18,7 +18,7 @@ export default function Chefs() {
     <Screen edges={[]} bg={Colors.surface}>
       <T variant="h2">Healthy chefs</T>
       <T variant="muted">Verified cooks, dietitians and creators sharing healthy recipes.</T>
-      {!socialConfigured && <T variant="muted">This needs the Snapspoon server.</T>}
+      {!socialConfigured && <T variant="muted">This needs the Chompo server.</T>}
       {!!error && <T style={{ color: Colors.warn }}>{error}</T>}
       {socialConfigured && !list && !error && <ActivityIndicator color={Colors.accent} />}
       {list?.map((c) => (
@@ -36,7 +36,7 @@ export default function Chefs() {
           </Panel>
         </Pressable>
       ))}
-      <Button title="How to become a Snapspoon chef" kind="ghost" onPress={() => router.push('/verification')} />
+      <Button title="How to become a Chompo chef" kind="ghost" onPress={() => router.push('/verification')} />
     </Screen>
   );
 }

@@ -14,7 +14,7 @@ begin
   elsif tg_table_name = 'shared_recipes' then t := (new.recipe - 'image' - 'video' - 'cover')::text;
   end if;
   if public.has_blocked_words(t) then
-    raise exception 'That has words that aren''t allowed on Biteboard. Please change it and try again.' using errcode = 'P0001';
+    raise exception 'That has words that aren''t allowed on Chompo. Please change it and try again.' using errcode = 'P0001';
   end if;
   return new;
 end $$;

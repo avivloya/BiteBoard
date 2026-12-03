@@ -1,4 +1,4 @@
-// Snapspoon website: the newer tools (the same ones as the phone app's "More" screen).
+// Chompo website: the newer tools (the same ones as the phone app's "More" screen).
 // Loaded after the main script in index.html. It uses that script's helpers (S, UI, $, esc, persist, render...)
 // and wraps a few of its functions to add buttons, so index.html itself barely changes.
 // Everything here works without an account; AI features need Google sign-in (cloud.js) like photo estimates do.
@@ -36,7 +36,7 @@ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.s
 // ---------- AI (the same server modes as the phone app) ----------
 async function ai(body){
   const c=cloud();
-  if(!c.ai){const x=new Error("no ai");x.userMessage=c.configured?"Sign in with Google (Account › Settings) to use AI.":"AI isn't switched on for the website yet. It starts working once the Snapspoon server is set up.";throw x}
+  if(!c.ai){const x=new Error("no ai");x.userMessage=c.configured?"Sign in with Google (Account › Settings) to use AI.":"AI isn't switched on for the website yet. It starts working once the Chompo server is set up.";throw x}
   return c.ai(body);
 }
 const errMsg=e=>e?.userMessage||(e?.code==="rate_limited"?"Too many requests right now. Wait a minute and try again.":e?.code==="network"?"You're offline. Check your connection and try again.":e?.code==="image_rejected"?"That photo couldn't be read. Try a JPG or PNG.":"That didn't work. Try again.");
@@ -156,7 +156,7 @@ function goalDate(){
 function weightSheet(){
   const last=Object.keys(E.weights).sort().pop(),v=last?E.weights[last]:S.profile?.weightKg;
   openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Log your weight</h2>
-    <p class="note" style="margin:0">Weigh in a few times a week, at the same time of day. After 3 weigh-ins Snapspoon predicts when you'll reach your goal.</p>
+    <p class="note" style="margin:0">Weigh in a few times a week, at the same time of day. After 3 weigh-ins Chompo predicts when you'll reach your goal.</p>
     <form data-xform="weight" class="row"><input id="xKg" class="x-input" style="max-width:160px" type="number" step="0.1" min="20" max="700" required value="${v?(imp()?v*2.20462:v).toFixed(1):""}" aria-label="Weight"><span>${imp()?"lb":"kg"}</span><button class="btn primary">Save</button></form></div>`);
 }
 
@@ -216,16 +216,16 @@ async function shareCard(kind){
   try{await document.fonts?.ready}catch(e){}
   g.fillStyle="#E2CEB1";g.fillRect(0,0,W,H);g.fillStyle="#F8EFE2";g.beginPath();g.roundRect?g.roundRect(70,230,W-140,H-400,48):g.rect(70,230,W-140,H-400);g.fill();
   const ink="#4A2E1C",muted="#75563F",acc="#6B4026",font=(w,s)=>`${w} ${s}px Urbanist, Manrope, system-ui, sans-serif`;
-  g.fillStyle=ink;g.font=font(800,64);g.fillText("Snapspoon",90,150);
+  g.fillStyle=ink;g.font=font(800,64);g.fillText("Chompo",90,150);
   const st=streakInfo(),xp=myXp(),wk=recapSince(shiftDay(todayKey(),-6)),yr=kind==="wrapped"?recapSince(`${new Date().getFullYear()}-01-01`):null;
   const rows=yr?[["Days logged",yr.days],["Meals",yr.meals],["Days on target",yr.onTarget],["Best streak",`${st.best} days`]]
     :[["Day streak",`🔥 ${st.n}`],["Days logged this week",`${wk.days} / 7`],["Days on target",wk.onTarget],["Level",`${xp.level} · ${xp.xp} XP`]];
   g.fillStyle=muted;g.font=font(700,40);g.fillText(yr?`MY ${new Date().getFullYear()} IN FOOD`:"MY WEEK",140,340);
   rows.forEach(([k,v],j)=>{const y=470+j*190;g.fillStyle=acc;g.font=font(800,110);g.fillText(String(v),140,y);g.fillStyle=muted;g.font=font(600,40);g.fillText(k,140,y+56)});
   g.fillStyle=muted;g.font=font(600,34);g.fillText("Healthy recipes and AI calorie tracking",90,H-90);
-  const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));const file=new File([blob],"snapspoon.png",{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:"My Snapspoon stats"});return}catch(e){if(e?.name==="AbortError")return}}
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="snapspoon.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Image saved");
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));const file=new File([blob],"chompo.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:"My Chompo stats"});return}catch(e){if(e?.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="chompo.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Image saved");
 }
 
 // ---------- camera helpers ----------
@@ -249,7 +249,7 @@ const GROUPS=[
 const tile=([e,n,s,p])=>p==="weight"?`<button class="x-tile" data-x="weight"><span class="e">${e}</span><b>${n}</b><small>${s}</small></button>`:`<a class="x-tile" href="#more/${p}"><span class="e">${e}</span><b>${n}</b><small>${s}</small></a>`;
 const PAGES={},MOUNT={};
 
-PAGES.hub=()=>`<div class="x-page">${head("Everything Snapspoon","All the tools in one place.","#account","Account")}
+PAGES.hub=()=>`<div class="x-page">${head("Everything Chompo","All the tools in one place.","#account","Account")}
   ${GROUPS.map(([t,items])=>`<div style="display:grid;gap:10px"><div class="label">${t}</div><div class="x-grid">${items.map(tile).join("")}</div></div>`).join("")}
   <p class="note">Home screen widgets, the Dynamic Island, Apple Watch logging, Siri shortcuts and Face ID lock are in the phone app only.</p></div>`;
 
@@ -269,7 +269,7 @@ async function liveLoop(){const x=XS.live;let n=0;
   x.on=false;liveGuessUI()}
 
 // Voice: say what you ate.
-PAGES.voice=()=>{const x=XS.voice||(XS.voice={text:""});return `<div class="x-page">${head("Say it","Tell Snapspoon what you ate, like “two eggs on toast and a coffee with milk”.")}
+PAGES.voice=()=>{const x=XS.voice||(XS.voice={text:""});return `<div class="x-page">${head("Say it","Tell Chompo what you ate, like “two eggs on toast and a coffee with milk”.")}
   ${SR?`<button class="x-mic ${x.on?"on":""}" data-x="voice-mic" aria-label="${x.on?"Stop listening":"Start listening"}">${icon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',40)}</button><p class="note" style="text-align:center;margin:0">${x.on?"Listening… tap to stop":"Tap the mic and speak"}</p>`:`<p class="note">Voice typing isn't available in this browser, so type it instead.</p>`}
   <form data-xform="voice" style="display:grid;gap:10px"><textarea id="xVoiceT" class="x-area" placeholder="A turkey sandwich and an apple" required>${esc(x.text)}</textarea>
   ${x.err?`<p class="x-err">${esc(x.err)}</p>`:""}<div class="row"><button class="btn primary" ${x.busy?"disabled":""}>${x.busy?"Working it out…":"Estimate calories"}</button>${signInHint()}</div></form></div>`};
@@ -288,7 +288,7 @@ function showEstimate(out){
 }
 
 // Menu scan.
-PAGES.menu=()=>{const x=XS.menu||(XS.menu={});return `<div class="x-page">${head("Menu scan","Take a photo of a menu. Snapspoon marks what fits the "+r0(meLeft().kcal)+" kcal you have left today.")}
+PAGES.menu=()=>{const x=XS.menu||(XS.menu={});return `<div class="x-page">${head("Menu scan","Take a photo of a menu. Chompo marks what fits the "+r0(meLeft().kcal)+" kcal you have left today.")}
   <label class="x-dz" for="xMenuF">${x.url?`<img src="${x.url}" alt="Menu photo">`:`<span style="font-size:40px">🍽️</span><b>Take or choose a photo of the menu</b>`}</label><input type="file" id="xMenuF" data-xfile="menu" accept="image/*" capture="environment" hidden>
   ${x.busy?spin("Reading the menu…"):""}${x.err?`<p class="x-err">${esc(x.err)}</p>`:""}${signInHint()}
   ${x.dishes?`<div class="x-list">${x.dishes.length?x.dishes.sort((a,b)=>({great:0,ok:1,heavy:2}[a.fit]-{great:0,ok:1,heavy:2}[b.fit])).map((d,i)=>`<div class="x-row"><div class="grow"><b>${esc(d.name)}</b><small class="note">${esc(d.tip)}</small></div><span class="x-pill ${esc(d.fit)}">${d.fit==="great"?"Great fit":d.fit==="ok"?"OK":"Heavy"}</span><span class="num note" style="white-space:nowrap">${r0(d.kcal)} kcal</span><button class="btn sm" data-x="menu-log" data-i="${i}">Log</button></div>`).join(""):`<p class="note">No dishes could be read. Try a sharper, closer photo.</p>`}</div>`:""}</div>`};
@@ -332,7 +332,7 @@ PAGES.fridge=()=>{const x=XS.fridge||(XS.fridge={});return `<div class="x-page">
     <div class="x-list">${(x.out.recipes||[]).map((r,i)=>`<div class="x-row"><div class="grow"><b>${esc(r.title)}</b><small class="note num">${r0(r.kcal)} kcal · ${r0(r.p)}g protein · ${r0(r.min)} min</small></div><button class="btn sm ${x.saved?.[i]?"":"primary"}" data-x="fridge-save" data-i="${i}">${x.saved?.[i]?"Open":"Save"}</button></div>`).join("")}</div>`:""}</div>`};
 
 // Import a recipe from a link or text.
-PAGES.import=()=>{const x=XS.imp||(XS.imp={src:""});return `<div class="x-page">${head("Import a recipe","Paste a link from a recipe site, TikTok, Instagram or YouTube, or paste the recipe text. Snapspoon adds calories and macros.")}
+PAGES.import=()=>{const x=XS.imp||(XS.imp={src:""});return `<div class="x-page">${head("Import a recipe","Paste a link from a recipe site, TikTok, Instagram or YouTube, or paste the recipe text. Chompo adds calories and macros.")}
   <form data-xform="import" style="display:grid;gap:10px"><textarea id="xImpT" class="x-area" placeholder="https://… or the recipe text" required>${esc(x.src)}</textarea>
   ${x.err?`<p class="x-err">${esc(x.err)}</p>`:""}<div class="row"><button class="btn primary" ${x.busy?"disabled":""}>${x.busy?"Reading the recipe…":"Import recipe"}</button>${signInHint()}</div></form></div>`};
 
@@ -395,7 +395,7 @@ MOUNT.progress=()=>{};
 
 // Mood check-ins.
 PAGES.mood=()=>{const m=E.moods[todayKey()]||{},ins=moodInsights(),days=[...Array(14)].map((_,i)=>shiftDay(todayKey(),i-13));
-  return `<div class="x-page">${head("Mood check-in","How you feel, next to what you ate. After a couple of weeks Snapspoon spots patterns.")}
+  return `<div class="x-page">${head("Mood check-in","How you feel, next to what you ate. After a couple of weeks Chompo spots patterns.")}
   <div class="x-card"><b>How's your mood today?</b><div class="x-faces">${FACES.map((f,i)=>`<button data-x="mood" data-k="mood" data-v="${i+1}" aria-pressed="${m.mood===i+1}" aria-label="Mood ${i+1} of 5">${f}</button>`).join("")}</div>
     <b>And your energy?</b><div class="x-faces">${BOLTS.map((f,i)=>`<button data-x="mood" data-k="energy" data-v="${i+1}" aria-pressed="${m.energy===i+1}" aria-label="Energy ${i+1} of 5">${f}</button>`).join("")}</div></div>
   <div class="x-card"><div class="row" style="justify-content:space-between"><h3>Last 2 weeks</h3><span class="note"><i class="dot" style="background:var(--accent)"></i> mood <i class="dot" style="background:var(--carbs)"></i> energy</span></div>
@@ -431,20 +431,20 @@ async function loadClasses(){const sb=cloud().sb;if(!sb){CL.rows=[];return}CL.bu
     const ids=[...new Set((data||[]).map(r=>r.host))];const{data:ps}=ids.length?await sb.from("profiles").select("id,handle,name").in("id",ids):{data:[]};
     const by=Object.fromEntries((ps||[]).map(p=>[p.id,p]));CL.rows=(data||[]).map(r=>({...r,hostP:by[r.host]}))}
   catch(e){CL.rows=[];CL.err="Classes couldn't be loaded right now."}CL.busy=false;paint()}
-PAGES.classes=()=>{if(CL.rows===null&&!CL.busy)setTimeout(loadClasses,0);const rows=CL.rows||[];return `<div class="x-page">${head("Live cooking classes","Cook along with Snapspoon chefs in real time.")}
+PAGES.classes=()=>{if(CL.rows===null&&!CL.busy)setTimeout(loadClasses,0);const rows=CL.rows||[];return `<div class="x-page">${head("Live cooking classes","Cook along with Chompo chefs in real time.")}
   ${CL.busy?spin("Loading classes…"):CL.err?`<p class="note">${esc(CL.err)}</p>`:""}
   ${rows.length?`<div class="x-list">${rows.map(r=>{const t=new Date(r.starts_at),live=Date.now()>=t-6e5&&Date.now()<=+t+r.minutes*6e4,rem=E.classRemind.includes(r.id),safe=/^https:\/\//i.test(r.link||"");
-    return `<div class="x-row"><span style="font-size:26px">${live?"🔴":"🍳"}</span><div class="grow"><b>${esc(r.title)}</b><small class="note">${live?"Live now":t.toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} · ${r.minutes} min${r.hostP?` · @${esc(r.hostP.handle)}`:""}</small></div>${live&&safe?`<a class="btn primary sm" href="${esc(r.link)}" target="_blank" rel="noopener">Join</a>`:`<button class="btn sm" data-x="class-remind" data-id="${esc(r.id)}">${rem?"✓ Reminder on":"Remind me"}</button>`}</div>`}).join("")}</div>`:CL.busy?"":`<div class="empty"><h3>No classes scheduled</h3>New live classes from Snapspoon chefs show up here.</div>`}</div>`};
+    return `<div class="x-row"><span style="font-size:26px">${live?"🔴":"🍳"}</span><div class="grow"><b>${esc(r.title)}</b><small class="note">${live?"Live now":t.toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} · ${r.minutes} min${r.hostP?` · @${esc(r.hostP.handle)}`:""}</small></div>${live&&safe?`<a class="btn primary sm" href="${esc(r.link)}" target="_blank" rel="noopener">Join</a>`:`<button class="btn sm" data-x="class-remind" data-id="${esc(r.id)}">${rem?"✓ Reminder on":"Remind me"}</button>`}</div>`}).join("")}</div>`:CL.busy?"":`<div class="empty"><h3>No classes scheduled</h3>New live classes from Chompo chefs show up here.</div>`}</div>`};
 
-// Healthy chefs: Snapspoon chefs and verified creators.
+// Healthy chefs: Chompo chefs and verified creators.
 const CF={rows:null,busy:false};
 async function loadChefs(){const sb=cloud().sb;CF.busy=true;let rows=[];
   if(sb){try{const{data}=await sb.from("profiles").select("*").or("chef.eq.true,verified.eq.true").limit(60);rows=(data||[]).map(p=>({...p,app:true}))}catch(e){}}
   Object.entries(S.people).forEach(([id,p])=>{if(isVerified(id,p.handle)&&!rows.some(r=>r.handle===p.handle))rows.push({id,handle:p.handle,name:p.name,bio:p.bio,photo:p.photo,web:true})});
   CF.rows=rows.sort((a,b)=>(!!b.chef)-(!!a.chef));CF.busy=false;paint()}
-PAGES.chefs=()=>{if(CF.rows===null&&!CF.busy)setTimeout(loadChefs,0);const rows=CF.rows||[];return `<div class="x-page">${head("Healthy chefs","Verified creators and Snapspoon chefs. Only Snapspoon can give the chef badge.")}
+PAGES.chefs=()=>{if(CF.rows===null&&!CF.busy)setTimeout(loadChefs,0);const rows=CF.rows||[];return `<div class="x-page">${head("Healthy chefs","Verified creators and Chompo chefs. Only Chompo can give the chef badge.")}
   ${CF.busy?spin("Loading chefs…"):""}
-  ${rows.length?`<div class="x-list">${rows.map(p=>`<${p.web?`button data-person="${esc(p.id)}"`:"div"} class="x-row" style="width:100%;border:0;font:inherit;color:inherit;text-align:left;${p.web?"cursor:pointer":""}">${avatar(p,44)}<div class="grow"><b>${esc(p.name||p.handle)}${p.chef?" 👩‍🍳":""}</b><small class="note">@${esc(p.handle)}${p.specialty?` · ${esc(p.specialty)}`:""}</small></div></${p.web?"button":"div"}>`).join("")}</div>`:CF.busy?"":`<div class="empty"><h3>No chefs yet</h3>Verified creators and Snapspoon chefs will be listed here.</div>`}</div>`};
+  ${rows.length?`<div class="x-list">${rows.map(p=>`<${p.web?`button data-person="${esc(p.id)}"`:"div"} class="x-row" style="width:100%;border:0;font:inherit;color:inherit;text-align:left;${p.web?"cursor:pointer":""}">${avatar(p,44)}<div class="grow"><b>${esc(p.name||p.handle)}${p.chef?" 👩‍🍳":""}</b><small class="note">@${esc(p.handle)}${p.specialty?` · ${esc(p.specialty)}`:""}</small></div></${p.web?"button":"div"}>`).join("")}</div>`:CF.busy?"":`<div class="empty"><h3>No chefs yet</h3>Verified creators and Chompo chefs will be listed here.</div>`}</div>`};
 
 // ---------- extra buttons on the existing screens ----------
 const insertAfter=(html,marker,add)=>{const i=html.indexOf(marker);if(i<0)return html;const j=html.indexOf("</div>",i);return j<0?html:html.slice(0,j+6)+add+html.slice(j+6)};
@@ -478,7 +478,7 @@ const _settings=settingsSheet;
 settingsSheet=function(){_settings();const g=$("#layer .sheet .set-group");if(!g)return;const p=themePref(),times=learnedTimes();
   g.insertAdjacentHTML("beforebegin",`<div class="set-group"><div class="label">Appearance</div><div class="set-card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Theme</b><span class="seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button data-x="theme" data-v="${k}" aria-pressed="${p===k}">${l}</button>`).join("")}</span></div></div>`);
   const n=[...document.querySelectorAll("#layer .set-group")].find(x=>/Notifications/.test(x.textContent));
-  if(n&&times.length)n.querySelector(".set-card")?.insertAdjacentHTML("beforeend",`<div style="padding:12px 14px"><b>Smart reminders</b><small class="note" style="display:block">Learned from when you usually eat: ${times.map(t=>`${t.meal.toLowerCase()} around ${t.label}`).join(", ")}. On the website they only show while Snapspoon is open.</small></div>`)};
+  if(n&&times.length)n.querySelector(".set-card")?.insertAdjacentHTML("beforeend",`<div style="padding:12px 14px"><b>Smart reminders</b><small class="note" style="display:block">Learned from when you usually eat: ${times.map(t=>`${t.meal.toLowerCase()} around ${t.label}`).join(", ")}. On the website they only show while Chompo is open.</small></div>`)};
 
 // Quick add: the mic opens straight away. Say what you ate, AI splits it into foods, one tap logs it. Typing still works below.
 const QA={};
@@ -496,7 +496,7 @@ function qaDraw(){const el=$("#xQA");if(!el)return;const r=QA.res;
   el.innerHTML=`<div class="row" style="flex-wrap:nowrap;align-items:center">${SR?`<button class="x-mic ${QA.on?"on":""}" data-x="qa-mic" style="width:56px;height:56px;flex:none" aria-label="${QA.on?"Stop listening":"Talk to log a meal"}">${icon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',26)}</button>`:""}
     <div style="min-width:0;flex:1"><b>${QA.busy?"Working it out…":QA.on?"Listening… say what you ate":SR?"Tap the mic and say what you ate":"Say it with AI"}</b><div class="note">${esc(QA.text)||"Like “two eggs on toast and a latte”"}</div></div>${QA.busy?'<span class="spinner"></span>':""}</div>
     ${!SR?`<form data-xform="qa-type" class="row" style="flex-wrap:nowrap"><input id="xQAT" class="x-input" placeholder="Describe your meal"><button class="btn sm">Go</button></form>`:""}
-    ${QA.err?`<p class="x-err">${esc(QA.err)}</p>`:""}${!cloud().configured?`<p class="note" style="margin:0">Talking to log turns on once the Snapspoon server is set up. You can type the numbers below for now.</p>`:!cloud().signedIn?signInHint():""}`;
+    ${QA.err?`<p class="x-err">${esc(QA.err)}</p>`:""}${!cloud().configured?`<p class="note" style="margin:0">Talking to log turns on once the Chompo server is set up. You can type the numbers below for now.</p>`:!cloud().signedIn?signInHint():""}`;
 }
 let qaRec=null;
 function qaListen(){if(QA.on){qaRec?.stop();return}if(!SR)return;
@@ -539,7 +539,7 @@ function learnedTimes(){
 let reminded=false;
 function scheduleReminders(){if(reminded||!("Notification" in window)||Notification.permission!=="granted"||!socGet("notify",true))return;reminded=true;
   const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
-  learnedTimes().forEach(t=>{const at=t.min+20;if(at<=nowMin)return;setTimeout(()=>{if(dayEntries(todayKey()).some(e=>e.meal===t.meal))return;try{new Notification("Snapspoon",{body:`Time to log ${t.meal.toLowerCase()}? Snap it in a second.`,icon:"icon-192.png"})}catch(e){}},(at-nowMin)*6e4)})}
+  learnedTimes().forEach(t=>{const at=t.min+20;if(at<=nowMin)return;setTimeout(()=>{if(dayEntries(todayKey()).some(e=>e.meal===t.meal))return;try{new Notification("Chompo",{body:`Time to log ${t.meal.toLowerCase()}? Snap it in a second.`,icon:"icon-192.png"})}catch(e){}},(at-nowMin)*6e4)})}
 
 // ---------- after every render ----------
 let started=false;
@@ -614,7 +614,7 @@ document.addEventListener("submit",async e=>{
   if(k==="import"){const x=XS.imp;x.src=$("#xImpT").value.trim();if(!x.src)return;x.busy=true;x.err=null;paint();
     try{const o=await ai({mode:"import",source:x.src});const r=saveRecipe(toRecipe(o,{source:/^https?:\/\//i.test(x.src)?x.src:undefined}));x.src="";x.busy=false;paint();recipeSheet(r.id)}catch(err){x.err=errMsg(err);x.busy=false;paint()}return}
   if(k==="ch-new"){const t=$("#xChT").value.trim(),ab=$("#xChA").value.trim(),d=+$("#xChD").value;
-    if(blockedReason(t+" "+ab)){toast("That has words that aren't allowed on Snapspoon.");return}
+    if(blockedReason(t+" "+ab)){toast("That has words that aren't allowed on Chompo.");return}
     const c={id:"c-"+uid(),title:t.slice(0,60),about:ab.slice(0,300),days:d,by:ME()};E.ch.made=[...(E.ch.made||[]),c].slice(-20);E.ch.joined={...E.ch.joined,[c.id]:{at:Date.now(),days:[]}};chSave();location.hash="#more/challenge/"+encodeURIComponent(c.id);return}
 });
 // Compare slider for progress photos.

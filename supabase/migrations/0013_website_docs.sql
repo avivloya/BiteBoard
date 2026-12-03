@@ -1,4 +1,4 @@
--- Storage for the Snapspoon website (docs/index.html, served by GitHub Pages).
+-- Storage for the Chompo website (docs/index.html, served by GitHub Pages).
 -- The website keeps its data as small JSON documents, like "data/users/<you>/day-2026-11-25" or "profiles/<you>".
 -- docs/cloud.js reads and writes them here after you sign in with Google.
 --
@@ -51,7 +51,7 @@ create or replace function public.web_docs_words() returns trigger language plpg
 begin
   if new.collection in ('profiles', 'comments', 'messages')
      and public.has_blocked_words((new.data - 'photo' - 'recipes')::text) then
-    raise exception 'That has words that aren''t allowed on Snapspoon. Please change it and try again.' using errcode = 'P0001';
+    raise exception 'That has words that aren''t allowed on Chompo. Please change it and try again.' using errcode = 'P0001';
   end if;
   new.updated_at := now();
   return new;

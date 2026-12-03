@@ -33,7 +33,7 @@ const taken = (e: { message?: string; code?: string } | null) => !!e && (e.code 
 
 /**
  * Signs in. A guest keeps their account and it's saved to Apple or Google. If that Apple or Google login already
- * has a Snapspoon account (say, from an old phone), you switch to it instead. Returns the user id, or null if cancelled.
+ * has a Chompo account (say, from an old phone), you switch to it instead. Returns the user id, or null if cancelled.
  */
 export async function signIn(provider: Provider): Promise<string | null> {
   const db = client();

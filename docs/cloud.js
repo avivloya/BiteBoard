@@ -1,11 +1,11 @@
-// Snapspoon cloud: connects the website to Supabase for Google sign-in, saved data and AI estimates.
+// Chompo cloud: connects the website to Supabase for Google sign-in, saved data and AI estimates.
 // The page (index.html) talks to a small interface, claude.use("db" | "user" | "sample" | "assets"),
 // which the claude.ai preview provides. This file provides the same interface on the real website,
 // so one page works in both places. With no settings in config.js it does nothing and the page
 // keeps everything in this browser, as before.
 (function () {
   "use strict";
-  const cfg = window.SNAPSPOON_CONFIG || {};
+  const cfg = window.CHOMPO_CONFIG || {};
   const on = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient);
   const cloud = (window.SnapCloud = { configured: on, signedIn: false, email: null, error: null, signIn() {}, signOut() {} });
   if (!on || (window.claude && window.claude.use)) { cloud.configured = false; return; }

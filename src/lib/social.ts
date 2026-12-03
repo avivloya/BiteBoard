@@ -40,7 +40,7 @@ export const HANDLE_RULE = /^[A-Za-z0-9_.]{3,20}$/;
 export async function handleProblem(handle: string, userId?: string | null) {
   if (!HANDLE_RULE.test(handle)) return 'Use 3 to 20 letters, numbers, dots or underscores.';
   if (blockedReason(handle) || maskSwears(handle) !== handle) return "That username isn't allowed. Try another one.";
-  if (handle.toLowerCase() === 'snapspoon') return ''; // reserved; the server only lets the verified official account take it
+  if (handle.toLowerCase() === 'chompo') return ''; // reserved; the server only lets the verified official account take it
   if (!supabase) return '';
   const { data } = await supabase.from('profiles').select('id').ilike('handle', handle.replace(/[%_\\]/g, (c) => `\\${c}`)).limit(1);
   return data?.length && data[0].id !== userId ? `@${handle} is taken. Try another one.` : '';
@@ -57,16 +57,16 @@ export async function saveProfile(userId: string, p: { handle: string; name: str
   const isNew = !(await myProfile(userId));
   const { error } = await db().from('profiles').upsert({ id: userId, ...p, bio: clean(p.bio), updated_at: new Date().toISOString() });
   if (error) throw new Error(error.code === '23505' ? `@${p.handle} is taken. Try another one.` : error.message);
-  // New accounts follow @snapspoon to start, like TikTok does with its own account. They can unfollow any time.
+  // New accounts follow @chompo to start, like TikTok does with its own account. They can unfollow any time.
   if (isNew) {
     const o = await officialAccount().catch(() => null);
     if (o && o.id !== userId) await setFriend(userId, o.id, true).catch(() => {});
   }
 }
 
-/** The official @snapspoon account, once it exists. Only a verified profile can hold the name (migration 0008). */
+/** The official @chompo account, once it exists. Only a verified profile can hold the name (migration 0008). */
 export async function officialAccount() {
-  const { data } = await db().from('profiles').select('*').eq('verified', true).ilike('handle', 'snapspoon').maybeSingle();
+  const { data } = await db().from('profiles').select('*').eq('verified', true).ilike('handle', 'chompo').maybeSingle();
   return (data as PublicProfile | null) ?? null;
 }
 
@@ -76,7 +76,7 @@ export async function searchPeople(q: string, userId: string) {
   if (term) query = query.or(`handle.ilike.%${term}%,name.ilike.%${term}%`);
   const [{ data }, o] = await Promise.all([query, officialAccount().catch(() => null)]);
   const list = (data as PublicProfile[]) ?? [];
-  // @snapspoon always comes first: in suggestions, and in results when it matches.
+  // @chompo always comes first: in suggestions, and in results when it matches.
   const fits = o && o.id !== userId && (!term || `${o.handle} ${o.name}`.toLowerCase().includes(term.toLowerCase()));
   const blocked = new Set(useSocial.getState().blocked);
   const ok = list.filter((x) => !blocked.has(x.id));
@@ -314,7 +314,7 @@ export async function searchPosts(q: string, limit = 60) {
 
 export const REPORT_REASONS = ['Spam or scam', 'Nudity or sexual content', 'Bullying or harassment', 'Hate speech or symbols', 'Dangerous weight-loss or eating disorder content', 'Violence or threats', 'Pretending to be someone', 'Something else'];
 
-/** Sends a report to Snapspoon. Reports are anonymous to the person reported, and only Snapspoon can read them. */
+/** Sends a report to Chompo. Reports are anonymous to the person reported, and only Chompo can read them. */
 export async function report(userId: string, kind: 'post' | 'comment' | 'user' | 'message', target: string, reason: string, targetUser?: string) {
   const { error } = await db().from('reports').insert({ reporter: userId, kind, target, reason, target_user: targetUser ?? null });
   if (error) throw new Error(error.message);

@@ -6,7 +6,7 @@ import { dayKey } from './dates';
 const byId = async (ids: string[]) => Object.fromEntries((await profilesByIds(ids)).map((p) => [p.id, p])) as Record<string, PublicProfile>;
 
 const db = () => {
-  if (!supabase) throw new Error('This needs the Snapspoon server. Add the Supabase keys to your .env file.');
+  if (!supabase) throw new Error('This needs the Chompo server. Add the Supabase keys to your .env file.');
   return supabase;
 };
 
@@ -97,7 +97,7 @@ export async function addClass(c: { title: string; about: string; starts_at: str
   if (why) throw new Error(why);
   const me = await ensureSession();
   const { error } = await db().from('cooking_classes').insert({ ...c, title: clean(c.title), about: clean(c.about), host: me });
-  if (error) throw new Error(error.code === '42501' ? 'Only verified accounts and Snapspoon chefs can host classes.' : error.message);
+  if (error) throw new Error(error.code === '42501' ? 'Only verified accounts and Chompo chefs can host classes.' : error.message);
 }
 
 export async function rsvp(id: string, on: boolean) {
@@ -108,7 +108,7 @@ export async function rsvp(id: string, on: boolean) {
 
 export type Chef = PublicProfile & { chef?: boolean; specialty?: string };
 
-/** Snapspoon chefs first, then other verified creators. */
+/** Chompo chefs first, then other verified creators. */
 export async function listChefs(): Promise<Chef[]> {
   const { data, error } = await db().from('profiles').select('*').or('chef.eq.true,verified.eq.true').limit(60);
   if (error) throw new Error(error.message);

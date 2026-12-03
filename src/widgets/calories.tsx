@@ -8,7 +8,7 @@ export type CaloriesProps = { left: number; eaten: number; goal: number; streak:
 
 const empty: CaloriesProps = { left: 0, eaten: 0, goal: 0, streak: 0, protein: 0 };
 
-export const CaloriesWidget = createWidget<CaloriesProps>('SnapspoonToday', (p, env) => {
+export const CaloriesWidget = createWidget<CaloriesProps>('ChompoToday', (p, env) => {
   'widget';
   const over = p.goal > 0 && p.eaten > p.goal;
   const ink = env.colorScheme === 'dark' ? '#F3E4CE' : '#4A2E1C';
@@ -18,19 +18,19 @@ export const CaloriesWidget = createWidget<CaloriesProps>('SnapspoonToday', (p, 
   const fam = env.widgetFamily;
 
   if (fam === 'accessoryInline') {
-    return <Text modifiers={[widgetURL('snapspoon://today')]}>{`${left} kcal ${over ? 'over' : 'left'} · 🔥${p.streak}`}</Text>;
+    return <Text modifiers={[widgetURL('chompo://today')]}>{`${left} kcal ${over ? 'over' : 'left'} · 🔥${p.streak}`}</Text>;
   }
   if (fam === 'accessoryCircular') {
     return (
       <Gauge value={Math.min(p.eaten, p.goal || 1)} min={0} max={p.goal || 1} currentValueLabel={<Text>{String(left)}</Text>}
-        modifiers={[gaugeStyle('circularCapacity'), widgetURL('snapspoon://today')]}>
+        modifiers={[gaugeStyle('circularCapacity'), widgetURL('chompo://today')]}>
         <Text>kcal</Text>
       </Gauge>
     );
   }
   if (fam === 'accessoryRectangular') {
     return (
-      <VStack alignment="leading" modifiers={[widgetURL('snapspoon://today')]}>
+      <VStack alignment="leading" modifiers={[widgetURL('chompo://today')]}>
         <Text modifiers={[font({ weight: 'bold', size: 15 })]}>{`${left} kcal ${over ? 'over' : 'left'}`}</Text>
         <Text modifiers={[font({ size: 12 })]}>{`${Math.round(p.eaten)} of ${Math.round(p.goal)} · 🔥 ${p.streak} days`}</Text>
       </VStack>
@@ -38,9 +38,9 @@ export const CaloriesWidget = createWidget<CaloriesProps>('SnapspoonToday', (p, 
   }
   // Home Screen, small and medium.
   return (
-    <VStack alignment="leading" spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL('snapspoon://today')]}>
+    <VStack alignment="leading" spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL('chompo://today')]}>
       <HStack>
-        <Text modifiers={[font({ weight: 'semibold', size: 13 }), foregroundStyle(ink)]}>Snapspoon</Text>
+        <Text modifiers={[font({ weight: 'semibold', size: 13 }), foregroundStyle(ink)]}>Chompo</Text>
         <Spacer />
         <Text modifiers={[font({ size: 13 }), foregroundStyle(ink)]}>{`🔥 ${p.streak}`}</Text>
       </HStack>
@@ -54,7 +54,7 @@ export const CaloriesWidget = createWidget<CaloriesProps>('SnapspoonToday', (p, 
 }, empty);
 
 /** Calories left, on the Lock Screen and in the Dynamic Island while you track a day. */
-export const CaloriesActivity = createLiveActivity<CaloriesProps>('SnapspoonLive', (p) => {
+export const CaloriesActivity = createLiveActivity<CaloriesProps>('ChompoLive', (p) => {
   'widget';
   const over = p.goal > 0 && p.eaten > p.goal;
   const left = Math.round(Math.abs(p.goal - p.eaten));

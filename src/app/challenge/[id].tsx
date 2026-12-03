@@ -53,7 +53,7 @@ export default function ChallengeScreen() {
         </Panel>
       ))}
       <Row>
-        <Button title="Invite friends" onPress={() => Share.share({ message: `Join my "${c.title}" challenge on Snapspoon!${SHARE_URL ? ` ${SHARE_URL}` : ''}` })} />
+        <Button title="Invite friends" onPress={() => Share.share({ message: `Join my "${c.title}" challenge on Chompo!${SHARE_URL ? ` ${SHARE_URL}` : ''}` })} />
         {mine && <Button title="Leave" kind="ghost" onPress={() => joinChallenge(c.id, false).then(load)} />}
       </Row>
     </Screen>

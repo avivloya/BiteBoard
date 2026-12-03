@@ -185,7 +185,7 @@ export default function Onboarding() {
       <View style={{ gap: 8 }}>
         <T variant="title">{d.name ? `${d.name}, here's your plan` : 'Your plan'}</T>
         <T variant="muted" style={{ fontSize: 16 }}>
-          {plan.teen ? "Because you're under 18 and still growing, Snapspoon won't set a calorie cut. This plan keeps you steady and healthy. Talk to a doctor or your parents before trying to lose weight." : plan.losing ? `From ${u(profile.weightKg)} to ${u(profile.goalKg)}, reaching your goal around ${when} (${plan.weeks} weeks).` : 'Your goal is at or above your current weight, so this plan keeps you steady.'}
+          {plan.teen ? "Because you're under 18 and still growing, Chompo won't set a calorie cut. This plan keeps you steady and healthy. Talk to a doctor or your parents before trying to lose weight." : plan.losing ? `From ${u(profile.weightKg)} to ${u(profile.goalKg)}, reaching your goal around ${when} (${plan.weeks} weeks).` : 'Your goal is at or above your current weight, so this plan keeps you steady.'}
         </T>
       </View>
       <View style={{ backgroundColor: Colors.accent, borderRadius: 24, padding: 24, gap: 4 }}>
@@ -202,7 +202,7 @@ export default function Onboarding() {
         ))}
       </Row>
       <T variant="muted">BMI {plan.bmi.toFixed(1)}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time from Today. This isn't medical advice, so check with a doctor before a big change in diet.</T>
-      {nav(editing ? 'Save my plan' : 'Start using Snapspoon', async () => {
+      {nav(editing ? 'Save my plan' : 'Start using Chompo', async () => {
         // New accounts get their public recipe page with the username they picked.
         if (!editing && socialConfigured && profile.handle) {
           try {

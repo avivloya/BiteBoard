@@ -9,7 +9,7 @@ import { aiConfigured, importRecipe } from '@/lib/ai';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
 
-/** Paste a recipe link (blog, TikTok, Instagram, YouTube) or the recipe text, and get it as a Snapspoon recipe with macros. */
+/** Paste a recipe link (blog, TikTok, Instagram, YouTube) or the recipe text, and get it as a Chompo recipe with macros. */
 export default function ImportRecipe() {
   const { addRecipe, countAiUse } = useStore();
   const isPro = usePro((s) => s.isPro);
@@ -31,7 +31,7 @@ export default function ImportRecipe() {
   return (
     <Screen edges={[]} bg={Colors.surface}>
       <T variant="h2">Import a recipe</T>
-      <T variant="muted">Paste a link from a recipe site, TikTok, Instagram or YouTube, or paste the recipe itself. Snapspoon works out the calories and macros.</T>
+      <T variant="muted">Paste a link from a recipe site, TikTok, Instagram or YouTube, or paste the recipe itself. Chompo works out the calories and macros.</T>
       <Field label="Link or recipe" value={source} onChangeText={setSource} placeholder="https://www.tiktok.com/@chef/video/..." multiline autoCapitalize="none" />
       <Button title={busy ? 'Reading the recipe…' : 'Import'} kind="primary" disabled={busy || !source.trim() || !aiConfigured} onPress={go}
         icon={busy ? <ActivityIndicator color={Colors.accentInk} /> : undefined} />
