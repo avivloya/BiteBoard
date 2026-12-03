@@ -1,12 +1,12 @@
 import { Gauge, HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { containerBackground, font, foregroundStyle, gaugeStyle, padding, tint, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { containerBackground, font, foregroundStyle, frame, gaugeStyle, padding, scaleEffect, tint, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createLiveActivity, createWidget } from 'expo-widgets';
 
 // Home Screen, Lock Screen and Dynamic Island views. These run inside iOS, not in the app,
 // so they only use the values passed in and plain colors (no app imports).
-export type CaloriesProps = { left: number; eaten: number; goal: number; streak: number; protein: number };
+import { emptyCalories as empty, type CaloriesProps } from './types';
 
-const empty: CaloriesProps = { left: 0, eaten: 0, goal: 0, streak: 0, protein: 0 };
+export type { CaloriesProps };
 
 export const CaloriesWidget = createWidget<CaloriesProps>('ChompoToday', (p, env) => {
   'widget';
@@ -36,19 +36,39 @@ export const CaloriesWidget = createWidget<CaloriesProps>('ChompoToday', (p, env
       </VStack>
     );
   }
-  // Home Screen, small and medium.
+  // Home Screen: a ring that fills as you eat, with calories left in the middle.
+  const ring = (
+    <Gauge value={Math.min(p.eaten, p.goal || 1)} min={0} max={p.goal || 1}
+      currentValueLabel={<Text modifiers={[font({ weight: 'bold', size: 15, design: 'rounded' }), foregroundStyle(accent)]}>{String(left)}</Text>}
+      modifiers={[gaugeStyle('circularCapacity'), tint(accent), scaleEffect(1.55), frame({ width: 92, height: 92 })]}>
+      <Text>kcal</Text>
+    </Gauge>
+  );
+  if (fam === 'systemMedium') {
+    return (
+      <HStack spacing={16} modifiers={[containerBackground(bg, 'widget'), widgetURL('chompo://today')]}>
+        {ring}
+        <VStack alignment="leading" spacing={4}>
+          <Text modifiers={[font({ weight: 'semibold', size: 13 }), foregroundStyle(ink)]}>{`Chompo · 🔥 ${p.streak}`}</Text>
+          <Text modifiers={[font({ weight: 'bold', size: 30, design: 'rounded' }), foregroundStyle(accent)]}>{String(left)}</Text>
+          <Text modifiers={[font({ size: 13 }), foregroundStyle(ink)]}>{over ? 'kcal over today' : 'kcal left today'}</Text>
+          <Text modifiers={[font({ size: 12 }), foregroundStyle(ink)]}>{`${Math.round(p.eaten)} of ${Math.round(p.goal)} eaten · ${Math.round(p.protein)} g protein`}</Text>
+        </VStack>
+        <Spacer />
+      </HStack>
+    );
+  }
   return (
-    <VStack alignment="leading" spacing={6} modifiers={[containerBackground(bg, 'widget'), widgetURL('chompo://today')]}>
+    <VStack spacing={4} modifiers={[containerBackground(bg, 'widget'), widgetURL('chompo://today')]}>
       <HStack>
         <Text modifiers={[font({ weight: 'semibold', size: 13 }), foregroundStyle(ink)]}>Chompo</Text>
         <Spacer />
         <Text modifiers={[font({ size: 13 }), foregroundStyle(ink)]}>{`🔥 ${p.streak}`}</Text>
       </HStack>
       <Spacer />
-      <Text modifiers={[font({ weight: 'bold', size: 34, design: 'rounded' }), foregroundStyle(accent)]}>{String(left)}</Text>
-      <Text modifiers={[font({ size: 13 }), foregroundStyle(ink)]}>{over ? 'kcal over' : 'kcal left'}</Text>
-      <Gauge value={Math.min(p.eaten, p.goal || 1)} min={0} max={p.goal || 1} modifiers={[gaugeStyle('linearCapacity'), tint(accent)]} />
-      {fam === 'systemMedium' ? <Text modifiers={[font({ size: 12 }), foregroundStyle(ink)]}>{`${Math.round(p.eaten)} eaten · ${Math.round(p.protein)} g protein`}</Text> : null}
+      {ring}
+      <Spacer />
+      <Text modifiers={[font({ size: 12 }), foregroundStyle(ink)]}>{over ? 'kcal over' : 'kcal left'}</Text>
     </VStack>
   );
 }, empty);

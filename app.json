@@ -95,18 +95,63 @@
         "expo-widgets",
         {
           "groupIdentifier": "group.com.avivloya.chompo",
+          "enableAndroid": true,
           "widgets": [
             {
               "name": "ChompoToday",
               "displayName": "Calories left",
-              "description": "Calories left today and your streak.",
+              "description": "Calories left today in a ring, plus your streak.",
               "supportedFamilies": [
                 "systemSmall",
                 "systemMedium",
                 "accessoryCircular",
                 "accessoryRectangular",
                 "accessoryInline"
-              ]
+              ],
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "ChompoWeight",
+              "displayName": "Goal weight",
+              "description": "How much you have lost and how much is left to your goal weight.",
+              "supportedFamilies": [
+                "systemSmall",
+                "systemMedium",
+                "accessoryCircular",
+                "accessoryRectangular",
+                "accessoryInline"
+              ],
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
+            },
+            {
+              "name": "ChompoStreak",
+              "displayName": "Streak",
+              "description": "Your daily logging streak.",
+              "supportedFamilies": [
+                "systemSmall",
+                "accessoryCircular",
+                "accessoryRectangular",
+                "accessoryInline"
+              ],
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both"
+              }
             }
           ]
         }
