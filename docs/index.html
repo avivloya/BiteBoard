@@ -457,10 +457,11 @@ body.cam-open{overflow:hidden}
 .cam-round{display:grid;justify-items:center;gap:4px;background:none;border:0;color:#fff;font:inherit;cursor:pointer}
 .cam-round svg,.cam-round b{width:48px;height:48px;padding:12px;border-radius:14px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-sizing:border-box}
 .cam-round b{display:grid;place-items:center;padding:0;font-size:13px}.cam-round small{font-size:11px;font-weight:700}
-.cam-shutter{width:88px;height:88px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 4px var(--bg);transition:transform .15s}
-.cam-shutter:active{transform:scale(.94)}.cam-shutter:disabled{opacity:.5}
-.cam-shutter i{width:66px;height:66px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(226,206,177,.35);transition:all .2s ease}
-.cam-shutter{position:relative}.cam-shutter::after{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,var(--bg) 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 4px));opacity:0;transition:opacity .3s ease;pointer-events:none}.cam-shutter.recording::after{opacity:1;animation:camspin 1.1s linear infinite}@keyframes camspin{to{transform:rotate(360deg)}}
+.cam-shutter{position:relative;width:88px;height:88px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;background:transparent;box-shadow:inset 0 0 0 5px var(--accent),0 2px 10px rgba(29,20,13,.25);transition:transform .15s}
+.cam-shutter:disabled{opacity:.5}
+.cam-shutter i{width:68px;height:68px;border-radius:50%;background:var(--accent);transition:width .2s ease,height .2s ease}
+.cam-shutter.recording i{width:40px;height:40px}
+.cam-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none;overflow:visible}.cam-ring circle{fill:none;stroke:var(--bg);stroke-width:2.5;stroke-linecap:round;transition:stroke-dasharray .25s linear}
 
 @keyframes campulse{50%{box-shadow:inset 0 0 0 4px var(--bg),0 0 0 8px rgba(226,206,177,.25)}}
 .cam-limits{display:flex;gap:6px;padding:4px;border-radius:999px;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -1974,7 +1975,7 @@ function camRender(){
       ${CAM.phase==="paused"&&CAM.showClips&&CAM.clips.length?`<div class="cam-clips">${CAM.clips.map((c,i)=>`<div class="cam-clip">${c[2]?`<img src="${c[2]}" alt="">`:`<span class="cam-clip-n">${i+1}</span>`}<small>${(Math.max(0,(c[1]??c[0])-c[0])).toFixed(1)}s</small><button data-cam="delclip" data-i="${i}" aria-label="Delete clip ${i+1}">${camSvg("close",14)}</button></div>`).join("")}</div>`:""}
       <div class="cam-ctrls">
         <span>${live?"":CAM.post?`<button class="cam-round" data-cam="roll" aria-label="Camera roll">${camSvg("upload")}<small>Upload</small></button>`:`<label class="cam-round" aria-label="Upload a video">${camSvg("upload")}<small>Upload</small><input type="file" accept="video/mp4,video/quicktime,video/webm" data-cam-upload hidden></label>`}</span>
-        <button class="cam-shutter ${CAM.phase}" data-cam-shutter aria-label="${CAM.phase==="recording"?"Pause recording":"Record"}" ${CAM.phase==="starting"||CAM.phase==="countdown"?"disabled":""}><i></i></button>
+        <button class="cam-shutter ${CAM.phase}" data-cam-shutter aria-label="${CAM.phase==="recording"?"Pause recording":"Record"}" ${CAM.phase==="starting"||CAM.phase==="countdown"?"disabled":""}><i></i>${live?`<svg class="cam-ring" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="42.5" pathLength="100" stroke-dasharray="${camRing()} 100"/></svg>`:""}</button>
         <span>${live&&CAM.secs>=0.5?`<button class="cam-round done" data-cam="done" aria-label="Done filming">${camSvg("check",24)}<small>Done</small></button>`:!live&&CAM.post?`<button class="cam-round" data-cam="novideo" aria-label="Skip video"><b>Skip</b><small>No video</small></button>`:""}</span>
       </div>
       ${live?`<div class="cam-hint">${CAM.phase==="paused"?"Hold or tap to keep filming. Tap ✓ when you're done.":"Let go or tap to pause"}</div>`
@@ -1982,7 +1983,9 @@ function camRender(){
     </div>${CAM.roll&&!live?camRollHtml(brand):""}`;
   if(CAM.stream&&lv.srcObject!==CAM.stream){lv.srcObject=CAM.stream;lv.play().catch(()=>{})}
 }
-function camTick(){const i=$("#cam .cam-bar i");if(i)i.style.width=Math.min(100,CAM.secs/CAM.limit*100)+"%";const t=$("#cam .cam-time");if(t)t.lastChild.textContent=mmss(CAM.secs)}
+// The thin line around the record button draws itself as you film, full circle at the time limit.
+const camRing=()=>Math.min(100,CAM.secs/CAM.limit*100).toFixed(2);
+function camTick(){const i=$("#cam .cam-bar i");if(i)i.style.width=Math.min(100,CAM.secs/CAM.limit*100)+"%";const r=$("#cam .cam-ring circle");if(r)r.setAttribute("stroke-dasharray",camRing()+" 100");const t=$("#cam .cam-time");if(t)t.lastChild.textContent=mmss(CAM.secs)}
 function camRecord(){
   CAM.recMirror=CAM.facing==="user";CAM.ed=null;CAM.chunks=[];CAM.secs=0;CAM.showSpeed=false;CAM.trim=null;CAM.dur=0;CAM.edit=null;CAM.clips=[];CAM.cuts=[];CAM.acc=0;CAM.t0=0;CAM.discard=false;
   const type=["video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported?.(t))||"";
@@ -2044,7 +2047,7 @@ const camKept=()=>{const now=camFileTime();return Math.floor(CAM.clips.reduce((n
 function camDelete(i){if(CAM.phase!=="paused"||!CAM.clips[i])return;const c=CAM.clips.splice(i,1)[0];
   if(!CAM.clips.length){CAM.discard=true;CAM.showClips=false;try{CAM.rec.stop()}catch(e){CAM.discard=false;CAM.phase="ready";camRender()}return}
   CAM.cuts.push([Math.round(c[0]*100)/100,Math.round(c[1]*100)/100]);CAM.cuts.sort((a,b)=>a[0]-b[0]);CAM.secs=camKept();toast(`Clip ${i+1} deleted`);camRender()}
-function camPause(){if(CAM.phase!=="recording")return;try{CAM.rec.pause()}catch(e){}camClipEnd();CAM.secs=camKept();CAM.showClips=true;CAM.phase="paused";camRender()}
+function camPause(){if(CAM.phase!=="recording")return;try{CAM.rec.pause()}catch(e){}camClipEnd();CAM.secs=camKept();CAM.showClips=false;CAM.phase="paused";camRender()}
 function camGo(){
   if(CAM.phase==="paused"){try{CAM.rec.resume()}catch(e){}camClipStart();CAM.phase="recording";camRender();return}
   if(CAM.phase!=="ready")return;
