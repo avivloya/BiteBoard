@@ -151,3 +151,21 @@ html[data-theme="dark"] .cam,html[data-theme="dark"] .player,html[data-theme="da
 .x-fluid .c{position:relative;display:grid;justify-items:center;color:var(--ink);text-align:center}
 .x-fluid .c b{font-size:44px;font-weight:800;line-height:1}.x-fluid .c span{font-weight:700}.x-fluid .c small{font-size:13px;margin-top:4px}
 html[data-theme="dark"] .x-fluid .front{fill:#a9825e}html[data-theme="dark"] .x-fluid .back{fill:#6e4f35}
+
+/* ---------- Tap-to-open sections on the Tracker ---------- */
+.x-folds{align-items:start}
+.x-fold{gap:0!important;padding:0!important}
+.x-fold-h{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:18px 20px;cursor:pointer;-webkit-tap-highlight-color:transparent;color:var(--ink)}
+.x-fold-h:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--r)}
+.x-fold-t{font-weight:700;font-size:18px;flex:none}
+.x-fold-m{flex:1;min-width:0;text-align:right;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-fold-c{flex:none;color:var(--muted);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.x-fold.open .x-fold-c{transform:rotate(180deg)}
+.x-fold-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+.x-fold.open .x-fold-b{grid-template-rows:1fr}
+.x-fold-in{overflow:hidden;min-height:0;display:grid;gap:12px;padding:0 20px;opacity:0;transition:opacity .2s ease,padding .3s cubic-bezier(.2,.8,.2,1)}
+.x-fold.open .x-fold-in{padding:0 20px 18px;opacity:1}
+.x-fold-link{display:grid;gap:10px;text-decoration:none;color:inherit}
+.x-fold-go{font-size:14px;font-weight:700;color:var(--accent)}
+[dir=rtl] .x-fold-m{text-align:left}
+@media (prefers-reduced-motion:reduce){.x-fold-b,.x-fold-in,.x-fold-c{transition:none}}

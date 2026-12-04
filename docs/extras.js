@@ -467,10 +467,11 @@ const _today=viewToday;
 viewToday=function(){
   let h=_today().replace("<h1>Tracker</h1>",`<div class="x-titlebar"><h1>Tracker</h1>${TOOLS_BTN}</div>`);if(UI.day!==todayKey())return h;
   const l=meLeft(),x=myXp(),gd=goalDate();
-  const cards=`<div class="x-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px">
-    <a class="x-card" href="#more/coach" style="text-decoration:none;color:inherit"><div class="label">AI coach</div><b>${l.kcal>0?`${r0(l.kcal)} kcal left. See what fits.`:"You've hit today's calories. See light snack ideas."}</b></a>
-    <a class="x-card" href="#more/goal" style="text-decoration:none;color:inherit"><div class="label">💧 Weight progress${(()=>{const p=weightProg();return p&&p.done>0?` · ${wNum(p.done)} ${wUnit()} ${p.losing?"lost":"gained"}`:""})()}</div><b>${gd?gd.reached?"You've reached your goal weight! 🎉":`At this pace, you'll reach your goal by ${niceDate(gd.date)}.`:"Log your weight 3 times to see when you'll reach your goal."}</b><small class="note">Tap to see your progress</small></a>
-    <a class="x-card" href="#more/badges" style="text-decoration:none;color:inherit"><div class="label">Level ${x.level} · ${E.freezes} 🧊</div><div class="x-bar"><i style="width:${x.into/x.size*100}%"></i></div><small class="note num">${x.xp} XP · ${x.badges.filter(b=>b.done).length} badges</small></a></div>`;
+  const wp=weightProg(),open=`<span class="x-fold-go">Open ›</span>`;
+  const cards=`<div class="x-grid x-folds" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px">
+    ${fold("coach","AI coach",l.kcal>0?`${r0(l.kcal)} kcal left`:"Goal hit",`<a class="x-fold-link" href="#more/coach"><b>${l.kcal>0?`${r0(l.kcal)} kcal left. See what fits.`:"You've hit today's calories. See light snack ideas."}</b>${open}</a>`)}
+    ${fold("weight","💧 Weight progress",wp&&wp.done>0?`${wNum(wp.done)} ${wUnit()} ${wp.losing?"lost":"gained"}`:"",`<a class="x-fold-link" href="#more/goal"><b>${gd?gd.reached?"You've reached your goal weight! 🎉":`At this pace, you'll reach your goal by ${niceDate(gd.date)}.`:"Log your weight 3 times to see when you'll reach your goal."}</b>${open}</a>`)}
+    ${fold("level",`Level ${x.level}`,`${x.xp} XP · ${E.freezes} 🧊`,`<a class="x-fold-link" href="#more/badges"><div class="x-bar"><i style="width:${x.into/x.size*100}%"></i></div><small class="note num">${x.xp} XP · ${x.badges.filter(b=>b.done).length} badges</small>${open}</a>`)}</div>`;
   return h.replace('<div id="goalsBox"></div>',cards+'<div id="goalsBox"></div>');
 };
 // Account page has no tools strip (Aviv asked to remove it).

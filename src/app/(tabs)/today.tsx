@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { BiteyAvatar } from '@/components/bitey-avatar';
+import { Fold } from '@/components/fold';
 import { LogToolsButton } from '@/components/log-tools';
 import { MealResult } from '@/components/meal-result';
 import { MacroBar, Ring } from '@/components/ring';
@@ -70,28 +71,7 @@ export default function Today() {
         </View>
       </Panel>
 
-
-      {day === dayKey() && (
-        <Pressable onPress={() => router.push('/coach')} accessibilityRole="button">
-          <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <BiteyAvatar size={40} />
-            <View style={{ flex: 1 }}>
-              <T variant="h3">What should I eat next?</T>
-              <T variant="muted">Ideas that fit your {Math.round(Math.max(0, targets.kcal - t.kcal))} kcal left</T>
-            </View>
-            <T variant="muted">›</T>
-          </Panel>
-        </Pressable>
-      )}
-
-      <WaterPanel glasses={water?.[day] ?? 0} onAdd={(n) => addWater(n, day)} />
-
-      <WeekPanel days={days} weights={weights} target={targets.kcal} imperial={isImperial(profile)} />
-
-      <WeightPanel weights={weights} goalKg={profile?.goalKg ?? 0} imperial={isImperial(profile)} />
-
-      <Panel>
-        <T variant="h3">Food log</T>
+      <Fold id="foodlog" title="Food log" meta={entries.length ? `${entries.length} item${entries.length === 1 ? '' : 's'} · ${Math.round(t.kcal)} kcal` : 'Nothing logged'}>
         {entries.length ? MEALS.map((m) => {
           const xs = entries.filter((e) => e.meal === m);
           if (!xs.length) return null;
@@ -113,7 +93,27 @@ export default function Today() {
             </View>
           );
         }) : <T variant="muted">Nothing logged yet. Snap a photo of your meal, log a recipe from Explore, or quick-add calories.</T>}
-      </Panel>
+      </Fold>
+
+      {day === dayKey() && (
+        <Fold id="coach" title="AI coach" meta={`${Math.round(Math.max(0, targets.kcal - t.kcal))} kcal left`}>
+          <Pressable onPress={() => router.push('/coach')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <BiteyAvatar size={40} />
+            <View style={{ flex: 1 }}>
+              <T style={{ fontWeight: '700' }}>What should I eat next?</T>
+              <T variant="muted">Ideas that fit your {Math.round(Math.max(0, targets.kcal - t.kcal))} kcal left</T>
+            </View>
+            <T variant="muted">›</T>
+          </Pressable>
+        </Fold>
+      )}
+
+      <WaterPanel glasses={water?.[day] ?? 0} onAdd={(n) => addWater(n, day)} />
+
+      <WeekPanel days={days} weights={weights} target={targets.kcal} imperial={isImperial(profile)} />
+
+      <WeightPanel weights={weights} goalKg={profile?.goalKg ?? 0} imperial={isImperial(profile)} />
+
     </Screen>
   );
 }
@@ -177,10 +177,9 @@ const WATER_GOAL = 8;
 /** Glasses of water today (250 ml each), with a goal of 8. */
 function WaterPanel({ glasses, onAdd }: { glasses: number; onAdd: (n: number) => void }) {
   return (
-    <Panel>
+    <Fold id="water" title="💧 Water" meta={`${glasses} of ${WATER_GOAL} glasses`}>
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <View style={{ flex: 1 }}>
-          <T variant="label">Water</T>
           <T style={{ fontSize: 22, fontWeight: '800' }}>{glasses} <T variant="muted">of {WATER_GOAL} glasses</T></T>
         </View>
         <Button title="−" onPress={() => onAdd(-1)} disabled={glasses <= 0} />
@@ -191,7 +190,7 @@ function WaterPanel({ glasses, onAdd }: { glasses: number; onAdd: (n: number) =>
           <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: i < glasses ? Colors.ink : Colors.surface2 }} />
         ))}
       </Row>
-    </Panel>
+    </Fold>
   );
 }
 
@@ -209,8 +208,7 @@ function WeekPanel({ days, weights, target, imperial }: { days: Record<string, {
   const change = first && last && first !== last ? (weights[last] - weights[first]) * (imperial ? 2.20462 : 1) : null;
   const unit = imperial ? 'lb' : 'kg';
   return (
-    <Panel style={{ gap: 6 }}>
-      <T variant="label">Your week</T>
+    <Fold id="week" title="Your week" meta={`${avg} avg kcal`}>
       <Row style={{ flexWrap: 'nowrap' }}>
         {[
           [`${avg}`, 'avg kcal a day'],
@@ -223,7 +221,7 @@ function WeekPanel({ days, weights, target, imperial }: { days: Record<string, {
           </View>
         ))}
       </Row>
-    </Panel>
+    </Fold>
   );
 }
 
@@ -233,16 +231,15 @@ function WeightPanel({ weights, goalKg, imperial }: { weights: Record<string, nu
   const latest = days.length ? show(weights[days[days.length - 1]]) : null;
   const pace = goalDate(weights, goalKg);
   return (
-    <Pressable onPress={() => router.push('/weight')}>
-      <Panel>
+    <Fold id="weight" title="Weight" meta={latest === null ? '' : `${latest} ${imperial ? 'lb' : 'kg'}`}>
+      <Pressable onPress={() => router.push('/weight')} style={{ gap: 12 }}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <T variant="label">Weight</T>
+          <T style={{ fontSize: 28, fontWeight: '800' }}>{latest ?? '–'} <T variant="muted">{imperial ? 'lb' : 'kg'}</T></T>
           <T variant="muted">Log weight ›</T>
         </Row>
-        <T style={{ fontSize: 28, fontWeight: '800' }}>{latest ?? '–'} <T variant="muted">{imperial ? 'lb' : 'kg'}</T></T>
         <WeightChart points={days.slice(-30).map((d) => ({ day: d, v: show(weights[d]) }))} goal={show(goalKg)} height={100} />
         {pace && <T variant="muted">{pace.reached ? 'You reached your goal weight 🎉' : `At this pace (${Math.abs(Math.round(show(pace.perWeek) * 10) / 10)} ${imperial ? 'lb' : 'kg'} a week) you'll reach your goal by ${niceDate(pace.date)}.`}</T>}
-      </Panel>
-    </Pressable>
+      </Pressable>
+    </Fold>
   );
 }
