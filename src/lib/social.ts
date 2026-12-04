@@ -222,7 +222,7 @@ export async function deleteAccount(userId: string) {
 // ---------- likes, comments and messages ----------
 
 /** A post is named "{owner id}:{recipe id}", the same way the website names it. */
-export const postKey = (r: Pick<Recipe, 'id' | 'byId'>, userId: string | null) => `${r.byId ?? userId ?? 'me'}:${r.id}`;
+export const postKey = (r: Pick<Recipe, 'id' | 'byId' | 'official'>, userId: string | null) => `${r.byId ?? (r.official ? 'chompo' : userId ?? 'me')}:${r.id}`;
 
 /** Like counts for these posts, and which of them you liked. */
 export async function likesFor(keys: string[], userId: string) {

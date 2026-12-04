@@ -11,7 +11,8 @@ import { Button, Chip, T, styles as ui } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { tr } from '@/lib/i18n';
 import { FILTERS, LIBRARY } from '@/data/recipes';
-import { ensureSession, forYouPosts, friendIds, socialConfigured } from '@/lib/social';
+import { STARTER_VIDEOS } from '@/data/starter-videos';
+import { ensureSession, forYouPosts, friendIds, postKey, socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
 import { startPost } from '@/lib/recorder';
 import { useStore } from '@/lib/store';
@@ -23,7 +24,7 @@ export default function Explore() {
   const mine = useStore((s) => s.mine);
   const forYou = useSocial((s) => s.forYou);
   const friends = useSocial((s) => s.friendIds);
-  const [feed, setFeed] = useState<Feed>(socialConfigured ? 'watch' : 'recipes');
+  const [feed, setFeed] = useState<Feed>('watch');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
@@ -46,7 +47,12 @@ export default function Explore() {
   // People you follow first, then everyone else, newest first.
   const posts = useMemo(() => [...forYou].sort((a, b) =>
     Number(friends.includes(b.byId ?? '')) - Number(friends.includes(a.byId ?? '')) || (b.posted ?? 0) - (a.posted ?? 0)), [forYou, friends]);
-  const reels = useMemo(() => [...posts, ...mine.filter((r) => r.shared)].filter((r) => r.video || r.slides?.length), [posts, mine]);
+  const hidden = useSocial((s) => s.hidden);
+  // Real posts first, then Chompo's own starter videos so Watch is never empty.
+  const reels = useMemo(() => [
+    ...[...posts, ...mine.filter((r) => r.shared)].filter((r) => r.video || r.slides?.length),
+    ...STARTER_VIDEOS.filter((r) => !hidden.includes(postKey(r, null))),
+  ], [posts, mine, hidden]);
 
   const term = q.trim().toLowerCase();
   const recipes = useMemo(() => [...posts, ...mine.filter((r) => !r.shared), ...LIBRARY].filter(
@@ -67,7 +73,7 @@ export default function Explore() {
   );
   const header = (
     <Row style={{ justifyContent: 'space-between' }}>
-      <Row style={{ gap: 18 }}>{socialConfigured && tab('watch', 'Watch')}{tab('recipes', 'Recipes')}</Row>
+      <Row style={{ gap: 18 }}>{tab('watch', 'Watch')}{tab('recipes', 'Recipes')}</Row>
       <Row style={{ gap: 10, flexWrap: 'nowrap' }}>
       <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" hitSlop={10}
         style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center' }}>

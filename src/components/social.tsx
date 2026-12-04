@@ -21,6 +21,11 @@ export function Verified({ on, size = 14, color = Colors.accent }: { on?: boolea
   );
 }
 
+/** The Chompo logo, used as the picture for the official @chompo starter videos. */
+export function ChompoAvatar({ size = 44 }: { size?: number }) {
+  return <Image source={require('../../assets/brand/chompo-icon.png')} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.tile }} contentFit="cover" accessibilityLabel="Chompo" />;
+}
+
 export function Avatar({ p, size = 44 }: { p: { name?: string; handle?: string; photo?: string | null }; size?: number }) {
   if (p.photo) return <Image source={{ uri: p.photo }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.tile }} contentFit="cover" accessibilityLabel={`${p.name || p.handle} profile picture`} />;
   return (

@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800;900&display=block">
+<style>
+:root{--bg:#E2CEB1;--ink:#3E2716;--br:#5B3A22;--mu:#7A5235;--card:#F3E8D6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:720px;height:1280px;overflow:hidden;background:var(--bg);font-family:Urbanist,sans-serif;color:var(--ink)}
+#photo{position:absolute;left:0;right:0;top:440px;bottom:0;overflow:hidden;border-radius:40px 40px 0 0;background:#2a1a0e}
+#photo img{position:absolute;left:50%;top:50%;height:100%;transform-origin:center}
+.top{position:absolute;left:0;right:0;top:0;height:440px;padding:56px 44px 0}
+.panel{position:absolute;left:84px;right:84px;top:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;color:var(--br)}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brand span{font-weight:600;color:var(--mu);font-size:22px}
+h1{font-size:54px;font-weight:900;letter-spacing:-.03em;line-height:1.0;margin-top:26px}
+.meta{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.pill{background:var(--card);border-radius:999px;padding:10px 18px;font-weight:800;font-size:24px}
+.pill.dark{background:var(--br);color:var(--card)}
+.lab{font-size:24px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+ul{list-style:none;margin-top:14px;display:grid;gap:8px}
+li{font-size:28px;font-weight:700;display:flex;gap:12px;align-items:baseline}
+li:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--br);flex:none;transform:translateY(-4px)}
+.step{font-size:40px;font-weight:800;line-height:1.12;letter-spacing:-.015em;margin-top:16px}
+.bar{display:flex;gap:8px;margin-top:22px}.bar i{height:8px;flex:1;border-radius:4px;background:#cdb391}.bar i.on{background:var(--br)}
+.end h1{font-size:50px}
+</style></head>
+<body>
+<script src="recipes.js"></script><div id="photo"><img id="pimg"></div>
+<div class="top" id="top"></div>
+<script>
+const all=window.RECIPES;const id=new URLSearchParams(location.search).get('id');const r=all.find(x=>x.id===id);
+document.getElementById('pimg').src='../../docs/recipes/'+id+'.jpg';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const brand=`<div class="brand"><img src="../../assets/brand/chompo-icon.png">chompo <span>· ${esc(r.cat)}</span></div>`;
+const ING=Math.min(r.ing.length,7);
+const T_INTRO=3.2,T_ING=Math.max(3.8,1.2+ING*.45),T_STEP=3.4,T_END=2.8;
+const panels=[{d:T_INTRO,html:`${brand}<h1>${esc(r.title)}</h1><div class="meta"><span class="pill dark">${r.kcal} kcal</span><span class="pill">${r.p} g protein</span><span class="pill">${r.min} min</span></div>`,kind:'intro'},
+ {d:T_ING,html:`<div class="lab">You'll need</div><ul>${r.ing.slice(0,7).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,kind:'ing'},
+ ...r.steps.map((s,i)=>({d:T_STEP,html:`<div class="lab">Step ${i+1} of ${r.steps.length}</div><div class="step">${esc(s)}</div><div class="bar">${r.steps.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>`,kind:'step'})),
+ {d:T_END,html:`<div class="end">${brand}<h1>${r.kcal} kcal of pure yum</h1><div class="meta"><span class="pill dark">Save it for later</span><span class="pill">Recipe below</span></div></div>`,kind:'end'}];
+let acc=0;panels.forEach(p=>{p.s=acc;acc+=p.d});window.DUR=acc;
+const topEl=document.getElementById('top');
+topEl.innerHTML=panels.map((p,i)=>`<div class="panel" id="p${i}">${p.html}</div>`).join('');
+// photo focus points per panel (different crops feel like different shots)
+const foci=[[0,0,1.05,1.15],[-60,-20,1.25,1.35],[60,30,1.3,1.42],[-40,40,1.2,1.32],[50,-30,1.35,1.45],[0,10,1.15,1.25],[-30,0,1.3,1.4],[0,0,1.1,1.02]];
+const img=document.getElementById('pimg');
+function setT(t){
+  panels.forEach((p,i)=>{const el=document.getElementById('p'+i);const a=seg(t,p.s,p.s+.45),b=i===panels.length-1?0:seg(t,p.s+p.d-.3,p.s+p.d);
+    el.style.opacity=t<p.s||t>p.s+p.d?0:cl(eo(a)-b);el.style.transform=`translateY(${(1-eo(a))*40-b*20}px)`;
+    el.querySelectorAll('li').forEach((li,k)=>{const q=seg(t,p.s+.35+k*.4,p.s+.75+k*.4);li.style.opacity=q;li.style.transform=`translateX(${(1-eo(q))*30}px)`});
+  });
+  let i=panels.findIndex(p=>t<p.s+p.d);if(i<0)i=panels.length-1;const p=panels[i];const f=foci[(i===panels.length-1)?7:i%7];
+  const q=seg(t,p.s,p.s+p.d);const prev=i?foci[(i-1)%7]:f;const m=eo(seg(t,p.s,p.s+.5));
+  const x=prev[0]+(f[0]-prev[0])*m,y=prev[1]+(f[1]-prev[1])*m,s0=prev[3]+(f[2]-prev[3])*m,sc=s0+(f[3]-f[2])*q;
+  img.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${sc})`;
+}
+setT(0);
+</script></body></html>

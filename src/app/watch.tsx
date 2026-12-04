@@ -8,7 +8,7 @@ import { RecipeVideo } from '@/components/recipe-video';
 import { Slideshow } from '@/components/slideshow';
 import { Row } from '@/components/screen';
 import { confirmBlock, Option, ReportSheet, Sheet } from '@/components/safety';
-import { Avatar, Verified } from '@/components/social';
+import { Avatar, ChompoAvatar, Verified } from '@/components/social';
 import { Button, T } from '@/components/ui';
 // Camera and video screens are always dark, so they keep the light-theme cream accents.
 import { LightColors as Colors } from '@/constants/theme';
@@ -83,7 +83,7 @@ export default function Watch() {
         <SafeAreaView edges={['bottom']} style={s.info} pointerEvents="box-none">
           {!!r.by && (
             <Pressable onPress={() => { router.back(); if (r.byId) router.push({ pathname: '/person/[id]', params: { id: r.byId } }); }} accessibilityRole="link">
-              <Row>{author && <Avatar p={author} size={28} />}<T style={{ color: '#fff', fontWeight: '800' }}>@{r.by}</T><Verified on={author?.verified} color="#fff" /></Row>
+              <Row>{r.official ? <ChompoAvatar size={28} /> : author && <Avatar p={author} size={28} />}<T style={{ color: '#fff', fontWeight: '800' }}>@{r.by}</T><Verified on={r.official || author?.verified} color="#fff" /></Row>
             </Pressable>
           )}
           {!!r.title && r.title !== r.caption && <T variant="h3" style={{ color: '#fff' }}>{r.title}</T>}
@@ -134,8 +134,10 @@ export default function Watch() {
           onCount={(n) => setComments((c) => ({ ...c, [postKey(post, userId)]: n }))} />
       )}
       {post && sheet === 'more' && (
-        <Sheet onClose={() => setSheet(null)} title={!post.byId || post.byId === userId ? 'Your video' : 'More'}>
-          {!post.byId || post.byId === userId ? <T variant="muted">This is your video. Delete it from its recipe page.</T> : (
+        <Sheet onClose={() => setSheet(null)} title={!post.official && (!post.byId || post.byId === userId) ? 'Your video' : 'More'}>
+          {post.official ? (
+            <Option label="Not interested" onPress={() => { hide(postKey(post, userId)); setSheet(null); Alert.alert("Got it", "You'll see fewer videos like this."); }} />
+          ) : !post.byId || post.byId === userId ? <T variant="muted">This is your video. Delete it from its recipe page.</T> : (
             <>
               <Option label="Report video" onPress={() => setSheet('report')} />
               <Option label="Not interested" onPress={() => { hide(postKey(post, userId)); setSheet(null); Alert.alert("Got it", "You'll see fewer videos like this."); }} />

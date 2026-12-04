@@ -5,7 +5,7 @@ import { FlatList, Pressable, View } from 'react-native';
 import { RecipeVideo } from '@/components/recipe-video';
 import { Row } from '@/components/screen';
 import { Slideshow } from '@/components/slideshow';
-import { Avatar, Verified } from '@/components/social';
+import { Avatar, ChompoAvatar, Verified } from '@/components/social';
 import { Button, T } from '@/components/ui';
 import { Radius } from '@/constants/theme';
 import { useSocial } from '@/lib/social-store';
@@ -34,6 +34,13 @@ export function Reels({ posts }: { posts: Recipe[] }) {
             onPress={() => { useSocial.getState().set({ watch: { posts, index: posts.findIndex((p) => p.id === r.id) } }); router.push('/watch'); }} />
         </>}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, gap: 6, backgroundColor: 'rgba(0,0,0,0.35)' }}>
+          {r.official && (
+            <Row>
+              <ChompoAvatar size={22} />
+              <T style={{ color: '#fff', fontWeight: '700' }}>@{r.by}</T>
+              <Verified on color="#fff" />
+            </Row>
+          )}
           {r.byId && (
             <Pressable onPress={() => router.push({ pathname: '/person/[id]', params: { id: r.byId! } })} accessibilityRole="link">
               <Row>
@@ -58,7 +65,7 @@ export function Reels({ posts }: { posts: Recipe[] }) {
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setHeight(e.nativeEvent.layout.height)}>
       {height > 0 && (
-        <FlatList data={posts} keyExtractor={(r) => r.id} renderItem={item} pagingEnabled showsVerticalScrollIndicator={false}
+        <FlatList data={posts} keyExtractor={(r) => `${r.official ? 'chompo' : r.byId ?? ''}:${r.id}`} renderItem={item} pagingEnabled showsVerticalScrollIndicator={false}
           getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
           onViewableItemsChanged={onViewable} viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
           windowSize={3} initialNumToRender={1} maxToRenderPerBatch={2} />

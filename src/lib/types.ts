@@ -51,6 +51,8 @@ export type Recipe = {
   by?: string;
   /** user id of the person who posted it */
   byId?: string;
+  /** a starter video from the official @chompo account (built into the app, no account behind it) */
+  official?: boolean;
   /** when it was posted, ms since epoch */
   posted?: number;
 };

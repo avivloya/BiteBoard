@@ -733,6 +733,13 @@ const LIB = [
   ing:["4 tbsp chia seeds","300 ml light coconut milk","1 mango, diced","Pinch of chili and lime zest"],
   steps:["Stir chia into coconut milk; chill 3 hours.","Top with mango, chili and lime zest."]}
 ];
+// Starter videos from the official @chompo account so Watch is never empty, even for brand-new
+// people and before the cloud is set up. Chompo made them from its own recipe photos and music.
+// To add one: put the MP4 (and a .jpg cover) in docs/videos/ and add its recipe id here (and in src/data/starter-videos.ts).
+const STARTER_ORDER=["r2","r1","r3","r12","r9","r8","r5","r16","r13","r6","r15","r4","r11","r14","r7","r10"];
+const starterVids=()=>STARTER_ORDER.map(id=>LIB.find(r=>r.id===id)).filter(Boolean).map(r=>({...r,video:"videos/"+r.id+".mp4",cover:"videos/"+r.id+".jpg",
+  caption:`${r.title}: ${r.kcal} kcal and ${r.p} g protein in ${r.min} minutes. Save it for later.`,by:"chompo",official:true}));
+const chompoAv=sz=>`<span class="avatar" style="width:${sz}px;height:${sz}px"><img src="icon-192.png" alt="Chompo"></span>`;
 const FILTERS = ["All","Breakfast","Lunch","Dinner","Snack","High protein","Vegetarian"];
 const MEALS = ["Breakfast","Lunch","Dinner","Snack"];
 const DEFAULT_SETTINGS = {kcal:1800,p:130,c:180,f:60};
@@ -879,7 +886,7 @@ function toast(msg){const el=document.createElement("div");el.className="toast";
 // Without an account (the Safari website) they stay in this browser.
 const SOC={likes:{},comments:{},msgs:{},likeAt:socGetEarly("like-at",{})};
 const ME=()=>uidUser||"me";
-const pkey=r=>`${r.byId||ME()}:${r.id}`;
+const pkey=r=>`${r.byId||(r.official?"chompo":ME())}:${r.id}`;
 function socGetEarly(k,d){try{return JSON.parse(localStorage.getItem("biteboard:"+k))??d}catch(e){return d}}
 const socGet=(k,d)=>{try{return JSON.parse(localStorage.getItem("biteboard:"+k))??d}catch(e){return d}};
 const socSet=(k,v)=>{try{localStorage.setItem("biteboard:"+k,JSON.stringify(v))}catch(e){}};
@@ -922,8 +929,8 @@ function sendReport(kind,target,by,reason){const item={id:uid(),kind,target,by:b
   const mine=[...socGet("reports",[]),item].slice(-100);socSet("reports",mine);
   if(reportsDb())db.doc("reports/"+uidUser).set({items:mine}).catch(()=>{});
   if(kind==="post")S.hidden=[...new Set([...S.hidden,target])];saveBlocked()}
-function moreSheet(r){const by=r.byId,own=!by||by===uidUser;
-  return `<h3>${own?"Your video":"More"}</h3><div class="rp-list">${own?`<p class="note">This is your video. Delete it from its recipe page.</p>`:`<button class="rp-item" data-pl="report-post">Report video<span>›</span></button>
+function moreSheet(r){const by=r.byId,own=!r.official&&(!by||by===uidUser);
+  return `<h3>${own?"Your video":"More"}</h3><div class="rp-list">${r.official?`<button class="rp-item" data-pl="not-interested">Not interested<span>›</span></button>`:own?`<p class="note">This is your video. Delete it from its recipe page.</p>`:`<button class="rp-item" data-pl="report-post">Report video<span>›</span></button>
     <button class="rp-item" data-pl="not-interested">Not interested<span>›</span></button>
     ${isBlocked(by)?"":`<button class="rp-item danger" data-block="${esc(by)}">Block @${esc(r.by||"")}<span>›</span></button>`}`}</div>`}
 document.addEventListener("click",e=>{
@@ -1031,7 +1038,7 @@ const PL={open:false,list:[],i:0,obs:null};
 function openPlayer(list,i){PL.list=list;PL.i=i;PL.open=true;document.body.classList.add("cam-open");
   const el=document.createElement("div");el.id="player";el.className="player";el.setAttribute("role","dialog");el.setAttribute("aria-label","Videos");
   el.innerHTML=`<div class="pl-scroll">${list.map((r,j)=>`<section class="pl-slide" data-i="${j}">${vMedia(r,`playsinline loop preload="${Math.abs(j-i)<2?"auto":"metadata"}"`)}${vTexts(r)}
-    <div class="pl-info">${r.by?`<button class="pl-by" data-pl="person" data-i="${j}">${S.people[r.byId]?avatar(S.people[r.byId],28):""}<b>@${esc(r.by)}</b>${vb(r.byId,r.by)}</button>`:""}${r.title&&r.title!==r.caption?`<h3>${esc(r.title)}</h3>`:""}${r.caption?`<p>${esc(r.caption)}</p>`:""}
+    <div class="pl-info">${r.official?`<span class="pl-by">${chompoAv(28)}<b>@chompo</b>${vb("@chompo")}</span>`:r.by?`<button class="pl-by" data-pl="person" data-i="${j}">${S.people[r.byId]?avatar(S.people[r.byId],28):""}<b>@${esc(r.by)}</b>${vb(r.byId,r.by)}</button>`:""}${r.title&&r.title!==r.caption?`<h3>${esc(r.title)}</h3>`:""}${r.caption?`<p>${esc(r.caption)}</p>`:""}
       ${facts(r,1)?`<div class="pl-facts">${facts(r,1)}</div>`:""}${r.kcal||r.ing?.length?`<button class="pl-recipe" data-pl="recipe" data-i="${j}">View recipe</button>`:""}</div>
     <div class="pl-rail" data-i="${j}"></div><i class="pl-paused" aria-hidden="true">${icon('<path d="M8 5v14l11-7z"/>',54,"currentColor")}</i></section>`).join("")}</div>
     <button class="pl-x" data-pl="close" aria-label="Close">${camSvg("close")}</button><div id="plSheetWrap"></div>`;
@@ -1238,9 +1245,9 @@ function viewDiscover(){
   const q=UI.q.toLowerCase();
   const social=S.mode==="db";
   const feedTabs=`<div class="explore-head"><div class="feed-tabs" role="tablist"><button role="tab" data-act="feed" data-feed="watch" aria-selected="${UI.feed==="watch"}">Watch</button><button role="tab" data-act="feed" data-feed="recipes" aria-selected="${UI.feed!=="watch"}">Recipes</button></div><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="icon-btn srch-btn" data-act="search" aria-label="Search">${icon('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',22)}</button><button class="plus-btn" data-act="add-menu" aria-label="Add a recipe">+</button></div></div>`;
-  if(UI.feed==="watch"){const vids=UI.watchList=[...(social?forYou():[]),...S.mine.filter(r=>r.shared||!social).map(r=>({...r,by:S.people[uidUser]?.handle,byId:uidUser}))].filter(isVid);
+  if(UI.feed==="watch"){const vids=UI.watchList=[...(social?forYou():[]),...S.mine.filter(r=>r.shared||!social).map(r=>({...r,by:S.people[uidUser]?.handle,byId:uidUser}))].filter(isVid).concat(starterVids().filter(r=>!S.hidden.includes(pkey(r))));
     return feedTabs+(vids.length?`<div class="reels">${vids.map((r,j)=>`<section class="reel" data-reel="${j}">${vMedia(r,`playsinline muted loop preload="metadata"`)}${vTexts(r)}
-      <div class="reel-info"><button class="by" data-person="${esc(r.byId||"")}">${S.people[r.byId]?avatar(S.people[r.byId],22):""}@${esc(r.by||"")}${vb(r.byId,r.by)}</button><h3>${esc(r.title)}</h3>${r.caption?`<p class="reel-cap">${esc(r.caption)}</p>`:""}${facts(r,1)?`<div class="note num">${facts(r,1)}</div>`:""}
+      <div class="reel-info">${r.official?`<span class="by">${chompoAv(22)}@chompo${vb("@chompo")}</span>`:`<button class="by" data-person="${esc(r.byId||"")}">${S.people[r.byId]?avatar(S.people[r.byId],22):""}@${esc(r.by||"")}${vb(r.byId,r.by)}</button>`}<h3>${esc(r.title)}</h3>${r.caption?`<p class="reel-cap">${esc(r.caption)}</p>`:""}${facts(r,1)?`<div class="note num">${facts(r,1)}</div>`:""}
       <div class="row"><button class="btn primary sm" data-open="${esc(r.id)}">View recipe</button><button class="btn sm reel-sound" data-act="reel-sound">Sound on</button></div></div></section>`).join("")}</div>`
       :`<div class="empty"><h3>No cooking videos yet</h3>Tap + to post a recipe and film yourself making it.</div>`)}
   const list=[...(social?forYou():[]),...allRecipes()].filter(r=>(UI.filter==="All"||(r.tags||[]).includes(UI.filter)||r.cat===UI.filter)&&(!q||(r.title+" "+(r.ing||[]).join(" ")+" "+(r.tags||[]).join(" ")+" "+(r.by||"")).toLowerCase().includes(q)));
@@ -1650,7 +1657,7 @@ const officialId=()=>Object.keys(S.people).find(id=>VERIFIED_IDS.has(id)&&RESERV
 // New accounts follow @chompo to start, like TikTok does with its own account. They can unfollow any time.
 function followOfficial(){const o=officialId();if(S.mode!=="db"||!o||o===uidUser||S.friends.includes(o))return;S.friends=[...S.friends,o];saveFriends()}
 const officialFirst=ids=>{const o=officialId();return o&&ids.includes(o)?[o,...ids.filter(x=>x!==o)]:ids};
-const isVerified=(id,h)=>VERIFIED_IDS.has(id)||(S.mode!=="db"&&id===uidUser&&VERIFIED_HANDLES.has((h||S.profile?.handle||"").toLowerCase()));
+const isVerified=(id,h)=>id==="@chompo"||VERIFIED_IDS.has(id)||(S.mode!=="db"&&id===uidUser&&VERIFIED_HANDLES.has((h||S.profile?.handle||"").toLowerCase()));
 const vb=(id,h,sz=14)=>isVerified(id,h)?`<svg class="vbadge" width="${sz}" height="${sz}" viewBox="0 0 24 24" role="img" aria-label="Verified"><title>Verified</title><path fill="var(--accent)" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:"";
 function personSheet(id){
   const pp=S.people[id];if(!pp)return;const rs=(pp.recipes||[]).map(r=>({...r,by:pp.handle,byId:id}));const self=id===uidUser;
