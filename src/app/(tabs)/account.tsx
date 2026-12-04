@@ -8,7 +8,7 @@ import { RecipeArt } from '@/components/plate';
 import { Row, Screen } from '@/components/screen';
 import { Avatar, FollowCounts, refreshSocial, Verified } from '@/components/social';
 import { Button, Chip, Field, Panel, T } from '@/components/ui';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, Spacing } from '@/constants/theme';
 import { activityNewCount, conversations, ensureSession, HANDLE_RULE, saveProfile, socialConfigured, typedHandle } from '@/lib/social';
 import { startPost } from '@/lib/recorder';
 import { useSocial } from '@/lib/social-store';
@@ -51,7 +51,7 @@ export default function Account() {
 
   return (
     <Screen onRefresh={load}>
-      <Row style={{ justifyContent: me ? 'space-between' : 'flex-end' }}>
+      <Row style={{ justifyContent: me ? 'space-between' : 'flex-end', marginTop: -Spacing.sm }}>
         {me && (
           <Pressable onPress={() => router.push('/inbox')} accessibilityRole="button" accessibilityLabel={unread ? `Inbox, ${unread} new` : 'Inbox'} hitSlop={12}>
             <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={Colors.ink} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
@@ -78,7 +78,7 @@ export default function Account() {
 
       <View style={{ alignItems: 'center', gap: 6 }}>
         <Pressable onPress={() => router.push('/edit-profile')} accessibilityLabel="Change profile picture">
-          <Avatar p={me ?? { name, photo: profile?.photo }} size={92} />
+          <View style={styles.ring}><Avatar p={me ?? { name, photo: profile?.photo }} size={92} /></View>
           <View style={styles.camera}><T style={{ color: Colors.bg, fontSize: 13 }}>✎</T></View>
         </Pressable>
         <Row style={{ marginTop: 6, gap: 6 }}><T variant="h2">{name}</T><Verified on={me?.verified} size={22} /></Row>
@@ -186,6 +186,8 @@ function Saved() {
 }
 
 const styles = StyleSheet.create({
+  // Thin brown circle around the profile picture, with a small gap.
+  ring: { padding: 3, borderRadius: 52, borderWidth: 2, borderColor: Colors.accent },
   camera: { position: 'absolute', right: 0, bottom: 0, width: 28, height: 28, borderRadius: 14, backgroundColor: Colors.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: Colors.bg },
   badge: { position: 'absolute', top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: '#E0533F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   tile: { width: '32.6%', aspectRatio: 3 / 4, backgroundColor: Colors.tile },
