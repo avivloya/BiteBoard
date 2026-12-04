@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { getThumbnailAsync } from 'expo-video-thumbnails';
-import { ActivityIndicator, Alert, Animated, Easing, KeyboardAvoidingView, Linking, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
@@ -148,7 +148,7 @@ export default function RecordVideo() {
     if (!canPause) return ref.current?.stopRecording();
     await ref.current?.toggleRecordingAsync();
     setClips((c) => c.map((x, i) => (i === c.length - 1 ? [x[0], fileSecs.current] : x)));
-    setShowClips(true);
+    setShowClips(false);
     setPhase('paused');
   };
   // Delete any clip while paused. Deleting the only clip starts over.
@@ -289,8 +289,8 @@ export default function RecordVideo() {
           </View>
           <Pressable onPressIn={pressIn} onPressOut={pressOut} disabled={!ready || phase === 'countdown'} accessibilityRole="button"
             accessibilityLabel={phase === 'recording' ? 'Pause recording' : 'Record'} style={[s.shutter, !ready && { opacity: 0.5 }]}>
-            <View style={s.dot} />
-            <Spinner on={phase === 'recording'} />
+            <View style={[s.dot, phase === 'recording' && s.dotSmall]} />
+            {live && <Ring pct={Math.min(1, kept / limit)} />}
           </Pressable>
           <View style={s.side3}>
             {live && kept >= 0.5 && (
@@ -571,17 +571,14 @@ function DragText({ t, w, h, on, onMove, onTap }: { t: VideoText; w: number; h: 
 }
 
 /** A thin arc that spins around the record button while filming. */
-function Spinner({ on }: { on: boolean }) {
-  const turn = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (!on) { turn.stopAnimation(); return; }
-    const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: 1100, easing: Easing.linear, useNativeDriver: true }));
-    turn.setValue(0);
-    loop.start();
-    return () => loop.stop();
-  }, [on, turn]);
-  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  return <Animated.View pointerEvents="none" style={[s.spin, { opacity: on ? 1 : 0, transform: [{ rotate }] }]} />;
+// A thin line that draws itself around the record button as you film. Full circle = time limit.
+function Ring({ pct }: { pct: number }) {
+  const r = 42.5, len = 2 * Math.PI * r;
+  return (
+    <Svg pointerEvents="none" width={88} height={88} viewBox="0 0 88 88" style={{ position: 'absolute', top: -5, left: -5, transform: [{ rotate: '-90deg' }] }}>
+      <Circle cx={44} cy={44} r={r} fill="none" stroke={Colors.bg} strokeWidth={2.5} strokeLinecap="round" strokeDasharray={`${len * pct} ${len}`} />
+    </Svg>
+  );
 }
 
 const Brand = () => (
@@ -635,13 +632,13 @@ const s = StyleSheet.create({
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingBottom: 22, gap: 16, alignItems: 'center' },
   ctrls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: '100%', maxWidth: 360 },
   side3: { flex: 1, alignItems: 'center' },
-  shutter: { width: 88, height: 88, borderRadius: 44, borderWidth: 4, borderColor: Colors.bg, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 66, height: 66, borderRadius: 33, backgroundColor: Colors.accent },
+  shutter: { width: 88, height: 88, borderRadius: 44, borderWidth: 5, borderColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 68, height: 68, borderRadius: 34, backgroundColor: Colors.accent },
+  dotSmall: { width: 40, height: 40, borderRadius: 20 },
   clip: { width: 52, height: 76, borderRadius: 12, borderWidth: 2, borderColor: Colors.bg, backgroundColor: GLASS, alignItems: 'center', justifyContent: 'center' },
   clipN: { color: '#fff', fontWeight: '800', fontSize: 18 },
   clipLen: { color: '#fff', fontWeight: '700', fontSize: 10.5 },
   clipX: { position: 'absolute', top: 4, right: 4, width: 20, height: 20, borderRadius: 10, backgroundColor: Colors.bg, alignItems: 'center', justifyContent: 'center' },
-  spin: { position: 'absolute', top: -11, left: -11, right: -11, bottom: -11, borderRadius: 999, borderWidth: 4, borderColor: 'transparent', borderTopColor: Colors.bg, borderRightColor: 'rgba(226,206,177,0.45)' },
   square: { width: 48, height: 48, borderRadius: 14, backgroundColor: GLASS, alignItems: 'center', justifyContent: 'center' },
   squareLabel: { color: '#fff', fontSize: 11, fontWeight: '700' },
   hint: { color: '#fff', fontSize: 13, fontWeight: '600', opacity: 0.85 },
