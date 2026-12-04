@@ -289,7 +289,7 @@ export default function RecordVideo() {
           </View>
           <Pressable onPressIn={pressIn} onPressOut={pressOut} disabled={!ready || phase === 'countdown'} accessibilityRole="button"
             accessibilityLabel={phase === 'recording' ? 'Pause recording' : 'Record'} style={[s.shutter, !ready && { opacity: 0.5 }]}>
-            <View style={[s.dot, phase === 'recording' && s.dotSmall]} />
+            <View style={[s.dot, phase === 'recording' && s.dotRec]} />
             {live && <Ring pct={Math.min(1, kept / limit)} />}
           </Pressable>
           <View style={s.side3}>
@@ -634,7 +634,7 @@ const s = StyleSheet.create({
   side3: { flex: 1, alignItems: 'center' },
   shutter: { width: 88, height: 88, borderRadius: 44, borderWidth: 5, borderColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 68, height: 68, borderRadius: 34, backgroundColor: Colors.accent },
-  dotSmall: { width: 40, height: 40, borderRadius: 20 },
+  dotRec: { width: 40, height: 40, borderRadius: 20 },
   clip: { width: 52, height: 76, borderRadius: 12, borderWidth: 2, borderColor: Colors.bg, backgroundColor: GLASS, alignItems: 'center', justifyContent: 'center' },
   clipN: { color: '#fff', fontWeight: '800', fontSize: 18 },
   clipLen: { color: '#fff', fontWeight: '700', fontSize: 10.5 },
