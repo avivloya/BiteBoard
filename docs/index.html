@@ -422,7 +422,7 @@ body.ob nav.tabs,body.ob .today-pill{display:none}
 .set-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px;background:none;border:0;border-bottom:1px solid rgba(207,181,146,.35);font:inherit;color:inherit;text-align:left;cursor:pointer}
 .set-item:last-child{border-bottom:0}.set-item>span:first-child{display:grid;gap:2px}.set-item.danger b{color:var(--warn)}
 .set-sheet{gap:22px}.set-item{min-height:56px;padding:11px 14px}.set-item.static{cursor:default}.set-item:not(.static):active{background:rgba(207,181,146,.3)}
-.set-ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.set-ic{flex:none;width:30px;height:30px;display:grid;place-items:center;color:var(--ink)}
 .set-tx{flex:1;min-width:0;display:grid;gap:2px}.set-tx b{font-size:16px;font-weight:600}.set-tx small{font-size:13px}
 .set-val{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;font-size:15px}.set-act{font-weight:700;color:var(--accent)}
 .chev{color:var(--muted);font-size:22px;line-height:1;margin-left:-4px}
@@ -1541,7 +1541,7 @@ const SET_ICONS={
   erase:'<circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>',
   trash:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'};
 const TINT={brown:"#6B4026",terracotta:"#B5562C",caramel:"#B8864F",olive:"#6F7D4E",slate:"#5A6E85",rose:"#A0605A",plum:"#7A5A78",red:"#B23A2E"};
-const setIc=(n,t)=>`<i class="set-ic" style="background:${t}" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SET_ICONS[n]}</svg></i>`;
+const setIc=(n,t)=>`<i class="set-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SET_ICONS[n]}</svg></i>`;
 // One row. act: the data-act to run (or "" for no tap). opts: {sub, value, right, danger, x (use data-x instead), attrs}
 const setRow=(icon,tint,title,act,o={})=>{const tap=act||o.x,tag=tap?"button":"div",
   at=o.x?`data-x="${o.x}"`:act?`data-act="${act}"`:"";
