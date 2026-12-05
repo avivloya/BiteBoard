@@ -926,6 +926,7 @@ create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 create table if not exists private.settings (key text primary key, value text not null);
 revoke all on private.settings from public, anon, authenticated;
+alter table private.settings enable row level security; -- no policies: only the database owner (the functions below) can read it
 insert into private.settings (key, value)
 values ('webhook_secret', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
 on conflict (key) do nothing;
