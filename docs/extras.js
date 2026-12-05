@@ -519,10 +519,11 @@ async function qaEstimate(t){if(!t.trim())return;QA.busy=true;QA.err=null;qaDraw
 const vSaved=id=>(E.savedVideos||[]).some(x=>x.id===id);
 function toggleVideo(r){const list=E.savedVideos||[],on=!vSaved(r.id);
   E.savedVideos=on?[JSON.parse(JSON.stringify({...r,localVideo:undefined})),...list].slice(0,200):list.filter(x=>x.id!==r.id);saveE();toast(on?"Saved to your videos":"Removed from saved");return on}
-const BM=on=>icon('<path d="M6 3h12v18l-6-4-6 4z"/>',26,on?"currentColor":"none");
+const BM=on=>icon('<path d="M6.5 4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5V21L12 17l-5.5 4z"/>',22,on?"currentColor":"none");
 const _rails=plRails;
 plRails=function(){_rails();document.querySelectorAll("#player .pl-rail").forEach(el=>{const r=PL.list[+el.dataset.i];if(!r||el.querySelector("[data-x='vsave']"))return;const on=vSaved(r.id);
-  el.querySelector('[data-pl="share"]')?.insertAdjacentHTML("beforebegin",`<button class="pl-btn" data-x="vsave" data-i="${el.dataset.i}" aria-pressed="${on}" aria-label="Save">${BM(on)}<small>${on?"Saved":"Save"}</small></button>`)})};
+  el.querySelector('[data-pl="share"]')?.insertAdjacentHTML("beforebegin",`<button class="pl-btn" data-x="vsave" data-i="${el.dataset.i}" aria-pressed="${on}" aria-label="Save"><span class="pl-ic">${BM(on)}</span><small>${on?"Saved":"Save"}</small></button>`)})};
+if(typeof PL!=="undefined"&&PL.open)plRails();
 const _disc=viewDiscover;
 viewDiscover=function(){return _disc().replace(/data-open="([^"]+)">View recipe<\/button>/g,(m,id)=>`${m}<button class="btn sm" data-x="vsave-reel" data-id="${id}">${vSaved(id.replace(/&amp;/g,"&"))?"✓ Saved":"Save"}</button>`)};
 const _saved=savedList;
@@ -564,7 +565,7 @@ document.addEventListener("click",async e=>{
   if(a==="weight"){weightSheet();return}
   if(a==="tools"){toolsSheet();return}
   if(a==="tool"){const go=el.dataset.go;closeSheet();if(go==="manual")manualSheet();else if(location.hash===go)render();else location.hash=go;return}
-  if(a==="vsave"){const r=PL.list[+el.dataset.i];if(!r)return;const on=toggleVideo(r);el.setAttribute("aria-pressed",on);el.innerHTML=`${BM(on)}<small>${on?"Saved":"Save"}</small>`;return}
+  if(a==="vsave"){const r=PL.list[+el.dataset.i];if(!r)return;const on=toggleVideo(r);el.setAttribute("aria-pressed",on);el.innerHTML=`<span class="pl-ic">${BM(on)}</span><small>${on?"Saved":"Save"}</small>`;return}
   if(a==="vsave-reel"){const r=(UI.watchList||[]).find(x=>x.id===el.dataset.id);if(!r)return;const on=toggleVideo(r);el.textContent=on?"✓ Saved":"Save";return}
   if(a==="vopen"){openPlayer(E.savedVideos,+el.dataset.i);return}
   if(a==="qa-mic"){qaListen();return}
