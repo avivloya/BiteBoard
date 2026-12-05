@@ -34,11 +34,12 @@ html[data-theme="dark"] .cam,html[data-theme="dark"] .player,html[data-theme="da
 @keyframes xFade{from{opacity:0}to{opacity:1}}
 @keyframes xPop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:no-preference){
-  #view>*{animation:xUp .35s cubic-bezier(.2,.8,.2,1) backwards}
-  #view>*:nth-child(2){animation-delay:.03s}#view>*:nth-child(3){animation-delay:.06s}#view>*:nth-child(4){animation-delay:.09s}
-  .masonry .card,.h-row .card{animation:xUp .4s cubic-bezier(.2,.8,.2,1) backwards}
-  .scrim{animation:xFade .2s ease both}.sheet{animation:xSheet .32s cubic-bezier(.2,.8,.2,1) both}
-  .x-tile,.x-badge{animation:xUp .35s cubic-bezier(.2,.8,.2,1) backwards}
+  /* Entrances only play when you open a page or sheet, not every time something on it updates. */
+  #view.x-enter>*{animation:xUp .35s cubic-bezier(.2,.8,.2,1) backwards}
+  #view.x-enter>*:nth-child(2){animation-delay:.03s}#view.x-enter>*:nth-child(3){animation-delay:.06s}#view.x-enter>*:nth-child(4){animation-delay:.09s}
+  #view.x-enter .masonry .card:nth-child(-n+6),#view.x-enter .h-row .card:nth-child(-n+4){animation:xUp .4s cubic-bezier(.2,.8,.2,1) backwards}
+  .scrim.x-in{animation:xFade .2s ease both}
+  #view.x-enter .x-tile,#view.x-enter .x-badge{animation:xUp .35s cubic-bezier(.2,.8,.2,1) backwards}
   .btn,.chip,.x-tile{transition:transform .12s ease,background-color .2s,opacity .2s}
   .btn:active,.chip:active,.x-tile:active{transform:scale(.96)}
   .ring svg circle:last-child,.home-bar i,.track .fill{transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1),width .8s cubic-bezier(.2,.8,.2,1)}
@@ -185,7 +186,7 @@ html[data-theme="dark"] .x-fluid .front{fill:#a9825e}html[data-theme="dark"] .x-
   /* the tab you land on gives a small hop */
   nav.tabs a[aria-current="page"] svg{animation:xHop .45s cubic-bezier(.34,1.56,.64,1)}
   /* sheets spring up with a hint of bounce, toasts pop in */
-  .sheet{animation:xSheetSpring .5s cubic-bezier(.22,1.2,.36,1) both}
+  .scrim.x-in .sheet{animation:xSheetSpring .5s cubic-bezier(.22,1.2,.36,1) both}
   .toast{animation:xToast .4s cubic-bezier(.34,1.56,.64,1) both}
 }
 @keyframes xHop{0%{transform:scale(1)}40%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
@@ -226,3 +227,11 @@ body.pn-on{overflow:hidden}
 @keyframes pnFade{from{opacity:0}}
 @keyframes pnUp{from{transform:translateY(40px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.pn-scrim,.pn-sheet{animation:none}}
+
+/* ---------- Smoother scrolling (2026-12-05) ----------
+   Long lists skip drawing rows far off screen, pictures decode off the main thread,
+   and scrolling inside sheets and lists doesn't drag the page behind. */
+.dm-row,.rp-item{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.sheet,#chatList,.h-row{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tile{contain:paint}
+.btn,.chip,.card,.board,nav.tabs a{touch-action:manipulation}

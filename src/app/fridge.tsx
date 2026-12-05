@@ -12,10 +12,11 @@ import { type FridgeReply, aiConfigured, scanFridge } from '@/lib/ai';
 import { haptic } from '@/lib/haptics';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 
 /** Snap your fridge or pantry and get three healthy recipes from what is there. */
 export default function Fridge() {
-  const { addRecipe, countAiUse } = useStore();
+  const { addRecipe, countAiUse } = useStore(useShallow((s) => ({ addRecipe: s.addRecipe, countAiUse: s.countAiUse })));
   const isPro = usePro((s) => s.isPro);
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [busy, setBusy] = useState(false);

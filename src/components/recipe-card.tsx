@@ -35,21 +35,21 @@ export function RecipeCard({ recipe, index, height }: { recipe: Recipe; index: n
 
 /** Two-column Pinterest-style board: each card goes into the shorter column. */
 export function Masonry({ recipes }: { recipes: Recipe[] }) {
-  const cols: [Recipe[], Recipe[]] = [[], []];
+  const cols: [{ r: Recipe; i: number }[], { r: Recipe; i: number }[]] = [[], []];
   const heights = [0, 0];
   recipes.forEach((r, i) => {
     const c = heights[0] <= heights[1] ? 0 : 1;
-    cols[c].push(r);
+    cols[c].push({ r, i });
     heights[c] += HEIGHTS[(i * 7 + r.id.length) % HEIGHTS.length] + 60;
   });
   return (
     <View style={{ flexDirection: 'row', gap: 12 }}>
       {cols.map((col, ci) => (
         <View key={ci} style={{ flex: 1, gap: 18 }}>
-          {col.map((r, i) => (
-            // Cards slide up into place, one after another.
-            <Animated.View key={r.id} entering={FadeInDown.delay(Math.min(i * 2 + ci, 10) * 55).springify().damping(16)}>
-              <RecipeCard recipe={r} index={recipes.indexOf(r)} />
+          {col.map(({ r, i: at }, i) => (
+            // The first cards slide up into place one after another; ones further down just appear, so long boards stay quick.
+            <Animated.View key={r.id} entering={at < 10 ? FadeInDown.delay(Math.min(i * 2 + ci, 10) * 55).springify().damping(16) : undefined}>
+              <RecipeCard recipe={r} index={at} />
             </Animated.View>
           ))}
         </View>

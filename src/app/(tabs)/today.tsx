@@ -22,9 +22,10 @@ import { streakInfo } from '@/lib/streak';
 import { useVoice } from '@/lib/voice';
 import { myXp } from '@/lib/xp';
 import { MEALS, type Meal } from '@/lib/types';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function Today() {
-  const { targets, days, addEntry, removeEntry, weights, profile, water, addWater } = useStore();
+  const { targets, days, addEntry, removeEntry, weights, profile, water, addWater } = useStore(useShallow((s) => ({ targets: s.targets, days: s.days, addEntry: s.addEntry, removeEntry: s.removeEntry, weights: s.weights, profile: s.profile, water: s.water, addWater: s.addWater })));
   const [day, setDay] = useState(dayKey());
   const [adding, setAdding] = useState(false);
   const entries = days[day] ?? [];

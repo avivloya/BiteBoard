@@ -10,10 +10,11 @@ import { goalDate, niceDate } from '@/lib/goal-date';
 import { kgToLb } from '@/lib/plan';
 import { useStore } from '@/lib/store';
 import { weightProgress } from '@/lib/weight-progress';
+import { useShallow } from 'zustand/react/shallow';
 
 /** Weight lost toward your goal, shown as a glass of liquid that drains as you get closer. */
 export default function WeightProgressScreen() {
-  const { weights, profile } = useStore();
+  const { weights, profile } = useStore(useShallow((s) => ({ weights: s.weights, profile: s.profile })));
   const imp = isImperial(profile);
   const unit = imp ? 'lb' : 'kg';
   const show = (kg: number) => Math.round((imp ? kgToLb(kg) : kg) * 10) / 10;

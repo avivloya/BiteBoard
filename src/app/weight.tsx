@@ -10,9 +10,10 @@ import { isImperial } from '@/constants/app';
 import { kgToLb, lbToKg } from '@/lib/plan';
 import { useStore } from '@/lib/store';
 import { Press } from '@/components/press';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function WeightScreen() {
-  const { weights, profile, logWeight, removeWeight } = useStore();
+  const { weights, profile, logWeight, removeWeight } = useStore(useShallow((s) => ({ weights: s.weights, profile: s.profile, logWeight: s.logWeight, removeWeight: s.removeWeight })));
   const imp = isImperial(profile);
   const unit = imp ? 'lb' : 'kg';
   const show = (kg: number) => Math.round((imp ? kgToLb(kg) : kg) * 10) / 10;

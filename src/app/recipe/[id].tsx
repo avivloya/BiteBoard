@@ -16,6 +16,7 @@ import { MEALS, type Meal } from '@/lib/types';
 import { openGallery } from '@/lib/gallery';
 import { deleteRecipePhoto, pickRecipePhoto } from '@/lib/photos';
 import { type Filmed, filmVideo } from '@/lib/recorder';
+import { useShallow } from 'zustand/react/shallow';
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,7 +25,7 @@ export default function RecipeScreen() {
   const { userId, me } = useSocial();
   const mine = useStore((s) => s.mine);
   const boards = useStore((s) => s.boards);
-  const { addEntry, toggleSave, createBoard, updateRecipe, deleteRecipe, setPhoto } = useStore();
+  const { addEntry, toggleSave, createBoard, updateRecipe, deleteRecipe, setPhoto } = useStore(useShallow((s) => ({ addEntry: s.addEntry, toggleSave: s.toggleSave, createBoard: s.createBoard, updateRecipe: s.updateRecipe, deleteRecipe: s.deleteRecipe, setPhoto: s.setPhoto })));
   const hasPhoto = useStore((s) => !!s.photos[id]);
   const recipe = mine.find((r) => r.id === id) ?? findRecipe(id, [...feed, ...forYou]);
   const [qty, setQty] = useState(1);

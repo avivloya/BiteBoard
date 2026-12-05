@@ -8,10 +8,11 @@ import { Colors } from '@/constants/theme';
 import { aiConfigured, importRecipe } from '@/lib/ai';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 
 /** Paste a recipe link (blog, TikTok, Instagram, YouTube) or the recipe text, and get it as a Chompo recipe with macros. */
 export default function ImportRecipe() {
-  const { addRecipe, countAiUse } = useStore();
+  const { addRecipe, countAiUse } = useStore(useShallow((s) => ({ addRecipe: s.addRecipe, countAiUse: s.countAiUse })));
   const isPro = usePro((s) => s.isPro);
   const [source, setSource] = useState('');
   const [busy, setBusy] = useState(false);

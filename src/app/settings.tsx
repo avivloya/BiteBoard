@@ -28,6 +28,7 @@ import type { Reminders } from '@/lib/types';
 import { setThemePref } from '@/lib/theme-pref';
 import { liveActivitySupported } from '@/lib/widgets';
 import { Press } from '@/components/press';
+import { useShallow } from 'zustand/react/shallow';
 
 const REMINDERS: { key: keyof Reminders; title: string; sub: string; icon: IconName }[] = [
   { key: 'meals', title: 'Meal reminders', sub: 'Breakfast 8:30, lunch 12:30, dinner 6:30', icon: 'clock' },
@@ -53,7 +54,7 @@ export default function Settings() {
   const profile = useStore((s) => s.profile);
   const targets = useStore((s) => s.targets);
   const reminders = useStore((s) => s.reminders);
-  const { setReminders, setUnits, resetAll } = useStore();
+  const { setReminders, setUnits, resetAll } = useStore(useShallow((s) => ({ setReminders: s.setReminders, setUnits: s.setUnits, resetAll: s.resetAll })));
   const isPro = usePro((s) => s.isPro);
   const { userId, me, blocked } = useSocial();
   const [push, setPush] = useState(true);

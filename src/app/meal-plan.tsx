@@ -11,10 +11,11 @@ import { useExtras } from '@/lib/extras';
 import { haptic } from '@/lib/haptics';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 
 /** An AI meal plan for the week that hits your calories, with a grocery list you can tick off. */
 export default function MealPlan() {
-  const { targets, addEntry, countAiUse } = useStore();
+  const { targets, addEntry, countAiUse } = useStore(useShallow((s) => ({ targets: s.targets, addEntry: s.addEntry, countAiUse: s.countAiUse })));
   const isPro = usePro((s) => s.isPro);
   const { plan, groceryDone, set } = useExtras();
   const [tab, setTab] = useState<'meals' | 'grocery'>('meals');
