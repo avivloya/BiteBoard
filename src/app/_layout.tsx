@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { Confetti } from '@/components/confetti';
 import { ErrorScreen } from '@/components/error-screen';
@@ -49,11 +50,12 @@ export default function RootLayout() {
   }, [hydrated]);
   if (!hydrated) return null;
 
-  const sheet = { presentation: 'modal' as const, contentStyle: { backgroundColor: Colors.surface } };
+  const sheet = { presentation: 'modal' as const, animation: Platform.OS === 'android' ? 'slide_from_bottom' as const : 'default' as const, contentStyle: { backgroundColor: Colors.surface } };
   return (
     <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.bg } }}>
+      {/* Android gets the smooth iPhone-style slide between pages; iPhone keeps its own. */}
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.bg }, animation: Platform.OS === 'android' ? 'ios_from_right' : 'default' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         <Stack.Screen name="recipe/[id]" options={sheet} />

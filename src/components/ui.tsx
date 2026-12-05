@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 
 import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { useTr } from '@/lib/i18n';
 
 import { Glass, hasLiquidGlass } from './glass';
+import { Press } from './press';
 
 /** Text in the chosen language. Plain words and numbers are translated as one sentence; nested pieces one by one. */
 export function T({ style, variant = 'body', children, ...rest }: TextProps & { variant?: 'title' | 'h2' | 'h3' | 'body' | 'muted' | 'label' | 'num' }) {
@@ -22,14 +23,15 @@ export function Button({
 }: { title: string; onPress?: () => void; kind?: 'primary' | 'secondary' | 'ghost'; disabled?: boolean; icon?: ReactNode; style?: ViewStyle }) {
   const t = useTr();
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
-      onPress={onPress && (() => { if (kind === 'primary') haptic.tap(); onPress(); })}
+      onPress={onPress}
+      feel={kind === 'primary' ? 'tap' : 'select'}
       disabled={disabled}
-      style={({ pressed }) => [styles.btn, kind === 'primary' && styles.btnPrimary, kind === 'ghost' && styles.btnGhost, (pressed || disabled) && { opacity: disabled ? 0.5 : 0.85 }, style]}>
+      style={({ pressed }) => [styles.btn, kind === 'primary' && styles.btnPrimary, kind === 'ghost' && styles.btnGhost, (pressed || disabled) && { opacity: disabled ? 0.5 : 0.9 }, style]}>
       {icon}
       <Text style={[styles.btnText, kind === 'primary' && { color: Colors.accentInk }]}>{t(title)}</Text>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -37,25 +39,24 @@ export function Button({
 export function BackButton({ color = Colors.ink, style }: { color?: string; style?: ViewStyle }) {
   const t = useTr();
   const back = () => {
-    haptic.select();
     if (router.canGoBack()) router.back();
     else router.replace('/');
   };
   return (
-    <Pressable onPress={back} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Back')}
+    <Press onPress={back} feel="select" scale={0.92} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('Back')}
       style={({ pressed }) => [{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4, opacity: pressed ? 0.6 : 1 }, style]}>
       <Text style={{ color, fontSize: 20, fontWeight: '700', lineHeight: 22 }}>←</Text>
       <Text style={{ color, fontSize: 16, fontWeight: '700' }}>{t('Back')}</Text>
-    </Pressable>
+    </Press>
   );
 }
 
-export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
+export function Chip({ label, selected, onPress, feel = 'select' }: { label: string; selected?: boolean; onPress?: () => void; feel?: 'select' | 'success' }) {
   const t = useTr();
   return (
-    <Pressable onPress={onPress && (() => { haptic.select(); onPress(); })} accessibilityState={{ selected }} style={[styles.chip, selected && styles.chipOn]}>
+    <Press onPress={onPress} feel={feel} scale={0.93} accessibilityState={{ selected }} style={[styles.chip, selected && styles.chipOn]}>
       <Text style={[styles.chipText, selected && { color: Colors.accentInk }]}>{t(label)}</Text>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -81,9 +82,9 @@ export function Segmented<V extends string | number>({ options, value, onChange 
   return (
     <View style={styles.seg}>
       {options.map((o) => (
-        <Pressable key={String(o.value)} onPress={() => { if (o.value !== value) haptic.select(); onChange(o.value); }} style={[styles.segItem, value === o.value && styles.segOn]} accessibilityState={{ selected: value === o.value }}>
+        <Press key={String(o.value)} feel="none" scale={0.95} onPress={() => { if (o.value !== value) haptic.select(); onChange(o.value); }} style={[styles.segItem, value === o.value && styles.segOn]} accessibilityState={{ selected: value === o.value }}>
           <Text style={[styles.segText, value === o.value && { color: Colors.ink }]}>{t(o.label)}</Text>
-        </Pressable>
+        </Press>
       ))}
     </View>
   );
