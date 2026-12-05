@@ -544,17 +544,19 @@ body.pl-embed{overflow:hidden}
 .pl-tabs button[aria-selected="true"]{background:#F8EFE2;color:#4A2E1C}
 .pl-tbtn{width:40px;height:40px;border:0;background:none;color:#F8EFE2;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 0 1px #4A2E1C) drop-shadow(0 0 1px #4A2E1C) drop-shadow(0 2px 5px rgba(40,20,8,.45))}
 .player.embed .pl-info{bottom:24px;left:22px}
-.player.embed .pl-rail{bottom:24px;right:14px}
+.player.embed .pl-rail{bottom:24px;right:8px}
 .player.embed .pl-x{display:none}
 .pl-rail{gap:16px}
-.pl-btn{gap:3px;width:58px;filter:none;-webkit-tap-highlight-color:transparent}
+.pl-rail{grid-template-columns:70px;justify-items:center}
+.pl-btn{gap:3px;width:70px;justify-items:center;filter:none;-webkit-tap-highlight-color:transparent}
+.pl-btn small{display:block;width:100%;text-align:center;white-space:nowrap}
 .pl-ic{display:grid;place-items:center;width:44px;height:40px;color:#F8EFE2;filter:drop-shadow(0 0 1px #4A2E1C) drop-shadow(0 0 1px #4A2E1C) drop-shadow(0 2px 5px rgba(40,20,8,.45));transition:transform .15s ease}
 .pl-btn:active .pl-ic{transform:scale(.86)}
 .pl-btn small{font-size:12px;font-weight:800;color:#F8EFE2;text-shadow:0 0 2px #4A2E1C,0 0 2px #4A2E1C,0 1px 5px rgba(40,20,8,.5);letter-spacing:.01em}
 .pl-btn.on{color:inherit}
 .pl-btn.pop .pl-ic{animation:plpop .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes plpop{0%{transform:scale(.6)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
-.pl-disc{position:relative;width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;margin-top:2px}
+.pl-disc{position:relative;width:48px;height:48px;justify-self:center;padding:0;border:0;background:none;cursor:pointer;margin-top:2px}
 .pl-vinyl{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:repeating-radial-gradient(circle,#2a1a10 0 2px,#3a2416 2px 3.5px);border:2px solid #6B4026;box-sizing:border-box;animation:plspin 6s linear infinite;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .pl-vinyl img,.pl-vinyl b{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#E2CEB1;color:#4A2E1C;display:grid;place-items:center;font-size:12px}
 .pl-slide.paused .pl-vinyl{animation-play-state:paused}
