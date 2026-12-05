@@ -8,6 +8,7 @@ import { Confetti } from '@/components/confetti';
 import { ErrorScreen } from '@/components/error-screen';
 import { FaceLock } from '@/components/face-lock';
 import { Intro } from '@/components/intro';
+import { ProNudge } from '@/components/pro-nudge';
 import { Colors, isDark } from '@/constants/theme';
 import { catchCrashes } from '@/lib/crash';
 import { startBackup } from '@/lib/backup';
@@ -103,6 +104,7 @@ export default function RootLayout() {
         <Stack.Screen name="boards" options={{ headerShown: true, title: '', headerShadowVisible: false, headerStyle: { backgroundColor: Colors.bg }, headerTintColor: Colors.ink }} />
         <Stack.Screen name="board/[id]" options={{ headerShown: true, title: '', headerShadowVisible: false, headerStyle: { backgroundColor: Colors.bg }, headerTintColor: Colors.ink }} />
       </Stack>
+      <ProNudge />
       <Intro />
       <Confetti />
       <FaceLock />

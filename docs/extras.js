@@ -626,5 +626,42 @@ document.addEventListener("submit",async e=>{
 });
 
 
+// ---------- Chompo Pro pop-up (Aviv 2026-12-05): every 3rd open, never during sign-up, X after a 10 second countdown ----------
+// Same as the phone app's components/pro-nudge.tsx. The website can't take payments (Pro is bought through the App Store
+// or Google Play), so the button sends people to the app. Set PRO_APP_URL once the store page is live.
+const NUDGE_EVERY=3,CLOSE_AFTER=10,AWAY_MS=10*60e3,PRO_APP_URL="";
+window.ChompoProNudge=window.ChompoProNudge||{hold:false};// the first-time tutorial can set hold while it's showing
+const PN={due:false,open:false,away:0};
+function pnCount(){if(!S.profile||UI.ob)return;let n=0;try{n=(+localStorage.getItem("chompo:opens")||0)+1;localStorage.setItem("chompo:opens",String(n))}catch(e){return}if(n%NUDGE_EVERY===0){PN.due=true;pnTry()}}
+function pnTry(){if(!PN.due||PN.open)return;
+  const busy=window.ChompoProNudge.hold||!S.profile||UI.ob||$("#layer")?.innerHTML||document.body.classList.contains("cam-open")||route()==="more"&&parts()[0]==="pro"||document.hidden;
+  if(busy){setTimeout(pnTry,2500);return}
+  setTimeout(()=>{if(!PN.open&&!$("#layer")?.innerHTML&&!UI.ob&&!document.body.classList.contains("cam-open")){PN.due=false;pnShow()}else pnTry()},1800)}
+function pnShow(){PN.open=true;const C=2*Math.PI*15.5;
+  const el=document.createElement("div");el.className="pn-scrim";el.id="pn";
+  el.innerHTML=`<div class="pn-sheet" role="dialog" aria-modal="true" aria-labelledby="pnT">
+    <div class="pn-hero"><button class="pn-x" type="button" disabled aria-label="You can close this in ${CLOSE_AFTER} seconds"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" class="pn-track"/><circle cx="17" cy="17" r="15.5" class="pn-arc" style="stroke-dasharray:${C};animation-duration:${CLOSE_AFTER}s;--c:${C}"/></svg><span class="pn-n">${CLOSE_AFTER}</span></button>
+      <span class="pn-eyebrow">CHOMPO PRO</span><h2 id="pnT">Reach your goal faster</h2><p>Snap every meal, get every recipe, no weekly limits.</p></div>
+    <div class="pn-perks">${[["📸","Unlimited photo scans","Free plan: 3 a week"],["✨","Unlimited AI recipes","Free plan: 3 a week"],["📈","Full weight trends","Your whole history and goal chart"],["💛","Support an indie app","Helps keep Chompo growing"]].map(([i,t,s])=>`<div class="pn-perk"><span class="pn-ic">${i}</span><div><b>${t}</b><small>${s}</small></div></div>`).join("")}</div>
+    <div class="pn-plans" role="radiogroup"><button type="button" class="pn-plan" role="radio" aria-checked="true" data-pn="plan"><span class="pn-badge">Save 50%</span><b>Yearly</b><strong>$29.99</strong><small>a year</small></button><button type="button" class="pn-plan" role="radio" aria-checked="false" data-pn="plan"><b>Monthly</b><strong>$4.99</strong><small>a month</small></button></div>
+    <button type="button" class="btn primary pn-go" data-pn="go">Get Chompo Pro</button>
+    <p class="pn-fine">Chompo Pro is bought in the Chompo app on iPhone or Android, and works here once you sign in with the same account. Renews automatically until cancelled.</p>
+    <div class="pn-links"><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
+  </div>`;
+  document.body.appendChild(el);document.body.classList.add("pn-on");
+  let left=CLOSE_AFTER;const x=el.querySelector(".pn-x"),num=el.querySelector(".pn-n");
+  const t=setInterval(()=>{left--;if(left>0){num.textContent=left;x.setAttribute("aria-label",`You can close this in ${left} seconds`);return}
+    clearInterval(t);x.disabled=false;x.classList.add("ready");x.setAttribute("aria-label","Close");num.textContent="✕";x.focus()},1000);
+  const close=()=>{if(x.disabled)return;el.classList.add("out");document.body.classList.remove("pn-on");setTimeout(()=>{el.remove();PN.open=false},220)};
+  x.addEventListener("click",close);
+  el.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-pn]");if(!b)return;
+    if(b.dataset.pn==="plan"){el.querySelectorAll(".pn-plan").forEach(p=>p.setAttribute("aria-checked",String(p===b)));buzz()}
+    if(b.dataset.pn==="go"){buzz();if(PRO_APP_URL)window.open(PRO_APP_URL,"_blank","noopener");else toast("Chompo Pro is coming soon to the App Store and Google Play.")}});
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)PN.away=Date.now();else{if(PN.away&&Date.now()-PN.away>AWAY_MS)pnCount();PN.away=0}});
+(function pnLaunch(tries=0){if(S.ready||S.profile||tries>20){pnCount();return}setTimeout(()=>pnLaunch(tries+1),500)})();
+
+
 render();
 })();
