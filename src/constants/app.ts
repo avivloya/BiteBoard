@@ -3,6 +3,9 @@
  * Apple and Google both require a privacy policy link.
  */
 export const SUPPORT_EMAIL = 'chompoapp@gmail.com';
+/** Chompo's social accounts, shown at the bottom of Settings. https links open the TikTok / Instagram app when it's installed. */
+export const TIKTOK_URL = 'https://www.tiktok.com/@chompoapp';
+export const INSTAGRAM_URL = 'https://www.instagram.com/chompoapp';
 export const PRIVACY_URL = 'https://avivloya.github.io/BiteBoard/privacy.html';
 export const TERMS_URL = 'https://avivloya.github.io/BiteBoard/terms.html';
 /** App Store / Google Play page, once the app is live. */

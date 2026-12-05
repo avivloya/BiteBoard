@@ -12,7 +12,7 @@ import { type IconName, SettingsIcon, TINTS } from '@/components/settings-icon';
 import { Avatar, refreshSocial, Verified } from '@/components/social';
 import { replayTour } from '@/components/tour';
 import { Segmented, T } from '@/components/ui';
-import { DELETE_URL, isImperial, PRIVACY_URL, SHARE_URL, SUPPORT_EMAIL, TERMS_URL } from '@/constants/app';
+import { DELETE_URL, INSTAGRAM_URL, isImperial, PRIVACY_URL, SHARE_URL, SUPPORT_EMAIL, TERMS_URL, TIKTOK_URL } from '@/constants/app';
 import { Colors, Radius, themePref } from '@/constants/theme';
 import { type SignedIn, signedIn, signOut } from '@/lib/auth';
 import { dayKey } from '@/lib/dates';
@@ -46,6 +46,8 @@ const mealSub = () => {
 
 const soon = (what: string) => Alert.alert(`${what} is coming soon`, 'This will be added before Chompo is in the App Store.');
 const openUrl = (url: string, what: string) => (url ? WebBrowser.openBrowserAsync(url) : soon(what));
+/** Opens TikTok / Instagram in their own app when installed (https links hand off to the app), else the browser. */
+const openSocial = (url: string) => Linking.openURL(url).catch(() => WebBrowser.openBrowserAsync(url));
 const SUBSCRIPTIONS_URL = Platform.OS === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions';
 
 const ftIn = (cm: number) => { const inches = Math.round(cm / 2.54); return `${Math.floor(inches / 12)}′ ${inches % 12}″`; };
@@ -258,6 +260,11 @@ export default function Settings() {
         <Item icon="download" tint={TINTS.olive} title="Export my data" sub="Your food log, weight, recipes and boards" onPress={exportData} />
         <Item icon="erase" tint={TINTS.terracotta} title="Clear data on this phone" onPress={clearPhone} danger />
         <Item icon="trash" tint={TINTS.red} title="Delete account" sub={DELETE_URL ? 'You can also do this on our website' : undefined} onPress={removeAccount} danger last />
+      </Section>
+
+      <Section title="Follow us">
+        <Item icon="tiktok" tint={TINTS.brown} title="TikTok" sub="@chompoapp" onPress={() => openSocial(TIKTOK_URL)} />
+        <Item icon="instagram" tint={TINTS.brown} title="Instagram" sub="@chompoapp" onPress={() => openSocial(INSTAGRAM_URL)} last />
       </Section>
 
       <View style={{ alignItems: 'center', gap: 2 }}>
