@@ -4,6 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { RecipeCard } from '@/components/recipe-card';
 import { Row, Screen } from '@/components/screen';
+import { TourTarget } from '@/components/tour';
 import { Button, T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { LIBRARY } from '@/data/recipes';
@@ -61,7 +62,7 @@ export default function Home() {
       </Pressable>
 
       <Row style={{ flexWrap: 'nowrap' }}>
-        <Button title="Snap a meal" kind="primary" style={{ flex: 1 }} onPress={() => router.push('/snap')} />
+        <TourTarget id="snap" style={{ flex: 1 }}><Button title="Snap a meal" kind="primary" onPress={() => router.push('/snap')} /></TourTarget>
         <Button title="Film a post" style={{ flex: 1 }} onPress={startPost} />
       </Row>
 

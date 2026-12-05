@@ -5,6 +5,7 @@ import { Platform, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BiteyAvatar } from '@/components/bitey-avatar';
+import { maybeStartTour, Tour } from '@/components/tour';
 import { Colors } from '@/constants/theme';
 import { useTr } from '@/lib/i18n';
 import { haptic } from '@/lib/haptics';
@@ -16,6 +17,13 @@ export default function TabsLayout() {
   const profile = useStore((s) => s.profile);
   const t = useTr();
   useTabTick();
+  const signedUp = !!profile;
+  // First time in the app: show the tutorial once the opening screen has faded.
+  useEffect(() => {
+    if (!signedUp) return;
+    const timer = setTimeout(() => { maybeStartTour(); }, 1900);
+    return () => clearTimeout(timer);
+  }, [signedUp]);
   if (!profile) return <Redirect href="/onboarding" />;
 
   return (
@@ -39,6 +47,7 @@ export default function TabsLayout() {
         </NativeTabs.Trigger>
       </NativeTabs>
       <BiteyBubble label={t('Bitey')} />
+      <Tour />
     </View>
   );
 }

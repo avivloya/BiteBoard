@@ -9,6 +9,7 @@ import { MealResult } from '@/components/meal-result';
 import { MacroBar, Ring } from '@/components/ring';
 import { Row, Screen } from '@/components/screen';
 import { Button, Field, Panel, Segmented, T } from '@/components/ui';
+import { TourTarget } from '@/components/tour';
 import { WeightChart } from '@/components/weight-chart';
 import { Colors } from '@/constants/theme';
 import { isImperial } from '@/constants/app';
@@ -39,7 +40,7 @@ export default function Today() {
         <View style={{ flexShrink: 1 }}>
           <Row style={{ flexWrap: 'nowrap' }}>
             <T variant="title">{label}</T>
-            <LogToolsButton onQuickAdd={() => setAdding(true)} />
+            <TourTarget id="tools"><LogToolsButton onQuickAdd={() => setAdding(true)} /></TourTarget>
           </Row>
           <Pressable onPress={() => router.push('/badges')} hitSlop={6}>
             <T variant="muted">🔥 {streak.current} day streak{streak.best > streak.current ? ` · best ${streak.best}` : ''} · Level {myXp().level} ›</T>

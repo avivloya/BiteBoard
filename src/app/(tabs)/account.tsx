@@ -7,6 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { RecipeArt } from '@/components/plate';
 import { Row, Screen } from '@/components/screen';
 import { Avatar, FollowCounts, refreshSocial, Verified } from '@/components/social';
+import { TourTarget } from '@/components/tour';
 import { Button, Chip, Field, Panel, T } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { activityNewCount, conversations, ensureSession, HANDLE_RULE, saveProfile, socialConfigured, typedHandle } from '@/lib/social';
@@ -68,12 +69,12 @@ export default function Account() {
             {activityNew > 0 && <View style={styles.badge}><T style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{activityNew > 99 ? '99+' : activityNew}</T></View>}
           </Pressable>
         )}
-        <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Settings" hitSlop={12}>
+        <TourTarget id="settings"><Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Settings" hitSlop={12}>
           <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={Colors.ink} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
             <Circle cx={12} cy={12} r={3} />
             <Path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
           </Svg>
-        </Pressable>
+        </Pressable></TourTarget>
       </Row>
 
       <View style={{ alignItems: 'center', gap: 6 }}>

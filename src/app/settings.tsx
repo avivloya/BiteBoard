@@ -9,6 +9,7 @@ import { LangPicker } from '@/components/lang-picker';
 import { Screen } from '@/components/screen';
 import { type IconName, SettingsIcon, TINTS } from '@/components/settings-icon';
 import { Avatar, refreshSocial, Verified } from '@/components/social';
+import { replayTour } from '@/components/tour';
 import { Segmented, T } from '@/components/ui';
 import { DELETE_URL, isImperial, PRIVACY_URL, SHARE_URL, SUPPORT_EMAIL, TERMS_URL } from '@/constants/app';
 import { Colors, Radius, themePref } from '@/constants/theme';
@@ -237,6 +238,7 @@ export default function Settings() {
 
       <Section title="Help and support">
         <Item icon="bubble" tint={TINTS.brown} title="Help center" sub="Ask Bitey anything about Chompo" onPress={() => router.push('/bitey')} />
+        <Item icon="help" tint={TINTS.caramel} title="Replay tutorial" sub="A quick tour of Chompo" onPress={replayTour} />
         <Item icon="mail" tint={TINTS.slate} title="Contact support" value={SUPPORT_EMAIL ? 'Email' : undefined} onPress={() => mailSupport('Chompo help')} />
         <Item icon="alert" tint={TINTS.terracotta} title="Report a problem" onPress={reportProblem} />
         <Item icon="share" tint={TINTS.olive} title="Share Chompo" last={!SHARE_URL}
