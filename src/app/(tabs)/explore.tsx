@@ -1,11 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { BlurView } from 'expo-blur';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Masonry } from '@/components/recipe-card';
-import { CREAM, Frost, Icon, VideoFeed } from '@/components/video-feed';
+import { CREAM, Icon, VideoFeed } from '@/components/video-feed';
 import { Row, Screen } from '@/components/screen';
 import { Button, Chip, T, styles as ui } from '@/components/ui';
 import { Colors } from '@/constants/theme';
@@ -87,25 +87,22 @@ export default function Explore() {
     </Row>
   );
 
-  // Videos fill the whole screen, with a frosted Videos | Recipes switch, search and + over the top.
+  // Videos fill the screen inside a brown frame, with a Videos | Recipes switch, search and + over the top.
   if (feed === 'watch') {
     const pill = (value: Feed, label: string) => (
       <Pressable onPress={() => setFeed(value)} accessibilityRole="tab" accessibilityState={{ selected: feed === value }}
         style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, backgroundColor: feed === value ? CREAM : 'transparent' }}>
-        <T style={{ fontSize: 14.5, fontWeight: '800', color: feed === value ? Colors.ink : 'rgba(248,239,226,0.85)' }}>{tr(label)}</T>
+        <T style={{ fontSize: 14.5, fontWeight: '800', color: feed === value ? Colors.ink : CREAM }}>{tr(label)}</T>
       </Pressable>
     );
     const top = (
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
         <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" hitSlop={8}>
-          <Frost size={40}><Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx={11} cy={11} r={7} stroke={CREAM} strokeWidth={2} fill="none" /><Path d="m20 20-3.5-3.5" stroke={CREAM} strokeWidth={2} strokeLinecap="round" /></Svg></Frost>
+          <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-3.5-3.5" size={28} width={2.1} outline />
         </Pressable>
-        <View style={{ borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(248,239,226,0.2)' }}>
-          <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
-          <View style={{ flexDirection: 'row', gap: 2, padding: 4, backgroundColor: 'rgba(28,17,9,0.42)' }}>{pill('watch', 'Videos')}{pill('recipes', 'Recipes')}</View>
-        </View>
+        <View style={{ flexDirection: 'row', gap: 2, padding: 3, borderRadius: 999, borderWidth: 1.5, borderColor: '#6B4026', backgroundColor: 'rgba(74,46,28,0.55)' }}>{pill('watch', 'Videos')}{pill('recipes', 'Recipes')}</View>
         <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Add a recipe" hitSlop={8}>
-          <Frost size={40}><Icon d="M12 5v14M5 12h14" size={22} width={2.2} /></Frost>
+          <Icon d="M12 5v14M5 12h14" size={28} width={2.2} outline />
         </Pressable>
       </Row>
     );
@@ -116,7 +113,13 @@ export default function Explore() {
         <Empty title={error ? "Couldn't load videos" : 'No cooking videos yet'} body={error || 'Tap + to post a recipe and film yourself making it.'} />
       </Screen>
     );
-    return <VideoFeed posts={reels} embedded top={top} />;
+    return (
+      <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: Colors.bg }}>
+        <View style={{ flex: 1, marginHorizontal: 8, marginTop: 4, marginBottom: 8, borderRadius: 26, borderWidth: 3, borderColor: '#6B4026', overflow: 'hidden', backgroundColor: '#120C07' }}>
+          <VideoFeed posts={reels} embedded top={top} />
+        </View>
+      </SafeAreaView>
+    );
   }
 
   return (

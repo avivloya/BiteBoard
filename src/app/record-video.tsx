@@ -18,7 +18,7 @@ import { openGallery } from '@/lib/gallery';
 import { keepVideo } from '@/lib/photos';
 import { canJoinVideos, joinVideos } from '@/lib/video-join';
 import { tr } from '@/lib/i18n';
-import { cutsToParam, type Filmed, finishFilming } from '@/lib/recorder';
+import { cutsToParam, type Filmed, finishFilming, takePresetSound } from '@/lib/recorder';
 import { SOUNDS, soundName } from '@/lib/sounds';
 import type { VideoText } from '@/lib/types';
 
@@ -415,7 +415,7 @@ function Editor({ uri, speed, filter, cuts: filmedCuts, post, saving, speeds, on
   const [bounds, setBounds] = useState<number[]>(() => filmedCuts.flat());
   const [del, setDel] = useState<[number, number][]>(filmedCuts);
   const [sel, setSel] = useState<number | null>(null);
-  const [music, setMusic] = useState<string | undefined>();
+  const [music, setMusic] = useState<string | undefined>(takePresetSound);
   const [mvol, setMvol] = useState(0.8);
   const [ovol, setOvol] = useState(1);
   const [texts, setTexts] = useState<VideoText[]>([]);

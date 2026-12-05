@@ -35,8 +35,13 @@ export function filmVideo(): Promise<Filmed | null> {
   });
 }
 
+let presetSound: string | undefined;
+/** The sound picked with "Use this sound" on a video; the editor starts with it once. */
+export function takePresetSound() { const s = presetSound; presetSound = undefined; return s; }
+
 /** Opens the camera to start a new post. After filming, it moves on to the caption and recipe details. */
-export function startPost() {
+export function startPost(sound?: unknown) {
+  presetSound = typeof sound === 'string' ? sound : undefined;
   pending?.(null);
   pending = null;
   router.push({ pathname: '/record-video', params: { post: '1' } });
