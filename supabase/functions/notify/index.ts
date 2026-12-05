@@ -1,8 +1,9 @@
 // Chompo push notifications (Supabase Edge Function, Deno).
 // A Database Webhook calls this on every new like, comment, follow and message.
 // It works out who should hear about it and sends the push through Expo.
-// Secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set for edge functions automatically;
-// set WEBHOOK_SECRET yourself and add it as an "x-webhook-secret" header on each webhook.
+// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set for edge functions automatically.
+// Migration 0020 makes the webhooks and their secret inside the database; the secret arrives in the
+// "x-webhook-secret" header and is checked with webhook_secret_ok. (A WEBHOOK_SECRET env var also works.)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -33,7 +34,9 @@ async function plan(table: string, r: Row): Promise<{ to: string; from: string; 
 }
 
 Deno.serve(async (req) => {
-  if (SECRET && req.headers.get('x-webhook-secret') !== SECRET) return new Response('no', { status: 401 });
+  const given = req.headers.get('x-webhook-secret') ?? '';
+  const ok = SECRET ? given === SECRET : !!given && (await db.rpc('webhook_secret_ok', { s: given })).data === true;
+  if (!ok) return new Response('no', { status: 401 });
   const { type, table, record } = await req.json();
   if (type !== 'INSERT' || !record) return new Response('skip');
   const p = await plan(table, record);
