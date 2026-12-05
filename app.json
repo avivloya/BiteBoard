@@ -173,7 +173,8 @@
           }
         }
       ],
-      "./plugins/with-app-shortcuts"
+      "./plugins/with-app-shortcuts",
+      "./plugins/voice-assistant"
     ],
     "experiments": {
       "typedRoutes": true,

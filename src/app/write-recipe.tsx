@@ -135,7 +135,7 @@ export default function WriteRecipe() {
       </>}
       {canPost && (
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-          <T style={{ flex: 1 }}>Post to Explore and my account</T>
+          <T style={{ flex: 1 }}>Post to Watch and my account</T>
           <Switch value={post} onValueChange={setPost} trackColor={{ true: Colors.accent, false: Colors.line }} />
         </Row>
       )}

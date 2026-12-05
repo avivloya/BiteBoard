@@ -9,6 +9,7 @@ import { Confetti } from '@/components/confetti';
 import { ErrorScreen } from '@/components/error-screen';
 import { FaceLock } from '@/components/face-lock';
 import { Intro } from '@/components/intro';
+import { ProNudge } from '@/components/pro-nudge';
 import { Colors, isDark } from '@/constants/theme';
 import { catchCrashes } from '@/lib/crash';
 import { startBackup } from '@/lib/backup';
@@ -19,6 +20,7 @@ import { watchMoments } from '@/lib/moments';
 import { useStore } from '@/lib/store';
 import { syncWidgets } from '@/lib/widgets';
 import { syncHealth } from '@/lib/health';
+import { syncAssistant } from '@/lib/assistant';
 
 SplashScreen.preventAutoHideAsync();
 catchCrashes();
@@ -38,6 +40,7 @@ export default function RootLayout() {
     const stopWidgets = syncWidgets();
     const stopHealth = syncHealth();
     const stopBackup = startBackup();
+    const stopAssistant = syncAssistant();
     // Re-plan the streak saver whenever the food log changes.
     let timer: ReturnType<typeof setTimeout>;
     const unsub = useStore.subscribe((s, prev) => {
@@ -46,7 +49,7 @@ export default function RootLayout() {
         timer = setTimeout(() => syncReminders().catch(() => {}), 1000);
       }
     });
-    return () => { unsub(); clearTimeout(timer); stopTaps(); stopBackup(); stopMoments(); stopWidgets(); stopHealth(); };
+    return () => { unsub(); clearTimeout(timer); stopTaps(); stopBackup(); stopMoments(); stopWidgets(); stopHealth(); stopAssistant(); };
   }, [hydrated]);
   if (!hydrated) return null;
 
@@ -105,6 +108,7 @@ export default function RootLayout() {
         <Stack.Screen name="boards" options={{ headerShown: true, title: '', headerShadowVisible: false, headerStyle: { backgroundColor: Colors.bg }, headerTintColor: Colors.ink }} />
         <Stack.Screen name="board/[id]" options={{ headerShown: true, title: '', headerShadowVisible: false, headerStyle: { backgroundColor: Colors.bg }, headerTintColor: Colors.ink }} />
       </Stack>
+      <ProNudge />
       <Intro />
       <Confetti />
       <FaceLock />

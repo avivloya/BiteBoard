@@ -34,7 +34,7 @@ export default function BoardScreen() {
       <Row>
         {recipes.length > 0 && <Button title="Shopping list" kind="primary" onPress={() => Share.share({ message: shoppingList(board.name, recipes) })} />}
         <Button title="Rename" onPress={() => setEditing(true)} />
-        <Button title="Delete board" kind="ghost" onPress={() => Alert.alert('Delete this board?', 'The recipes stay in Explore.', [
+        <Button title="Delete board" kind="ghost" onPress={() => Alert.alert('Delete this board?', 'The recipes stay in Watch › Recipes.', [
           { text: 'Keep it', style: 'cancel' },
           { text: 'Delete', style: 'destructive', onPress: () => { remove(board.id); router.back(); } },
         ])} />
