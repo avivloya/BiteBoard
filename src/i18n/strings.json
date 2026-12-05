@@ -819,7 +819,9 @@
   "About {n} lb a week": "בערך {n} ליברות בשבוע",
   "About {n} lb a week, recommended": "בערך {n} ליברות בשבוע, מומלץ",
   "Can't reach Chompo right now. Check your internet and try again.": "אין חיבור ל-Chompo כרגע. כדאי לבדוק את האינטרנט ולנסות שוב.",
-  "Something went wrong. Try again.": "משהו השתבש. כדאי לנסות שוב."
+  "Something went wrong. Try again.": "משהו השתבש. כדאי לנסות שוב.",
+  "Say hi 👋": "תגידו היי 👋",
+  "No messages yet. Follow people and they show up here, so you can message them.": "אין עדיין הודעות. עקבו אחרי אנשים והם יופיעו כאן, כדי שתוכלו לשלוח להם הודעות."
  },
  "zh": {
   "${n}/month": "${n}/月",
@@ -1641,7 +1643,9 @@
   "About {n} lb a week": "每周约 {n} 磅",
   "About {n} lb a week, recommended": "每周约 {n} 磅，推荐",
   "Can't reach Chompo right now. Check your internet and try again.": "暂时无法连接 Chompo。请检查网络后重试。",
-  "Something went wrong. Try again.": "出了点问题，请重试。"
+  "Something went wrong. Try again.": "出了点问题，请重试。",
+  "Say hi 👋": "打个招呼 👋",
+  "No messages yet. Follow people and they show up here, so you can message them.": "还没有消息。关注别人后，他们会出现在这里，你就可以给他们发消息。"
  },
  "es": {
   "${n}/month": "${n} al mes",
@@ -2463,7 +2467,9 @@
   "About {n} lb a week": "Unos {n} lb por semana",
   "About {n} lb a week, recommended": "Unos {n} lb por semana, recomendado",
   "Can't reach Chompo right now. Check your internet and try again.": "No podemos conectar con Chompo ahora. Revisa tu internet e inténtalo de nuevo.",
-  "Something went wrong. Try again.": "Algo salió mal. Inténtalo de nuevo."
+  "Something went wrong. Try again.": "Algo salió mal. Inténtalo de nuevo.",
+  "Say hi 👋": "Saluda 👋",
+  "No messages yet. Follow people and they show up here, so you can message them.": "Aún no hay mensajes. Sigue a personas y aparecerán aquí para que puedas escribirles."
  },
  "ru": {
   "${n}/month": "${n} в месяц",
@@ -3285,6 +3291,8 @@
   "About {n} lb a week": "Около {n} lb в неделю",
   "About {n} lb a week, recommended": "Около {n} lb в неделю, рекомендуется",
   "Can't reach Chompo right now. Check your internet and try again.": "Не удаётся подключиться к Chompo. Проверьте интернет и попробуйте ещё раз.",
-  "Something went wrong. Try again.": "Что-то пошло не так. Попробуйте ещё раз."
+  "Something went wrong. Try again.": "Что-то пошло не так. Попробуйте ещё раз.",
+  "Say hi 👋": "Скажите привет 👋",
+  "No messages yet. Follow people and they show up here, so you can message them.": "Сообщений пока нет. Подпишитесь на людей, и они появятся здесь, чтобы вы могли им написать."
  }
 }

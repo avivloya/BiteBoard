@@ -110,6 +110,12 @@ export async function friendIds(userId: string) {
   return (data ?? []).map((r) => r.friend_id as string);
 }
 
+/** The people you follow, with when you followed them, newest first. */
+export async function followsSince(userId: string) {
+  const { data } = await db().from('friendships').select('friend_id, created_at').eq('user_id', userId).order('created_at', { ascending: false });
+  return (data ?? []).map((r) => ({ id: r.friend_id as string, at: r.created_at as string }));
+}
+
 export async function followerIds(userId: string) {
   const { data } = await db().from('friendships').select('user_id').eq('friend_id', userId);
   return (data ?? []).map((r) => r.user_id as string);
