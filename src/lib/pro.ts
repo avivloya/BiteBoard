@@ -14,10 +14,31 @@ export const proConfigured = !!apiKey;
 type ProState = { isPro: boolean; packages: PurchasesPackage[]; ready: boolean; verifiedPlan: boolean; verifiedPackage: PurchasesPackage | null };
 export const usePro = create<ProState>()(() => ({ isPro: false, packages: [], ready: false, verifiedPlan: false, verifiedPackage: null }));
 
-const apply = (info: CustomerInfo) => usePro.setState({ isPro: !!info.entitlements.active[ENTITLEMENT], verifiedPlan: !!info.entitlements.active[VERIFIED] });
+// Chompo's owner accounts always have Pro, with no purchase (Aviv, 2026-12-05). The AI server checks the same list
+// (supabase/functions/ai), so nobody else can give themselves Pro by changing the app.
+export const OWNER_IDS = new Set(['33217767-61eb-4acd-a939-7a09b9226e0a']);
+let owner = false;
+let storePro = false;
+const sync = () => usePro.setState({ isPro: owner || storePro });
+
+const apply = (info: CustomerInfo) => {
+  storePro = !!info.entitlements.active[ENTITLEMENT];
+  usePro.setState({ verifiedPlan: !!info.entitlements.active[VERIFIED] });
+  sync();
+};
+
+let watching = false;
+function watchOwner() {
+  if (watching || !supabase) return;
+  watching = true;
+  const check = (id?: string | null) => { owner = !!id && OWNER_IDS.has(id); sync(); };
+  supabase.auth.getSession().then(({ data }) => check(data.session?.user.id)).catch(() => {});
+  supabase.auth.onAuthStateChange((_event, s) => check(s?.user.id));
+}
 
 let started = false;
 export async function initPro() {
+  watchOwner();
   if (!apiKey || started) return;
   started = true;
   // RevenueCat knows each buyer by their Chompo account id, so Pro follows the account to a new phone
@@ -56,5 +77,5 @@ export async function buy(pkg: PurchasesPackage) {
 export async function restore() {
   const info = await Purchases.restorePurchases();
   apply(info);
-  return !!info.entitlements.active[ENTITLEMENT];
+  return owner || !!info.entitlements.active[ENTITLEMENT];
 }

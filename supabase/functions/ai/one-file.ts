@@ -134,8 +134,12 @@ const FREE_LIMITS = { scans: 3, recipes: 3, fixes: 20, bitey: 50, live: 30 } as 
 const PRO_LIMITS = { scans: 300, recipes: 300, fixes: 300, bitey: 50, live: 400 } as const;
 type Kind = keyof typeof FREE_LIMITS;
 
-/** True when RevenueCat says this user has an active "pro" entitlement. The app logs in to RevenueCat with the Supabase user id. */
+/** Chompo's owner accounts always have Pro (Aviv, 2026-12-05). Same list as src/lib/pro.ts and docs/extras.js. */
+const OWNER_IDS = new Set(['33217767-61eb-4acd-a939-7a09b9226e0a']);
+
+/** True for an owner account, or when RevenueCat says this user has an active "pro" entitlement. The app logs in to RevenueCat with the Supabase user id. */
 async function isPro(userId: string) {
+  if (OWNER_IDS.has(userId)) return true;
   if (!RC_KEY) return false;
   try {
     const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}`, { headers: { Authorization: `Bearer ${RC_KEY}` } });
