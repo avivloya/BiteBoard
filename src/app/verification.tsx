@@ -11,6 +11,7 @@ import { buy, usePro } from '@/lib/pro';
 import { PolicyLinks } from './pro';
 import { useSocial } from '@/lib/social-store';
 import { VERIFIED_PRICE, VERIFY_RULES } from '@/lib/verification';
+import { errText } from '@/lib/errors';
 
 const soon = (what: string) => Alert.alert(`${what} is coming soon`, 'This will be added before Chompo is in the App Store.');
 
@@ -27,7 +28,7 @@ export default function Verification() {
     try {
       if (await buy(verifiedPackage)) Alert.alert("You're subscribed", "Next we'll check your photo ID. You'll hear back in your Inbox within 7 days.");
     } catch (e) {
-      Alert.alert("That didn't go through", e instanceof Error ? e.message : 'Try again in a moment.');
+      Alert.alert("That didn't go through", errText(e, 'Try again in a moment.'));
     } finally { setBusy(false); }
   };
   return (

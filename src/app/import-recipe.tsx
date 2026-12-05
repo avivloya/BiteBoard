@@ -9,6 +9,7 @@ import { aiConfigured, importRecipe } from '@/lib/ai';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 /** Paste a recipe link (blog, TikTok, Instagram, YouTube) or the recipe text, and get it as a Chompo recipe with macros. */
 export default function ImportRecipe() {
@@ -26,7 +27,7 @@ export default function ImportRecipe() {
       if (!isPro) countAiUse('recipes');
       const id = addRecipe({ ...r, ai: true, caption: /^https?:\/\//.test(source.trim()) ? `From ${source.trim()}` : undefined });
       router.replace({ pathname: '/recipe/[id]', params: { id } });
-    } catch (e) { setError(e instanceof Error ? e.message : 'That did not work. Try again.'); setBusy(false); }
+    } catch (e) { setError(errText(e, 'That did not work. Try again.')); setBusy(false); }
   };
 
   return (

@@ -10,13 +10,14 @@ import { Colors } from '@/constants/theme';
 import { celebrate } from '@/lib/celebrate';
 import { checkIn, highFive, joinChallenge, leaderboard, type Challenge, type Standing } from '@/lib/community';
 import { haptic } from '@/lib/haptics';
+import { errText } from '@/lib/errors';
 
 /** One challenge: check in for today and see the leaderboard. Give friends a high five. */
 export default function ChallengeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [data, setData] = useState<{ challenge: Challenge; standings: Standing[]; me: string } | null>(null);
   const [error, setError] = useState('');
-  const load = useCallback(() => { leaderboard(id).then(setData).catch((e) => setError(e.message)); }, [id]);
+  const load = useCallback(() => { leaderboard(id).then(setData).catch((e) => setError(errText(e))); }, [id]);
   useFocusEffect(load);
 
   if (!data) return <Screen edges={[]} bg={Colors.surface}>{error ? <T style={{ color: Colors.warn }}>{error}</T> : <ActivityIndicator color={Colors.accent} />}</Screen>;
@@ -30,7 +31,7 @@ export default function ChallengeScreen() {
       await checkIn(c.id, !mine?.today);
       if (!mine?.today) { haptic.success(); celebrate('Checked in ✓', `${(mine?.checkins ?? 0) + 1} of ${c.days} days`); }
       load();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Try again.'); }
+    } catch (e) { setError(errText(e, 'Try again.')); }
   };
 
   return (

@@ -15,6 +15,7 @@ import { celebrate } from '@/lib/celebrate';
 import { haptic } from '@/lib/haptics';
 import { buy, proConfigured, restore, usePro } from '@/lib/pro';
 import { FREE_LIMITS, useStore } from '@/lib/store';
+import { errText } from '@/lib/errors';
 
 // The Chompo Pro pop-up (Aviv 2026-12-05): shows on every 3rd time the app is opened, never to Pro members,
 // never during sign-up. The close X appears after a short countdown.
@@ -118,7 +119,7 @@ function ProSheet({ onClose }: { onClose: () => void }) {
         celebrate("You're Pro!", 'Thank you for supporting Chompo');
       }
     } catch (e) {
-      Alert.alert('Purchase failed', e instanceof Error ? e.message : 'Try again.');
+      Alert.alert('Purchase failed', errText(e, 'Try again.'));
     }
     setBusy(false);
   };
@@ -168,7 +169,7 @@ function ProSheet({ onClose }: { onClose: () => void }) {
             <T variant="muted" style={{ fontSize: 11, textAlign: 'center' }}>Renews automatically until cancelled. Cancel any time in your App Store or Google Play settings.</T>
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 18 }}>
               <Pressable hitSlop={8} accessibilityRole="button" onPress={async () => {
-                try { const ok = await restore(); Alert.alert(ok ? 'Pro restored' : 'No Pro subscription found on this account'); if (ok) onClose(); } catch (e) { Alert.alert('Restore failed', e instanceof Error ? e.message : ''); }
+                try { const ok = await restore(); Alert.alert(ok ? 'Pro restored' : 'No Pro subscription found on this account'); if (ok) onClose(); } catch (e) { Alert.alert('Restore failed', errText(e, '')); }
               }}>
                 <T variant="muted" style={{ fontSize: 12, textDecorationLine: 'underline' }}>Restore purchases</T>
               </Pressable>

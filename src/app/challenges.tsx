@@ -8,6 +8,7 @@ import { Colors } from '@/constants/theme';
 import { type Challenge, createChallenge, joinChallenge, listChallenges } from '@/lib/community';
 import { haptic } from '@/lib/haptics';
 import { socialConfigured } from '@/lib/social';
+import { errText } from '@/lib/errors';
 
 type ChallengeItem = Challenge & { joined: boolean; members: number };
 
@@ -20,14 +21,14 @@ export default function Challenges() {
   const [about, setAbout] = useState('');
   const [days, setDays] = useState(30);
 
-  const load = useCallback(() => { listChallenges().then(setList).catch((e) => setError(e.message)); }, []);
+  const load = useCallback(() => { listChallenges().then(setList).catch((e) => setError(errText(e))); }, []);
   useFocusEffect(load);
 
   if (!socialConfigured) return <Screen edges={[]} bg={Colors.surface}><T variant="h2">Challenges</T><T variant="muted">Challenges need the Chompo server.</T></Screen>;
 
   const join = async (c: ChallengeItem) => {
     try { await joinChallenge(c.id, !c.joined); haptic.success(); load(); if (!c.joined) router.push({ pathname: '/challenge/[id]', params: { id: c.id } }); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Try again.'); }
+    catch (e) { setError(errText(e, 'Try again.')); }
   };
 
   return (
@@ -58,7 +59,7 @@ export default function Challenges() {
           <Segmented value={days} onChange={setDays} options={[7, 14, 21, 30].map((d) => ({ value: d, label: `${d} days` }))} />
           <Button title="Start challenge" kind="primary" disabled={title.trim().length < 3} onPress={async () => {
             try { const c = await createChallenge({ title: title.trim(), about: about.trim(), days }); setMaking(false); setTitle(''); setAbout(''); router.push({ pathname: '/challenge/[id]', params: { id: c.id } }); }
-            catch (e) { setError(e instanceof Error ? e.message : 'Try again.'); }
+            catch (e) { setError(errText(e, 'Try again.')); }
           }} />
         </Panel>
       ) : <Button title="Start your own challenge" onPress={() => setMaking(true)} />}

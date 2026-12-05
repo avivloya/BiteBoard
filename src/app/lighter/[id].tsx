@@ -11,6 +11,7 @@ import { usePro } from '@/lib/pro';
 import { useSocial } from '@/lib/social-store';
 import { aiLeft, findRecipe, useStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 /** "Make it healthier": smart swaps that lighten any recipe, side by side with the original. */
 export default function MakeLighter() {
@@ -29,7 +30,7 @@ export default function MakeLighter() {
     const { title, cat, min, serv, kcal, p, c, f, ing, steps } = recipe;
     lightenRecipe({ title, cat, min, serv, kcal, p, c, f, ing, steps })
       .then((r) => { setOut(r); if (!isPro) countAiUse('recipes'); })
-      .catch((e) => setError(e instanceof Error ? e.message : 'That did not work. Try again.'));
+      .catch((e) => setError(errText(e, 'That did not work. Try again.')));
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!recipe) return null;

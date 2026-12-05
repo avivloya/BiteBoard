@@ -12,6 +12,7 @@ import { haptic } from '@/lib/haptics';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 /** An AI meal plan for the week that hits your calories, with a grocery list you can tick off. */
 export default function MealPlan() {
@@ -31,7 +32,7 @@ export default function MealPlan() {
       set({ plan: { ...p, made: dayKey(), kcal: targets.kcal }, groceryDone: [] });
       if (!isPro) countAiUse('recipes');
       haptic.success();
-    } catch (e) { setError(e instanceof Error ? e.message : 'The plan did not come back. Try again.'); }
+    } catch (e) { setError(errText(e, 'The plan did not come back. Try again.')); }
     setBusy(false);
   };
 

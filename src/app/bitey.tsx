@@ -65,5 +65,5 @@ const s = StyleSheet.create({
   bubble: { maxWidth: '82%', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8 },
   me: { alignSelf: 'flex-end', backgroundColor: Colors.accent, borderBottomRightRadius: 6 },
   them: { alignSelf: 'flex-start', backgroundColor: Colors.surface, borderBottomLeftRadius: 6 },
-  input: { flex: 1, borderWidth: 1, borderColor: Colors.line, backgroundColor: Colors.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16, color: Colors.ink },
+  input: { flex: 1, minWidth: 0, borderWidth: 1, borderColor: Colors.line, backgroundColor: Colors.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16, color: Colors.ink },
 });

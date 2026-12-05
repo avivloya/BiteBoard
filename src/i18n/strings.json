@@ -40,7 +40,6 @@
   "Apply for free": "להגיש בקשה בחינם",
   "Ask Bitey…": "לשאול את ביטי…",
   "At least {n} characters": "לפחות {n} תווים",
-  "BMI {n}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time from Today. This isn't medical advice, so check with a doctor before a big change in diet.": "BMI {n}. ההערכות מבוססות על נוסחת Mifflin-St Jeor. אפשר לשנות את היעדים בכל עת. זו לא עצה רפואית, לכן כדאי להתייעץ עם רופא לפני שינוי גדול בתזונה.",
   "Back": "חזרה",
   "Background": "רקע",
   "Barcode": "ברקוד",
@@ -815,7 +814,12 @@
   "Let's go": "יאללה",
   "Replay tutorial": "הפעלת המדריך שוב",
   "A quick tour of Chompo": "סיור קצר ב-Chompo",
-  "Help and support": "עזרה ותמיכה"
+  "Help and support": "עזרה ותמיכה",
+  "BMI {n}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time in Settings. This isn't medical advice, so check with a doctor before a big change in diet.": "BMI {n}. ההערכות מבוססות על נוסחת Mifflin-St Jeor. אפשר לשנות את היעדים בכל עת. זו לא עצה רפואית, לכן כדאי להתייעץ עם רופא לפני שינוי גדול בתזונה.",
+  "About {n} lb a week": "בערך {n} ליברות בשבוע",
+  "About {n} lb a week, recommended": "בערך {n} ליברות בשבוע, מומלץ",
+  "Can't reach Chompo right now. Check your internet and try again.": "אין חיבור ל-Chompo כרגע. כדאי לבדוק את האינטרנט ולנסות שוב.",
+  "Something went wrong. Try again.": "משהו השתבש. כדאי לנסות שוב."
  },
  "zh": {
   "${n}/month": "${n}/月",
@@ -858,7 +862,6 @@
   "Apply for free": "免费申请",
   "Ask Bitey…": "问问 Bitey…",
   "At least {n} characters": "至少 {n} 个字符",
-  "BMI {n}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time from Today. This isn't medical advice, so check with a doctor before a big change in diet.": "BMI {n}。估算使用 Mifflin-St Jeor 公式，你可以随时修改目标。这不是医疗建议，大幅改变饮食前请咨询医生。",
   "Back": "返回",
   "Background": "背景",
   "Barcode": "条形码",
@@ -1633,7 +1636,12 @@
   "Let's go": "出发吧",
   "Replay tutorial": "重新观看教程",
   "A quick tour of Chompo": "Chompo 快速导览",
-  "Help and support": "帮助与支持"
+  "Help and support": "帮助与支持",
+  "BMI {n}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time in Settings. This isn't medical advice, so check with a doctor before a big change in diet.": "BMI {n}。估算使用 Mifflin-St Jeor 公式，你可以随时修改目标。这不是医疗建议，大幅改变饮食前请咨询医生。",
+  "About {n} lb a week": "每周约 {n} 磅",
+  "About {n} lb a week, recommended": "每周约 {n} 磅，推荐",
+  "Can't reach Chompo right now. Check your internet and try again.": "暂时无法连接 Chompo。请检查网络后重试。",
+  "Something went wrong. Try again.": "出了点问题，请重试。"
  },
  "es": {
   "${n}/month": "${n} al mes",
@@ -1676,7 +1684,6 @@
   "Apply for free": "Solicitar gratis",
   "Ask Bitey…": "Pregúntale a Bitey…",
   "At least {n} characters": "Al menos {n} caracteres",
-  "BMI {n}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time from Today. This isn't medical advice, so check with a doctor before a big change in diet.": "IMC {n}. Las estimaciones usan la fórmula de Mifflin-St Jeor. Puedes cambiar tus objetivos cuando quieras. Esto no es consejo médico; consulta a un médico antes de un gran cambio de dieta.",
   "Back": "Atrás",
   "Background": "Fondo",
   "Barcode": "Código de barras",
@@ -2451,7 +2458,12 @@
   "Let's go": "¡Vamos!",
   "Replay tutorial": "Ver el tutorial otra vez",
   "A quick tour of Chompo": "Un recorrido rápido por Chompo",
-  "Help and support": "Ayuda y soporte"
+  "Help and support": "Ayuda y soporte",
+  "BMI {n}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time in Settings. This isn't medical advice, so check with a doctor before a big change in diet.": "IMC {n}. Las estimaciones usan la fórmula de Mifflin-St Jeor. Puedes cambiar tus objetivos cuando quieras. Esto no es consejo médico; consulta a un médico antes de un gran cambio de dieta.",
+  "About {n} lb a week": "Unos {n} lb por semana",
+  "About {n} lb a week, recommended": "Unos {n} lb por semana, recomendado",
+  "Can't reach Chompo right now. Check your internet and try again.": "No podemos conectar con Chompo ahora. Revisa tu internet e inténtalo de nuevo.",
+  "Something went wrong. Try again.": "Algo salió mal. Inténtalo de nuevo."
  },
  "ru": {
   "${n}/month": "${n} в месяц",
@@ -2494,7 +2506,6 @@
   "Apply for free": "Подать заявку бесплатно",
   "Ask Bitey…": "Спросите Байти…",
   "At least {n} characters": "Не менее {n} символов",
-  "BMI {n}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time from Today. This isn't medical advice, so check with a doctor before a big change in diet.": "ИМТ {n}. Расчёт по формуле Миффлина — Сан-Жеора. Цели можно изменить в любое время. Это не медицинский совет: перед серьёзной сменой питания посоветуйтесь с врачом.",
   "Back": "Назад",
   "Background": "Фон",
   "Barcode": "Штрихкод",
@@ -3269,6 +3280,11 @@
   "Let's go": "Поехали",
   "Replay tutorial": "Пройти обучение снова",
   "A quick tour of Chompo": "Короткая экскурсия по Chompo",
-  "Help and support": "Помощь и поддержка"
+  "Help and support": "Помощь и поддержка",
+  "BMI {n}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time in Settings. This isn't medical advice, so check with a doctor before a big change in diet.": "ИМТ {n}. Расчёт по формуле Миффлина — Сан-Жеора. Цели можно изменить в любое время. Это не медицинский совет: перед серьёзной сменой питания посоветуйтесь с врачом.",
+  "About {n} lb a week": "Около {n} lb в неделю",
+  "About {n} lb a week, recommended": "Около {n} lb в неделю, рекомендуется",
+  "Can't reach Chompo right now. Check your internet and try again.": "Не удаётся подключиться к Chompo. Проверьте интернет и попробуйте ещё раз.",
+  "Something went wrong. Try again.": "Что-то пошло не так. Попробуйте ещё раз."
  }
 }

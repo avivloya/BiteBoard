@@ -13,6 +13,7 @@ import { haptic } from '@/lib/haptics';
 import { askPermission } from '@/lib/reminders';
 import { socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
+import { errText } from '@/lib/errors';
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
@@ -22,7 +23,7 @@ export default function Classes() {
   const [list, setList] = useState<CookingClass[] | null>(null);
   const [error, setError] = useState('');
   const [hosting, setHosting] = useState(false);
-  const load = useCallback(() => { listClasses().then(setList).catch((e) => setError(e.message)); }, []);
+  const load = useCallback(() => { listClasses().then(setList).catch((e) => setError(errText(e))); }, []);
   useFocusEffect(load);
 
   if (!socialConfigured) return <Screen edges={[]} bg={Colors.surface}><T variant="h2">Live classes</T><T variant="muted">Live classes need the Chompo server.</T></Screen>;
@@ -41,7 +42,7 @@ export default function Classes() {
         }
       } else if (c.mine) await Notifications.cancelScheduledNotificationAsync(`class-${c.id}`).catch(() => {});
       haptic.success(); load();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Try again.'); }
+    } catch (e) { setError(errText(e, 'Try again.')); }
   };
 
   return (
@@ -86,7 +87,7 @@ function HostForm({ onDone, onError }: { onDone: () => void; onError: (e: string
     const [h, m] = time.split(':').map(Number);
     const d = new Date(); d.setDate(d.getDate() + inDays); d.setHours(h || 18, m || 0, 0, 0);
     try { await addClass({ title: title.trim(), about: about.trim(), link: link.trim(), minutes, starts_at: d.toISOString() }); onDone(); }
-    catch (e) { onError(e instanceof Error ? e.message : 'Try again.'); }
+    catch (e) { onError(errText(e, 'Try again.')); }
   };
   return (
     <Panel style={{ gap: 10 }}>

@@ -12,6 +12,7 @@ import { restoreBackup, uploadBackup } from '@/lib/backup';
 import { socialConfigured, supabase } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
 import { useStore } from '@/lib/store';
+import { errText } from '@/lib/errors';
 
 const NAMES: Record<Provider, string> = { apple: 'Apple', google: 'Google' };
 
@@ -39,13 +40,13 @@ export default function SignIn() {
       Alert.alert('Signed in', restored ? `Welcome back. Your food log, weigh-ins and boards are back on this phone.` : `Your account is saved to ${NAMES[p]}, and your food log and weigh-ins are backed up. Sign in the same way on a new phone to get it all back.`);
       router.back();
     } catch (e) {
-      Alert.alert('Could not sign in', e instanceof Error ? e.message : 'Try again.');
+      Alert.alert('Could not sign in', errText(e, 'Try again.'));
     } finally { setBusy(false); }
   };
 
   const out = () => Alert.alert('Sign out?', "Your posts stay on your account. Sign in again to get back to it.", [
     { text: 'Cancel', style: 'cancel' },
-    { text: 'Sign out', style: 'destructive', onPress: async () => { setBusy(true); try { const id = await signOut(); await refreshSocial(id); setState(await signedIn()); } catch (e) { Alert.alert('Could not sign out', e instanceof Error ? e.message : ''); } finally { setBusy(false); } } },
+    { text: 'Sign out', style: 'destructive', onPress: async () => { setBusy(true); try { const id = await signOut(); await refreshSocial(id); setState(await signedIn()); } catch (e) { Alert.alert('Could not sign out', errText(e, '')); } finally { setBusy(false); } } },
   ]);
 
   if (!socialConfigured) return (

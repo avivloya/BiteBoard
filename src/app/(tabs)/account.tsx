@@ -17,6 +17,7 @@ import { findRecipe, useStore } from '@/lib/store';
 import { streakInfo } from '@/lib/streak';
 import { useExtras } from '@/lib/extras';
 import type { Recipe } from '@/lib/types';
+import { errText } from '@/lib/errors';
 
 type Page = 0 | 1;
 
@@ -39,7 +40,7 @@ export default function Account() {
       const cs = await conversations(id).catch(() => []);
       useSocial.getState().set({ unread: cs.reduce((n, c) => n + c.unread, 0) });
       activityNewCount(id).then((n) => useSocial.getState().set({ activityNew: n })).catch(() => {});
-    }).catch((e) => setError(e.message)).finally(() => setLoading(false));
+    }).catch((e) => setError(errText(e))).finally(() => setLoading(false));
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -211,15 +212,15 @@ function CreateProfile({ userId, defaultName, error: initialError }: { userId: s
       const id = userId ?? (await ensureSession());
       await saveProfile(id, { handle, name: name.trim() || handle, bio: bio.trim(), streak: streakInfo(days).current });
       await refreshSocial(id);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Try again.'); }
+    } catch (e) { setError(errText(e, 'Try again.')); }
     setBusy(false);
   };
   return (
     <Panel>
       <T variant="h3">Create your recipe page</T>
       <T variant="muted">People find you by your handle. Only recipes you post appear on it. Your weight and food log stay private on your phone.</T>
-      <Field label="Handle" value={handle} onChangeText={(h) => setHandle(typedHandle(h))} autoCapitalize="none" placeholder="john.doe" />
-      <Field label="Display name" value={name} onChangeText={setName} />
+      <Field label="Name" value={name} onChangeText={setName} />
+      <Field label="Username" value={handle} onChangeText={(h) => setHandle(typedHandle(h))} autoCapitalize="none" placeholder="john.doe" />
       <Field label="Bio" value={bio} onChangeText={setBio} maxLength={120} placeholder="Cooking my way to my goal weight" />
       {!!error && <T style={{ color: Colors.warn }}>{error}</T>}
       <Button title={busy ? 'Saving…' : 'Create profile'} kind="primary" disabled={busy} onPress={save} />

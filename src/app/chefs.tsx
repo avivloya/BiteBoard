@@ -8,12 +8,13 @@ import { Button, Panel, T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { type Chef, listChefs } from '@/lib/community';
 import { socialConfigured } from '@/lib/social';
+import { errText } from '@/lib/errors';
 
 /** Healthy chefs and verified creators to follow. */
 export default function Chefs() {
   const [list, setList] = useState<Chef[] | null>(null);
   const [error, setError] = useState('');
-  useFocusEffect(useCallback(() => { if (socialConfigured) listChefs().then(setList).catch((e) => setError(e.message)); }, []));
+  useFocusEffect(useCallback(() => { if (socialConfigured) listChefs().then(setList).catch((e) => setError(errText(e))); }, []));
   return (
     <Screen edges={[]} bg={Colors.surface}>
       <T variant="h2">Healthy chefs</T>

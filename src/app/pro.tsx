@@ -9,6 +9,7 @@ import { PRIVACY_URL, TERMS_URL } from '@/constants/app';
 import { Colors, Radius } from '@/constants/theme';
 import { buy, proConfigured, restore, usePro } from '@/lib/pro';
 import { FREE_LIMITS } from '@/lib/store';
+import { errText } from '@/lib/errors';
 
 const PERKS = [
   ['Unlimited photo scans', `Free plan: ${FREE_LIMITS.scans} a week`],
@@ -29,7 +30,7 @@ export default function Pro() {
     try {
       if (await buy(pkg)) router.back();
     } catch (e) {
-      Alert.alert('Purchase failed', e instanceof Error ? e.message : 'Try again.');
+      Alert.alert('Purchase failed', errText(e, 'Try again.'));
     }
     setBusy(false);
   };
@@ -69,7 +70,7 @@ export default function Pro() {
       )}
       {proConfigured && (
         <Button title="Restore purchases" kind="ghost" onPress={async () => {
-          try { Alert.alert((await restore()) ? 'Pro restored' : 'No Pro subscription found on this account'); } catch (e) { Alert.alert('Restore failed', e instanceof Error ? e.message : ''); }
+          try { Alert.alert((await restore()) ? 'Pro restored' : 'No Pro subscription found on this account'); } catch (e) { Alert.alert('Restore failed', errText(e, '')); }
         }} />
       )}
       <T variant="muted" style={{ fontSize: 11 }}>Subscriptions renew automatically until cancelled. Cancel any time in your App Store or Google Play account settings.</T>

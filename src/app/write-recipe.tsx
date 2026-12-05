@@ -19,6 +19,7 @@ import { useStore } from '@/lib/store';
 import { MEALS, type Meal } from '@/lib/types';
 import { blockedReason } from '@/lib/moderation';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 /** The post screen after filming: caption next to the video, then the recipe details. */
 export default function WriteRecipe() {
@@ -63,7 +64,7 @@ export default function WriteRecipe() {
       const recipe = useStore.getState().mine.find((r) => r.id === id)!;
       setShared(userId, recipe, true, photo ?? undefined).catch((e) => {
         useStore.getState().updateRecipe(id, { shared: false, posted: undefined });
-        Alert.alert('Saved, but not posted', e instanceof Error ? e.message : 'Try posting it again from the recipe page.');
+        Alert.alert('Saved, but not posted', errText(e, 'Try posting it again from the recipe page.'));
       });
     }
     router.replace({ pathname: '/recipe/[id]', params: { id } });

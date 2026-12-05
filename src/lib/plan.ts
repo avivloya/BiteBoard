@@ -8,9 +8,9 @@ export const ACTIVITY = [
 ];
 
 export const PACE = [
-  { value: 0.25, title: 'Gentle', sub: '0.25 kg a week' },
-  { value: 0.5, title: 'Steady', sub: '0.5 kg a week, recommended' },
-  { value: 0.75, title: 'Fast', sub: '0.75 kg a week' },
+  { value: 0.25, title: 'Gentle', sub: '0.25 kg a week', subLb: 'About 0.5 lb a week' },
+  { value: 0.5, title: 'Steady', sub: '0.5 kg a week, recommended', subLb: 'About 1 lb a week, recommended' },
+  { value: 0.75, title: 'Fast', sub: '0.75 kg a week', subLb: 'About 1.5 lb a week' },
 ];
 
 export type Plan = Targets & { tdee: number; weeks: number; bmi: number; losing: boolean; teen: boolean };

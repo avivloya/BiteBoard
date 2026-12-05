@@ -15,6 +15,7 @@ import { haptic } from '@/lib/haptics';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 // How often the preview is checked, and how many checks one session gets (each check is an AI call).
 const EVERY_MS = 3500;
@@ -64,7 +65,7 @@ export default function LiveSnap() {
       setResult(await estimateMeal(pic.base64, 'image/jpeg'));
       if (!isPro) countAiUse('scans');
       haptic.success();
-    } catch (e) { setError(e instanceof Error ? e.message : 'The estimate did not come back. Try again.'); }
+    } catch (e) { setError(errText(e, 'The estimate did not come back. Try again.')); }
     setBusy(false);
   };
 

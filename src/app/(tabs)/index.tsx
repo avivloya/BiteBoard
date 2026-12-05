@@ -62,8 +62,8 @@ export default function Home() {
       </Pressable>
 
       <Row style={{ flexWrap: 'nowrap' }}>
-        <TourTarget id="snap" style={{ flex: 1 }}><Button title="Snap a meal" kind="primary" onPress={() => router.push('/snap')} /></TourTarget>
-        <Button title="Film a post" style={{ flex: 1 }} onPress={startPost} />
+        <TourTarget id="snap" style={{ flex: 1 }}><Button title="Snap a meal" kind="primary" style={{ paddingHorizontal: 12 }} onPress={() => router.push('/snap')} /></TourTarget>
+        <Button title="Film a post" style={{ flex: 1, paddingHorizontal: 12 }} onPress={startPost} />
       </Row>
 
       {ideas.length > 0 && (

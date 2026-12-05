@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
 
-import { Colors, Fonts, Radius, Spacing } from '@/constants/theme';
+import { Colors, Radius, Spacing } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { useTr } from '@/lib/i18n';
 
@@ -15,7 +15,12 @@ export function T({ style, variant = 'body', children, ...rest }: TextProps & { 
   const list = Array.isArray(children) ? children : [children];
   const plain = list.every((c) => typeof c === 'string' || typeof c === 'number');
   const out = plain ? t(list.join('')) : list.map((c) => (typeof c === 'string' ? t(c) : c));
-  return <Text {...rest} style={[styles[variant], style]}>{out}</Text>;
+  // A bigger font than the variant's line height (like a 30 pt title on body text) would make wrapped lines overlap,
+  // so give it a line height that fits.
+  const flat = StyleSheet.flatten(style) as { fontSize?: number; lineHeight?: number } | undefined;
+  const base = styles[variant] as { lineHeight?: number };
+  const fit = flat?.fontSize && !flat.lineHeight && base.lineHeight && flat.fontSize > base.lineHeight - 4 ? { lineHeight: Math.round(flat.fontSize * 1.2) } : null;
+  return <Text {...rest} style={[styles[variant], style, fit]}>{out}</Text>;
 }
 
 export function Button({
@@ -97,15 +102,15 @@ export const styles = StyleSheet.create({
   body: { fontSize: 15, color: Colors.ink, lineHeight: 21 },
   muted: { fontSize: 13, color: Colors.muted, lineHeight: 18 },
   label: { fontSize: 11, fontWeight: '700', color: Colors.muted, textTransform: 'uppercase', letterSpacing: 1 },
-  num: { fontFamily: Fonts.mono, fontSize: 13, color: Colors.ink },
-  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 18, borderRadius: Radius.pill, borderWidth: 1, borderColor: 'transparent', backgroundColor: Colors.glass },
+  num: { fontSize: 13, color: Colors.ink, fontVariant: ['tabular-nums'] },
+  btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, paddingHorizontal: 18, borderRadius: Radius.pill, borderWidth: 1, borderColor: 'transparent', backgroundColor: Colors.surface2 },
   btnPrimary: { backgroundColor: Colors.accent, borderColor: Colors.accent },
   btnGhost: { backgroundColor: 'transparent', borderColor: 'transparent' },
   btnText: { fontSize: 15, fontWeight: '600', color: Colors.ink },
   chip: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: Radius.pill },
   chipOn: { backgroundColor: Colors.ink, borderColor: Colors.ink },
   chipText: { fontSize: 13, fontWeight: '600', color: Colors.muted },
-  panel: { backgroundColor: Colors.glass, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md },
+  panel: { backgroundColor: Colors.surface2, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.md },
   input: { backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.line, borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16, color: Colors.ink },
   seg: { flexDirection: 'row', backgroundColor: Colors.surface2, borderRadius: 16, padding: 4, gap: 4 },
   segItem: { flex: 1, paddingVertical: 10, borderRadius: 12, alignItems: 'center' },

@@ -17,6 +17,7 @@ import { openGallery } from '@/lib/gallery';
 import { deleteRecipePhoto, pickRecipePhoto } from '@/lib/photos';
 import { type Filmed, filmVideo } from '@/lib/recorder';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -40,7 +41,7 @@ export default function RecipeScreen() {
       await setShared(userId, recipe, !recipe.shared, useStore.getState().photos[recipe.id]);
       updateRecipe(recipe.id, { shared: !recipe.shared, posted: recipe.shared ? undefined : Date.now() });
     } catch (e) {
-      Alert.alert('Could not update your profile', e instanceof Error ? e.message : '');
+      Alert.alert('Could not update your profile', errText(e, ''));
     }
   };
 
@@ -50,7 +51,7 @@ export default function RecipeScreen() {
     if (add && !uri) return;
     setPhoto(recipe.id, uri);
     if (recipe.shared && userId) {
-      await setShared(userId, { ...recipe, image: null }, true, uri ?? undefined).catch((e) => Alert.alert('Could not update your post', e instanceof Error ? e.message : ''));
+      await setShared(userId, { ...recipe, image: null }, true, uri ?? undefined).catch((e) => Alert.alert('Could not update your post', errText(e, '')));
     }
   };
 
@@ -63,7 +64,7 @@ export default function RecipeScreen() {
     const patch = { slides: undefined, video: picked?.uri ?? null, speed: picked?.speed ?? 1, trim: picked?.trim, cuts: picked?.cuts, filter: picked?.filter };
     updateRecipe(recipe.id, patch);
     if (recipe.shared && userId) {
-      await setShared(userId, { ...recipe, ...patch }, true, useStore.getState().photos[recipe.id]).catch((e) => Alert.alert('Could not update your post', e instanceof Error ? e.message : ''));
+      await setShared(userId, { ...recipe, ...patch }, true, useStore.getState().photos[recipe.id]).catch((e) => Alert.alert('Could not update your post', errText(e, '')));
     }
   };
 
@@ -109,8 +110,8 @@ export default function RecipeScreen() {
         </Row>
 
         <Row style={{ flexWrap: 'nowrap' }}>
-          {recipe.steps.length > 0 && <Button title="Cook hands-free" kind="primary" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/cook/[id]', params: { id: recipe.id } })} />}
-          <Button title="Make it lighter" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/lighter/[id]', params: { id: recipe.id } })} />
+          {recipe.steps.length > 0 && <Button title="Cook hands-free" kind="primary" style={{ flex: 1, paddingHorizontal: 10 }} onPress={() => router.push({ pathname: '/cook/[id]', params: { id: recipe.id } })} />}
+          <Button title="Make it lighter" style={{ flex: 1, paddingHorizontal: 10 }} onPress={() => router.push({ pathname: '/lighter/[id]', params: { id: recipe.id } })} />
         </Row>
 
         <Panel style={{ backgroundColor: Colors.bg }}>

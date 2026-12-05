@@ -14,6 +14,7 @@ import { assistantMeal } from '@/lib/assistant';
 import { dayKey, guessMeal } from '@/lib/dates';
 import { totals, useStore } from '@/lib/store';
 import { useVoice } from '@/lib/voice';
+import { errText } from '@/lib/errors';
 
 type Logged = { day: string; id: string; name: string; kcal: number; left: number };
 
@@ -36,7 +37,7 @@ export default function VoiceLog() {
     try {
       const r = await estimateText(what);
       if (auto && r.items.length) logNow(r); else setResult(r);
-    } catch (e) { setError(e instanceof Error ? e.message : 'That did not work. Try again.'); }
+    } catch (e) { setError(errText(e, 'That did not work. Try again.')); }
     setBusy(false);
   };
 

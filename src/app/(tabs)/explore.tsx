@@ -15,6 +15,7 @@ import { rankFeed, useFeedSeed } from '@/lib/for-you';
 import { useSocial } from '@/lib/social-store';
 import { startPost } from '@/lib/recorder';
 import { useStore } from '@/lib/store';
+import { errText } from '@/lib/errors';
 
 type Feed = 'watch' | 'recipes';
 
@@ -38,7 +39,7 @@ export default function Explore() {
         useSocial.getState().set({ userId: id, forYou: posts, friendIds: ids });
         setError('');
       })
-      .catch((e) => setError(e instanceof Error ? e.message : 'Could not load posts.'))
+      .catch((e) => setError(errText(e, 'Could not load posts.')))
       .finally(() => setLoading(false));
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));

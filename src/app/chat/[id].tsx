@@ -14,6 +14,7 @@ import { chatWith, markRead, type Message, onMessages, type PublicProfile, profi
 import { ago } from '@/lib/ago';
 import { useSocial } from '@/lib/social-store';
 import type { Recipe } from '@/lib/types';
+import { errText } from '@/lib/errors';
 
 /** A private chat with one person. Videos they send show up as small cards you can tap to watch. */
 export default function Chat() {
@@ -36,7 +37,7 @@ export default function Chat() {
     const t = text.trim();
     if (!t || !userId) return;
     setText('');
-    try { await sendMessage(userId, id, t); await load(); } catch (e) { setText(t); Alert.alert('Could not send', e instanceof Error ? e.message : ''); }
+    try { await sendMessage(userId, id, t); await load(); } catch (e) { setText(t); Alert.alert('Could not send', errText(e, '')); }
   };
   const watch = (m: Message) => {
     if (!m.post?.video && !m.post?.slides?.length) return;

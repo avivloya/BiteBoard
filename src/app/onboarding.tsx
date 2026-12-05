@@ -15,6 +15,7 @@ import { refreshSocial } from '@/components/social';
 import { useSocial } from '@/lib/social-store';
 import { useStore } from '@/lib/store';
 import type { Profile, Sex } from '@/lib/types';
+import { errText } from '@/lib/errors';
 
 type Draft = Partial<Profile> & { units: 'metric' | 'imperial' };
 const fmt = (n?: number) => (n ? String(Math.round(n * 10) / 10) : '');
@@ -165,7 +166,7 @@ export default function Onboarding() {
         <View style={{ gap: 6 }}>
           <T style={{ fontSize: 13, fontWeight: '600' }}>Pace</T>
           <Segmented value={d.pace} onChange={(pace) => setD({ ...d, pace })} options={PACE.map((p) => ({ value: p.value, label: p.title }))} />
-          <T variant="muted">{PACE.find((p) => p.value === d.pace)?.sub}</T>
+          <T variant="muted">{(() => { const p = PACE.find((x) => x.value === d.pace); return imp ? p?.subLb : p?.sub; })()}</T>
         </View>
         {err}
         {nav('See my plan', () => {
@@ -206,7 +207,7 @@ export default function Onboarding() {
           </Panel>
         ))}
       </Row>
-      <T variant="muted">BMI {plan.bmi.toFixed(1)}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time from Today. This isn't medical advice, so check with a doctor before a big change in diet.</T>
+      <T variant="muted">BMI {plan.bmi.toFixed(1)}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time in Settings. This isn't medical advice, so check with a doctor before a big change in diet.</T>
       {nav(editing ? 'Save my plan' : 'Start using Chompo', async () => {
         // New accounts get their public recipe page with the username they picked.
         if (!editing && socialConfigured && profile.handle) {
@@ -216,7 +217,7 @@ export default function Onboarding() {
             await refreshSocial(id);
           } catch (e) {
             setStep(0);
-            return setError(e instanceof Error ? e.message : 'Could not save your username. Try again.');
+            return setError(errText(e, 'Could not save your username. Try again.'));
           }
         }
         finish(profile);

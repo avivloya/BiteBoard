@@ -30,6 +30,7 @@ import { setThemePref } from '@/lib/theme-pref';
 import { liveActivitySupported } from '@/lib/widgets';
 import { Press } from '@/components/press';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 const REMINDERS: { key: keyof Reminders; title: string; sub: string; icon: IconName }[] = [
   { key: 'meals', title: 'Meal reminders', sub: 'Breakfast 8:30, lunch 12:30, dinner 6:30', icon: 'clock' },
@@ -115,7 +116,7 @@ export default function Settings() {
   const logOut = () => Alert.alert('Sign out?', `Your food log stays on this phone. Sign in with ${provider || 'your account'} again to get back to your posts and followers.`, [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Sign out', style: 'destructive', onPress: async () => {
-      try { const id = await signOut(); await refreshSocial(id); setSignin(await signedIn()); } catch (e) { Alert.alert('Could not sign out', e instanceof Error ? e.message : 'Try again.'); }
+      try { const id = await signOut(); await refreshSocial(id); setSignin(await signedIn()); } catch (e) { Alert.alert('Could not sign out', errText(e, 'Try again.')); }
     } },
   ]);
 
@@ -128,7 +129,7 @@ export default function Settings() {
         resetAll();
         router.replace('/onboarding');
       } catch (e) {
-        Alert.alert('Could not delete your account', e instanceof Error ? e.message : 'Check your connection and try again.');
+        Alert.alert('Could not delete your account', errText(e, 'Check your connection and try again.'));
       }
     } },
   ]);

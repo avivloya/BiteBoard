@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { Colors, Fonts } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
 import type { MealEstimate } from '@/lib/ai';
 import { guessMeal } from '@/lib/dates';
 import { MEALS, type Meal } from '@/lib/types';
@@ -37,7 +37,7 @@ export function MealResult({ result, onChange, onAdd, onReset }: {
         <Row key={i} style={{ flexWrap: 'nowrap', borderBottomWidth: 1, borderBottomColor: Colors.divider, paddingBottom: 6 }}>
           <TextInput value={it.name} onChangeText={(v) => edit(i, 'name', v)} style={{ flex: 1, fontSize: 15, fontWeight: '600', color: Colors.ink, paddingVertical: 4 }} />
           <TextInput value={String(Math.round(it.grams))} onChangeText={(v) => edit(i, 'grams', v)} keyboardType="number-pad" accessibilityLabel={`${it.name} grams`}
-            style={{ width: 48, textAlign: 'right', fontFamily: Fonts.mono, fontSize: 13, color: Colors.ink, backgroundColor: Colors.surface2, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4 }} />
+            style={{ width: 48, textAlign: 'right', fontSize: 13, fontVariant: ['tabular-nums'], color: Colors.ink, backgroundColor: Colors.surface2, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4 }} />
           <T variant="muted">g</T>
           <T variant="num" style={{ width: 64, textAlign: 'right' }}>{Math.round(it.kcal)} kcal</T>
           <Pressable onPress={() => onChange({ ...result, items: items.filter((_, j) => j !== i) })} accessibilityLabel={`Remove ${it.name}`} hitSlop={10}>

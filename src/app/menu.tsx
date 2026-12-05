@@ -15,6 +15,7 @@ import { haptic } from '@/lib/haptics';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 const FIT = { great: { label: 'Great pick', color: '#5C8A4A' }, ok: { label: 'Fits with care', color: '#C08A2E' }, heavy: { label: 'Heavy', color: '#B5562C' } } as const;
 
@@ -45,7 +46,7 @@ export default function Menu() {
       setDishes([...r.dishes].sort((x, y) => order[x.fit] - order[y.fit]));
       if (!isPro) countAiUse('scans');
       haptic.success();
-    } catch (e) { setError(e instanceof Error ? e.message : 'Could not read the menu. Try a sharper photo.'); }
+    } catch (e) { setError(errText(e, 'Could not read the menu. Try a sharper photo.')); }
     setBusy(false);
   };
 

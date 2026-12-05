@@ -21,6 +21,7 @@ import { tr } from '@/lib/i18n';
 import { cutsToParam, type Filmed, finishFilming, takePresetSound } from '@/lib/recorder';
 import { SOUNDS, soundName } from '@/lib/sounds';
 import type { VideoText } from '@/lib/types';
+import { errText } from '@/lib/errors';
 
 const LIMITS = [15, 60, 180];
 const FILTERS: { v: VideoFilter; label: string }[] = [{ v: 'none', label: 'None' }, { v: 'beauty', label: 'Beauty' }, { v: 'warm', label: 'Warm' }, { v: 'bright', label: 'Bright' }];
@@ -165,7 +166,7 @@ export default function RecordVideo() {
       setPanel(null);
       setPhase('review');
     } catch (e) {
-      Alert.alert("Couldn't join your clips", e instanceof Error ? e.message : 'Please try again.');
+      Alert.alert("Couldn't join your clips", errText(e, 'Please try again.'));
       setClips([]);
       setPhase('ready');
     } finally {

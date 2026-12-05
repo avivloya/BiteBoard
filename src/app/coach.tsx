@@ -10,6 +10,7 @@ import { Colors } from '@/constants/theme';
 import { type CoachReply, aiConfigured, askCoach } from '@/lib/ai';
 import { leftToday, recipesThatFit } from '@/lib/coach';
 import { useStore } from '@/lib/store';
+import { errText } from '@/lib/errors';
 
 /** "What should I eat next?" Bitey looks at what is left today and suggests meals and recipes that fit. */
 export default function Coach() {
@@ -24,7 +25,7 @@ export default function Coach() {
   const ask = async () => {
     if (!aiConfigured) return;
     setBusy(true); setError('');
-    try { setReply(await askCoach({ left, eaten, meal, prefs: prefs.trim() || undefined })); } catch (e) { setError(e instanceof Error ? e.message : 'Bitey could not answer. Try again.'); }
+    try { setReply(await askCoach({ left, eaten, meal, prefs: prefs.trim() || undefined })); } catch (e) { setError(errText(e, 'Bitey could not answer. Try again.')); }
     setBusy(false);
   };
   useEffect(() => { ask(); }, []); // eslint-disable-line react-hooks/exhaustive-deps

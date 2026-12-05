@@ -7,12 +7,13 @@ import { ActivityIndicator, Pressable, TextInput, useWindowDimensions, View } fr
 import { LogToolsButton } from '@/components/log-tools';
 import { Row, Screen } from '@/components/screen';
 import { Button, Panel, Segmented, T } from '@/components/ui';
-import { Colors, Fonts, Radius } from '@/constants/theme';
+import { Colors, Radius } from '@/constants/theme';
 import { AiLimitError, type MealEstimate, aiConfigured, estimateMeal, fixEstimate } from '@/lib/ai';
 import { guessMeal } from '@/lib/dates';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
 import { MEALS, type Meal } from '@/lib/types';
+import { errText } from '@/lib/errors';
 
 export default function Snap() {
   const addEntry = useStore((s) => s.addEntry);
@@ -48,7 +49,7 @@ export default function Snap() {
       if (!isPro) countAiUse('scans');
     } catch (e) {
       if (e instanceof AiLimitError) { markAiUsedUp('scans'); setBusy(false); return router.push('/pro'); }
-      setError(e instanceof Error ? e.message : 'The estimate did not come back. Try again.');
+      setError(errText(e, 'The estimate did not come back. Try again.'));
     }
     setBusy(false);
   };
@@ -61,7 +62,7 @@ export default function Snap() {
       setResult(await fixEstimate(result, fix.trim()));
       setFix('');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The correction did not come back. Try again.');
+      setError(errText(e, 'The correction did not come back. Try again.'));
     }
     setFixing(false);
   };
@@ -124,7 +125,7 @@ export default function Snap() {
             <Row key={i} style={{ flexWrap: 'nowrap', borderBottomWidth: 1, borderBottomColor: Colors.divider, paddingBottom: 6 }}>
               <TextInput value={it.name} onChangeText={(v) => edit(i, 'name', v)} style={{ flex: 1, fontSize: 15, fontWeight: '600', color: Colors.ink, paddingVertical: 4 }} />
               <TextInput value={String(Math.round(it.grams))} onChangeText={(v) => edit(i, 'grams', v)} keyboardType="number-pad" accessibilityLabel={`${it.name} grams`}
-                style={{ width: 48, textAlign: 'right', fontFamily: Fonts.mono, fontSize: 13, color: Colors.ink, backgroundColor: Colors.surface2, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4 }} />
+                style={{ width: 48, textAlign: 'right', fontSize: 13, fontVariant: ['tabular-nums'], color: Colors.ink, backgroundColor: Colors.surface2, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4 }} />
               <T variant="muted">g</T>
               <T variant="num" style={{ width: 64, textAlign: 'right' }}>{Math.round(it.kcal)} kcal</T>
               <Pressable onPress={() => setResult({ ...result, items: items.filter((_, j) => j !== i) })} accessibilityLabel={`Remove ${it.name}`} hitSlop={10}>

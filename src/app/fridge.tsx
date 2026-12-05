@@ -13,6 +13,7 @@ import { haptic } from '@/lib/haptics';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 /** Snap your fridge or pantry and get three healthy recipes from what is there. */
 export default function Fridge() {
@@ -41,7 +42,7 @@ export default function Fridge() {
       setReply(await scanFridge(photo.base64, photo.mimeType ?? 'image/jpeg'));
       if (!isPro) countAiUse('recipes');
       haptic.success();
-    } catch (e) { setError(e instanceof Error ? e.message : 'That did not work. Try again.'); }
+    } catch (e) { setError(errText(e, 'That did not work. Try again.')); }
     setBusy(false);
   };
 

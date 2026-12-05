@@ -23,6 +23,7 @@ import { useVoice } from '@/lib/voice';
 import { myXp } from '@/lib/xp';
 import { MEALS, type Meal } from '@/lib/types';
 import { useShallow } from 'zustand/react/shallow';
+import { errText } from '@/lib/errors';
 
 export default function Today() {
   const { targets, days, addEntry, removeEntry, weights, profile, water, addWater } = useStore(useShallow((s) => ({ targets: s.targets, days: s.days, addEntry: s.addEntry, removeEntry: s.removeEntry, weights: s.weights, profile: s.profile, water: s.water, addWater: s.addWater })));
@@ -131,7 +132,7 @@ function QuickAdd({ onAdd }: { onAdd: (e: { name: string; kcal: number; p: numbe
   const estimate = async (what: string) => {
     if (!what.trim() || !aiConfigured) return;
     setBusy(true); setError('');
-    try { setResult(await estimateText(what)); } catch (e) { setError(e instanceof Error ? e.message : 'That did not work. Try again.'); }
+    try { setResult(await estimateText(what)); } catch (e) { setError(errText(e, 'That did not work. Try again.')); }
     setBusy(false);
   };
   const voice = useVoice({ onFinal: estimate });

@@ -9,6 +9,7 @@ import { T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { REPORT_REASONS, setBlocked } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
+import { errText } from '@/lib/errors';
 
 /** A bottom sheet over the screen, like the comments in Watch. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
@@ -43,7 +44,7 @@ export function confirmBlock(id: string, handle: string | undefined, done: () =>
   if (!userId) return;
   Alert.alert(`Block @${handle ?? ''}?`, "They won't be able to message you, and you won't see their posts or comments. They aren't told.", [
     { text: 'Cancel', style: 'cancel' },
-    { text: 'Block', style: 'destructive', onPress: () => setBlocked(userId, id, true).then(done).catch((e) => Alert.alert("Couldn't block", e instanceof Error ? e.message : '')) },
+    { text: 'Block', style: 'destructive', onPress: () => setBlocked(userId, id, true).then(done).catch((e) => Alert.alert("Couldn't block", errText(e, ''))) },
   ]);
 }
 

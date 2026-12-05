@@ -10,6 +10,7 @@ import { Colors } from '@/constants/theme';
 import { tr } from '@/lib/i18n';
 import { type PublicProfile, searchPeople, setFriend } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
+import { errText } from '@/lib/errors';
 
 /** Find people to follow, the people you follow, and what they've posted. */
 export default function People() {
@@ -30,7 +31,7 @@ export default function People() {
     try {
       await setFriend(userId, id, !ids.includes(id));
       await refreshSocial(userId);
-    } catch (e) { setError(e instanceof Error ? e.message : 'Try again.'); }
+    } catch (e) { setError(errText(e, 'Try again.')); }
   };
   const person = (p: PublicProfile) => (
     <Row key={p.id} style={{ flexWrap: 'nowrap' }}>

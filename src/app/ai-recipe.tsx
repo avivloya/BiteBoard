@@ -8,6 +8,7 @@ import { Colors } from '@/constants/theme';
 import { AiLimitError, aiConfigured, draftRecipe } from '@/lib/ai';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
+import { errText } from '@/lib/errors';
 
 const IDEAS = ['Under 400 kcal breakfast with eggs', 'Sweet snack under 200 kcal', 'Meal-prep chicken lunch, 40 g protein'];
 
@@ -32,7 +33,7 @@ export default function AiRecipe() {
       router.replace({ pathname: '/recipe/[id]', params: { id } });
     } catch (e) {
       if (e instanceof AiLimitError) { markAiUsedUp('recipes'); setBusy(false); return router.push('/pro'); }
-      setError(e instanceof Error ? e.message : 'The recipe did not come back. Try again.');
+      setError(errText(e, 'The recipe did not come back. Try again.'));
       setBusy(false);
     }
   };

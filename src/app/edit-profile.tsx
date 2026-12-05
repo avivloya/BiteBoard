@@ -11,6 +11,7 @@ import { handleProblem, nameChangeLimits, saveProfile, setProfilePhoto, typedHan
 import { useSocial } from '@/lib/social-store';
 import { useStore } from '@/lib/store';
 import { useHandleCheck } from '@/lib/use-handle-check';
+import { errText } from '@/lib/errors';
 
 const DAY = 86400000;
 const when = (d: Date) => d.toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
@@ -52,7 +53,7 @@ export default function EditProfile() {
       await setProfilePhoto(userId, uri);
       await refreshSocial(userId);
     } catch (e) {
-      Alert.alert('Could not update your picture', e instanceof Error ? e.message : 'Try again.');
+      Alert.alert('Could not update your picture', errText(e, 'Try again.'));
     }
   };
 
@@ -76,7 +77,7 @@ export default function EditProfile() {
       await refreshSocial(userId);
       router.back();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Try again.');
+      setError(errText(e, 'Try again.'));
     }
     setBusy(false);
   };

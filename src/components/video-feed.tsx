@@ -29,6 +29,7 @@ import { useStore } from '@/lib/store';
 import { toggleSavedVideo, useExtras } from '@/lib/extras';
 import { track } from '@/lib/for-you';
 import type { Recipe } from '@/lib/types';
+import { errText } from '@/lib/errors';
 
 export const CREAM = '#F8EFE2';
 export const HEART_BROWN = '#8B4A2B';
@@ -348,7 +349,7 @@ function Comments({ postId, signedIn, userId, onClose, onCount, onPosted }: { po
     setText('');
     const parent = replyTo?.id;
     setReplyTo(null);
-    try { await addComment(postId, userId, t, parent); onPosted?.(); load(); } catch (e) { Alert.alert('Could not post your comment', e instanceof Error ? e.message : ''); }
+    try { await addComment(postId, userId, t, parent); onPosted?.(); load(); } catch (e) { Alert.alert('Could not post your comment', errText(e, '')); }
   };
   // Replies sit under the comment they answer; a reply whose comment was deleted shows on its own.
   const ids = new Set((list ?? []).map((c) => c.id));
@@ -428,7 +429,7 @@ function SendTo({ post, userId, friendIds, people }: { post: Recipe; userId: str
     <FlatList horizontal data={list} keyExtractor={(id) => id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 4 }}
       renderItem={({ item: id }) => (
         <Pressable disabled={sent.has(id)} style={{ alignItems: 'center', gap: 6, width: 64, opacity: sent.has(id) ? 0.6 : 1 }} accessibilityRole="button" accessibilityLabel={`Send to ${people[id].name || people[id].handle}`}
-          onPress={() => sendMessage(userId, id, '', sharedPost(post)).then(() => setSent(new Set(sent).add(id))).catch((e) => Alert.alert('Could not send', e instanceof Error ? e.message : ''))}>
+          onPress={() => sendMessage(userId, id, '', sharedPost(post)).then(() => setSent(new Set(sent).add(id))).catch((e) => Alert.alert('Could not send', errText(e, '')))}>
           <Avatar p={people[id]} size={52} />
           <T style={{ fontSize: 12, fontWeight: '600' }} numberOfLines={1}>{sent.has(id) ? 'Sent ✓' : people[id].name || people[id].handle}</T>
         </Pressable>
