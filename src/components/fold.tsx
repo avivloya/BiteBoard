@@ -1,10 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, LayoutAnimation, Platform, Pressable, UIManager, View } from 'react-native';
+import { Animated, LayoutAnimation, Platform, UIManager, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { Panel, T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
+import { Press } from '@/components/press';
 
 if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
@@ -31,7 +32,7 @@ export function Fold({ id, title, meta, children }: { id: string; title: string;
 
   return (
     <Panel style={{ gap: 0, paddingVertical: 0 }}>
-      <Pressable onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={title}
+      <Press scale={0.98} feel="select" onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={title}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 18 }}>
         <T variant="h3" style={{ flexShrink: 0 }}>{title}</T>
         <T variant="muted" numberOfLines={1} style={{ flex: 1, textAlign: 'right', fontSize: 14 }}>{meta ?? ''}</T>
@@ -40,7 +41,7 @@ export function Fold({ id, title, meta, children }: { id: string; title: string;
             <Path d="M6 9l6 6 6-6" />
           </Svg>
         </Animated.View>
-      </Pressable>
+      </Press>
       {open && <View style={{ gap: 12, paddingBottom: 18 }}>{children}</View>}
     </Panel>
   );

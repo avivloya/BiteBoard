@@ -2,13 +2,14 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, Share, Switch, View } from 'react-native';
+import { Alert, Linking, Platform, Share, Switch, View } from 'react-native';
 
 import { biometricName, canFaceLock, unlock } from '@/components/face-lock';
 import { LangPicker } from '@/components/lang-picker';
 import { Screen } from '@/components/screen';
 import { type IconName, SettingsIcon, TINTS } from '@/components/settings-icon';
 import { Avatar, refreshSocial, Verified } from '@/components/social';
+import { replayTour } from '@/components/tour';
 import { Segmented, T } from '@/components/ui';
 import { DELETE_URL, isImperial, PRIVACY_URL, SHARE_URL, SUPPORT_EMAIL, TERMS_URL } from '@/constants/app';
 import { Colors, Radius, themePref } from '@/constants/theme';
@@ -26,6 +27,7 @@ import { aiLeft, useStore } from '@/lib/store';
 import type { Reminders } from '@/lib/types';
 import { setThemePref } from '@/lib/theme-pref';
 import { liveActivitySupported } from '@/lib/widgets';
+import { Press } from '@/components/press';
 
 const REMINDERS: { key: keyof Reminders; title: string; sub: string; icon: IconName }[] = [
   { key: 'meals', title: 'Meal reminders', sub: 'Breakfast 8:30, lunch 12:30, dinner 6:30', icon: 'clock' },
@@ -146,7 +148,7 @@ export default function Settings() {
       <T variant="h2">Settings</T>
 
       {/* Profile card */}
-      <Pressable onPress={() => router.push('/edit-profile')} accessibilityRole="button" accessibilityLabel="Edit profile"
+      <Press scale={0.98} onPress={() => router.push('/edit-profile')} accessibilityRole="button" accessibilityLabel="Edit profile"
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, backgroundColor: Colors.bg, borderRadius: Radius.lg, opacity: pressed ? 0.8 : 1 })}>
         <Avatar p={me ?? { name, photo: profile?.photo }} size={60} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -158,7 +160,7 @@ export default function Settings() {
           <T style={{ color: Colors.accent, fontWeight: '700', fontSize: 13, marginTop: 2 }}>Edit profile</T>
         </View>
         <Chevron />
-      </Pressable>
+      </Press>
 
       <Section title="Account">
         {socialConfigured && <Item icon="login" tint={TINTS.brown} title={provider ? 'Sign-in' : 'Save your account'} value={provider || undefined}
@@ -235,6 +237,7 @@ export default function Settings() {
 
       <Section title="Help and support">
         <Item icon="bubble" tint={TINTS.brown} title="Help center" sub="Ask Bitey anything about Chompo" onPress={() => router.push('/bitey')} />
+        <Item icon="help" tint={TINTS.caramel} title="Replay tutorial" sub="A quick tour of Chompo" onPress={replayTour} />
         <Item icon="mail" tint={TINTS.slate} title="Contact support" value={SUPPORT_EMAIL ? 'Email' : undefined} onPress={() => mailSupport('Chompo help')} />
         <Item icon="alert" tint={TINTS.terracotta} title="Report a problem" onPress={reportProblem} />
         <Item icon="share" tint={TINTS.olive} title="Share Chompo" last={!SHARE_URL}
@@ -279,7 +282,7 @@ function Item({ icon, tint, title, sub, value, onPress, right, action, danger, l
   icon: IconName; tint: string; title: string; sub?: string; value?: string; onPress?: () => void; right?: ReactNode; action?: string; danger?: boolean; last?: boolean;
 }) {
   return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined}
+    <Press scale={0.98} feel="select" onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, minHeight: 56,
         borderBottomWidth: last ? 0 : 1, borderBottomColor: Colors.divider, backgroundColor: pressed ? Colors.tile2 + '55' : 'transparent' })}>
       <SettingsIcon name={icon} tint={tint} />
@@ -293,6 +296,6 @@ function Item({ icon, tint, title, sub, value, onPress, right, action, danger, l
           {action ? <T style={{ fontWeight: '700', color: Colors.accent }}>{action}</T> : onPress ? <Chevron /> : null}
         </View>
       )}
-    </Pressable>
+    </Press>
   );
 }

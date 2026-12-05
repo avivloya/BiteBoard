@@ -132,7 +132,7 @@ export default function RecipeScreen() {
         <View style={{ gap: 8 }}>
           <T variant="label">Save to a board</T>
           <Row>
-            {boards.map((b) => <Chip key={b.id} label={b.ids.includes(recipe.id) ? `✓ ${b.name}` : b.name} selected={b.ids.includes(recipe.id)} onPress={() => toggleSave(b.id, recipe.id)} />)}
+            {boards.map((b) => <Chip key={b.id} label={b.ids.includes(recipe.id) ? `✓ ${b.name}` : b.name} selected={b.ids.includes(recipe.id)} feel={b.ids.includes(recipe.id) ? 'select' : 'success'} onPress={() => toggleSave(b.id, recipe.id)} />)}
           </Row>
           <Row style={{ flexWrap: 'nowrap', alignItems: 'flex-end' }}>
             <View style={{ flex: 1 }}><Field label="New board" value={newBoard} onChangeText={setNewBoard} placeholder="Dinner ideas" /></View>

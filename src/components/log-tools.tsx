@@ -1,11 +1,12 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { G, Path, Rect } from 'react-native-svg';
 
 import { Sheet } from '@/components/safety';
 import { T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
+import { Press } from '@/components/press';
 
 /** A screwdriver drawn on a slant: handle up top right, tip down bottom left. */
 export function ScrewdriverIcon({ size = 24, color = Colors.accentInk }: { size?: number; color?: string }) {
@@ -48,15 +49,15 @@ export function LogToolsButton({ onQuickAdd, current, replace }: { onQuickAdd?: 
   };
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Logging tools" hitSlop={8}
-        style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 21, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+      <Press scale={0.9} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Logging tools" hitSlop={8}
+        style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' }}>
         <ScrewdriverIcon />
-      </Pressable>
+      </Press>
       {open && (
         <Sheet title="Log a meal" onClose={() => setOpen(false)}>
           <View style={{ gap: 8 }}>
             {tools.map((t) => (
-              <Pressable key={t.name} onPress={() => go(t)} accessibilityRole="button" accessibilityLabel={`${t.name}. ${t.sub}`}
+              <Press scale={0.97} feel="select" key={t.name} onPress={() => go(t)} accessibilityRole="button" accessibilityLabel={`${t.name}. ${t.sub}`}
                 style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 14, borderRadius: Radius.md, backgroundColor: pressed ? Colors.tile2 : Colors.surface2 })}>
                 <T style={{ fontSize: 24, width: 32, textAlign: 'center' }}>{t.emoji}</T>
                 <View style={{ flex: 1 }}>
@@ -64,7 +65,7 @@ export function LogToolsButton({ onQuickAdd, current, replace }: { onQuickAdd?: 
                   <T variant="muted" style={{ fontSize: 13 }}>{t.sub}</T>
                 </View>
                 <T variant="muted">›</T>
-              </Pressable>
+              </Press>
             ))}
           </View>
         </Sheet>

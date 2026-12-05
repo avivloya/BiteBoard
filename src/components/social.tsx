@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { T } from '@/components/ui';
@@ -9,6 +9,7 @@ import { Colors } from '@/constants/theme';
 import { blockedIds, followCounts, friendIds, loadHidden, myProfile, profilesByIds, recipesBy, visible } from '@/lib/social';
 import { registerPush } from '@/lib/push';
 import { useSocial } from '@/lib/social-store';
+import { Press } from '@/components/press';
 
 // The verified badge. `verified` is set only by Chompo on the server (migration 0008).
 export function Verified({ on, size = 14, color = Colors.accent }: { on?: boolean; size?: number; color?: string }) {
@@ -45,11 +46,11 @@ export function FollowCounts({ id }: { id: string }) {
   // under the centered profile picture.
   // Tap Following or Followers to see who it is.
   const stat = (n: number, label: string, tab?: 'following' | 'followers') => (
-    <Pressable disabled={!tab} onPress={() => tab && router.push({ pathname: '/follows', params: { id, tab } })} accessibilityRole={tab ? 'button' : undefined}
+    <Press feel="select" disabled={!tab} onPress={() => tab && router.push({ pathname: '/follows', params: { id, tab } })} accessibilityRole={tab ? 'button' : undefined}
       style={({ pressed }) => ({ alignItems: 'center', width: 80, paddingVertical: 2, borderRadius: 10, opacity: pressed ? 0.6 : 1 })}>
       <T style={{ fontSize: 19, fontWeight: '800', color: Colors.ink }}>{short(n)}</T>
       <T variant="muted" style={{ fontSize: 12.5 }}>{label}</T>
-    </Pressable>
+    </Press>
   );
   return (
     <View style={{ flexDirection: 'row', gap: 2, marginVertical: 4 }}>

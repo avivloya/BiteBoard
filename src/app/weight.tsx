@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Row, Screen } from '@/components/screen';
 import { Button, Field, Panel, T } from '@/components/ui';
@@ -9,6 +9,7 @@ import { Colors } from '@/constants/theme';
 import { isImperial } from '@/constants/app';
 import { kgToLb, lbToKg } from '@/lib/plan';
 import { useStore } from '@/lib/store';
+import { Press } from '@/components/press';
 
 export default function WeightScreen() {
   const { weights, profile, logWeight, removeWeight } = useStore();
@@ -25,7 +26,7 @@ export default function WeightScreen() {
     <Screen edges={[]} bg={Colors.surface}>
       <Row style={{ justifyContent: 'space-between' }}>
         <T variant="h2">Weight</T>
-        <Pressable onPress={() => router.push('/weight-progress')} hitSlop={10} accessibilityRole="button"><T variant="muted">💧 See progress ›</T></Pressable>
+        <Press onPress={() => router.push('/weight-progress')} hitSlop={10} accessibilityRole="button"><T variant="muted">💧 See progress ›</T></Press>
       </Row>
       <Row style={{ flexWrap: 'nowrap' }}>
         {[['Now', latest], ['Change', latest != null && start != null ? Math.round((latest - start) * 10) / 10 : undefined], ['To goal', latest != null ? Math.round((latest - goal) * 10) / 10 : undefined]].map(([l, v]) => (
@@ -47,7 +48,7 @@ export default function WeightScreen() {
             <T>{d}</T>
             <Row>
               <T variant="num">{show(weights[d])} {unit}</T>
-              <Pressable onPress={() => removeWeight(d)} hitSlop={10} accessibilityLabel={`Remove weight for ${d}`}><T variant="muted">Remove</T></Pressable>
+              <Press feel="select" onPress={() => removeWeight(d)} hitSlop={10} accessibilityLabel={`Remove weight for ${d}`}><T variant="muted">Remove</T></Press>
             </Row>
           </Row>
         ))}

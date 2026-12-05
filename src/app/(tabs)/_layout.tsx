@@ -1,17 +1,29 @@
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, usePathname } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { NativeTabs } from 'expo-router/native-tabs';
-import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
+import { Platform, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BiteyAvatar } from '@/components/bitey-avatar';
+import { maybeStartTour, Tour } from '@/components/tour';
 import { Colors } from '@/constants/theme';
 import { useTr } from '@/lib/i18n';
+import { haptic } from '@/lib/haptics';
 import { useStore } from '@/lib/store';
+import { Press } from '@/components/press';
 
 /** Four tabs: home, Watch (videos, or recipes), track calories, your account. */
 export default function TabsLayout() {
   const profile = useStore((s) => s.profile);
   const t = useTr();
+  useTabTick();
+  const signedUp = !!profile;
+  // First time in the app: show the tutorial once the opening screen has faded.
+  useEffect(() => {
+    if (!signedUp) return;
+    const timer = setTimeout(() => { maybeStartTour(); }, 1900);
+    return () => clearTimeout(timer);
+  }, [signedUp]);
   if (!profile) return <Redirect href="/onboarding" />;
 
   return (
@@ -35,8 +47,19 @@ export default function TabsLayout() {
         </NativeTabs.Trigger>
       </NativeTabs>
       <BiteyBubble label={t('Bitey')} />
+      <Tour />
     </View>
   );
+}
+
+/** A soft selection tick each time you switch tabs, like the built-in iPhone apps. */
+function useTabTick() {
+  const path = usePathname();
+  const last = useRef(path);
+  useEffect(() => {
+    if (last.current !== path) haptic.select();
+    last.current = path;
+  }, [path]);
 }
 
 /** Bitey in a small circle, floating just over the Account tab. Tap to ask Bitey. */
@@ -47,12 +70,13 @@ function BiteyBubble({ label }: { label: string }) {
   // The native tab bar is about 49pt tall on iPhone and 80dp on Android, above the home indicator.
   const bar = Platform.OS === 'ios' ? 49 : 80;
   return (
-    <Pressable
+    <Press
+      scale={0.88}
       onPress={() => router.push('/bitey')}
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={6}
-      style={({ pressed }) => ({
+      style={{
         position: 'absolute',
         end: width / 8 - size / 2,
         bottom: insets.bottom + bar + 8,
@@ -69,9 +93,8 @@ function BiteyBubble({ label }: { label: string }) {
         shadowRadius: 6,
         shadowOffset: { width: 0, height: 2 },
         elevation: 4,
-        transform: [{ scale: pressed ? 0.92 : 1 }],
-      })}>
+      }}>
       <BiteyAvatar size={size - 4} />
-    </Pressable>
+    </Press>
   );
 }
