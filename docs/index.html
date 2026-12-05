@@ -1152,7 +1152,7 @@ function plSize(){const n=document.querySelector("header.top nav.tabs"),h=docume
 addEventListener("resize",()=>{if(PL.embed)plSize()});
 const plTop=()=>`<div class="pl-top"><button class="pl-tbtn" data-act="search" aria-label="Search">${icon('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',21)}</button>
   <div class="pl-tabs" role="tablist"><button role="tab" data-pl="page" data-p="0" aria-selected="${!PL.page}">Videos</button><button role="tab" data-pl="page" data-p="1" aria-selected="${!!PL.page}">Recipes</button></div>
-  <button class="pl-tbtn" data-act="add-menu" aria-label="Add a recipe">${icon('<path d="M12 5v14M5 12h14"/>',22)}</button></div>`;
+  <button class="pl-tbtn" data-pl="plus" aria-label="Film a post or add a recipe">${icon('<path d="M12 5v14M5 12h14"/>',22)}</button></div>`;
 function openPlayer(list,i,embed=false){if(PL.open)closePlayer(true);PL.list=list;PL.i=i;PL.open=true;PL.embed=embed;
   if(embed){plSize();document.body.classList.add("pl-embed")}else document.body.classList.add("cam-open");
   const el=document.createElement("div");el.id="player";el.className="player"+(embed?" embed":"");el.setAttribute("role",embed?"region":"dialog");el.setAttribute("aria-label","Videos");
@@ -1262,6 +1262,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pl]");
   if(a==="close")closePlayer();
   if(a==="unmute"){plUnlock();return}
   if(a==="page"){plPage(+b.dataset.p);return}
+  // + films a post on Videos, and opens the new-recipe form on Recipes.
+  if(a==="plus"){plPause();if(PL.page)writeSheet();else filmPost();return}
   if(a==="sound"){plSoundSheet(r);return}
   if(a==="use-sound"){const id=b.dataset.id;$("#plSheetWrap").innerHTML="";if(PL.embed)plPause();else closePlayer();CAM.useSound=id||null;filmPost();return}
   if(a==="sheet-x"){$("#plSheetWrap").innerHTML="";return}

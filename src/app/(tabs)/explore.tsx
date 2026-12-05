@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Masonry } from '@/components/recipe-card';
@@ -58,12 +58,6 @@ export default function Explore() {
       (!term || `${r.title} ${r.ing.join(' ')} ${r.tags.join(' ')} ${r.by ?? ''}`.toLowerCase().includes(term)),
   ), [posts, mine, term, filter]);
 
-  const add = () => Alert.alert('Add a recipe', undefined, [
-    { text: 'Film a post', onPress: () => startPost() },
-    { text: 'Write a recipe', onPress: () => router.push('/write-recipe') },
-    { text: 'Create one with AI', onPress: () => router.push('/ai-recipe') },
-    { text: 'Cancel', style: 'cancel' },
-  ]);
   // Videos and Recipes are two pages side by side inside one brown frame: swipe sideways, or tap the switch.
   const pager = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [pageW, setPageW] = useState(0);
@@ -82,7 +76,7 @@ export default function Explore() {
         <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-3.5-3.5" size={28} width={2.1} color={ink} outline={!onRecipes} />
       </Pressable>
       <View style={{ flexDirection: 'row', gap: 2, padding: 3, borderRadius: 999, borderWidth: 1.5, borderColor: '#6B4026', backgroundColor: 'rgba(74,46,28,0.55)' }}>{pill('watch', 'Videos')}{pill('recipes', 'Recipes')}</View>
-      <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Add a recipe" hitSlop={8}>
+      <Pressable onPress={() => (onRecipes ? router.push('/write-recipe') : startPost())} accessibilityRole="button" accessibilityLabel={onRecipes ? 'Add a recipe' : 'Film a post'} hitSlop={8}>
         <Icon d="M12 5v14M5 12h14" size={28} width={2.2} color={ink} outline={!onRecipes} />
       </Pressable>
     </View>
