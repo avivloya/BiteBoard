@@ -9,8 +9,11 @@ import { blockedReason, clean, maskSwears } from './moderation';
 import { useSocial } from './social-store';
 import type { Recipe } from './types';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+// Chompo's Supabase project. Both values are public (safe to ship in the app); a .env file can override them.
+export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://dbzxbsnkgtlqaeuzpjor.supabase.co';
+export const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_zO3nj4S7anRACd8zCXI4dw_jysmPjjL';
+const url = SUPABASE_URL;
+const anonKey = SUPABASE_ANON_KEY;
 
 export const socialConfigured = !!(url && anonKey);
 

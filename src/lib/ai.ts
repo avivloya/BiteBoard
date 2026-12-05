@@ -1,8 +1,8 @@
-import { ensureSession, supabase } from './social';
+import { ensureSession, supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from './social';
 import type { Meal } from './types';
 
 // Calls the Chompo backend (supabase/functions/ai). The Anthropic API key lives only on the server.
-const API_URL = process.env.EXPO_PUBLIC_AI_URL;
+const API_URL = process.env.EXPO_PUBLIC_AI_URL || `${SUPABASE_URL}/functions/v1/ai`;
 
 export type MealItem = { name: string; grams: number; kcal: number; protein: number; carbs: number; fat: number; fiber?: number };
 export type MealEstimate = { meal_name: string; items: MealItem[]; confidence: 'low' | 'medium' | 'high'; notes: string };
@@ -22,7 +22,7 @@ async function authHeaders(): Promise<Record<string, string>> {
   await ensureSession();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
-  return token ? { Authorization: `Bearer ${token}`, apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '' } : {};
+  return token ? { Authorization: `Bearer ${token}`, apikey: SUPABASE_ANON_KEY } : {};
 }
 
 async function call<T>(body: object): Promise<T> {
