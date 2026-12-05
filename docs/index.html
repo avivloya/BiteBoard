@@ -422,7 +422,7 @@ body.ob nav.tabs,body.ob .today-pill{display:none}
 .set-item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px;background:none;border:0;border-bottom:1px solid rgba(207,181,146,.35);font:inherit;color:inherit;text-align:left;cursor:pointer}
 .set-item:last-child{border-bottom:0}.set-item>span:first-child{display:grid;gap:2px}.set-item.danger b{color:var(--warn)}
 .set-sheet{gap:22px}.set-item{min-height:56px;padding:11px 14px}.set-item.static{cursor:default}.set-item:not(.static):active{background:rgba(207,181,146,.3)}
-.set-ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+.set-ic{flex:none;width:30px;height:30px;display:grid;place-items:center;color:var(--ink)}
 .set-tx{flex:1;min-width:0;display:grid;gap:2px}.set-tx b{font-size:16px;font-weight:600}.set-tx small{font-size:13px}
 .set-val{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;font-size:15px}.set-act{font-weight:700;color:var(--accent)}
 .chev{color:var(--muted);font-size:22px;line-height:1;margin-left:-4px}
@@ -467,6 +467,7 @@ body.cam-open{overflow:hidden}
 .cam-round b{display:grid;place-items:center;padding:0;font-size:13px}.cam-round small{font-size:11px;font-weight:700}
 .cam-shutter{position:relative;width:88px;height:88px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;background:transparent;box-shadow:inset 0 0 0 5px var(--accent),0 2px 10px rgba(29,20,13,.25);transition:transform .15s}
 .cam-shutter:disabled{opacity:.5}
+.cam-rec-canvas{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
 .cam-shutter i{width:68px;height:68px;border-radius:50%;background:var(--accent);transition:width .2s ease,height .2s ease}
 .cam-shutter.recording i{width:40px;height:40px}
 .cam-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none;overflow:visible}.cam-ring circle{fill:none;stroke:var(--bg);stroke-width:2.5;stroke-linecap:round;transition:stroke-dasharray .25s linear}
@@ -1650,7 +1651,7 @@ const SET_ICONS={
   erase:'<circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>',
   trash:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'};
 const TINT={brown:"#6B4026",terracotta:"#B5562C",caramel:"#B8864F",olive:"#6F7D4E",slate:"#5A6E85",rose:"#A0605A",plum:"#7A5A78",red:"#B23A2E"};
-const setIc=(n,t)=>`<i class="set-ic" style="background:${t}" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SET_ICONS[n]}</svg></i>`;
+const setIc=(n,t)=>`<i class="set-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SET_ICONS[n]}</svg></i>`;
 // One row. act: the data-act to run (or "" for no tap). opts: {sub, value, right, danger, x (use data-x instead), attrs}
 const setRow=(icon,tint,title,act,o={})=>{const tap=act||o.x,tag=tap?"button":"div",
   at=o.x?`data-x="${o.x}"`:act?`data-act="${act}"`:"";
@@ -2023,7 +2024,7 @@ async function camStart(){
     if(CAM.phase==="starting"||CAM.phase==="blocked")CAM.phase="ready";camRender();
   }catch(e){CAM.phase="blocked";camRender()}
 }
-function camClose(){clearInterval(CAM.t);CAM.stream?.getTracks().forEach(t=>t.stop());CAM.stream=null;$("#cam")?.remove();document.body.classList.remove("cam-open")}
+function camClose(){clearInterval(CAM.t);camRecStop();CAM.stream?.getTracks().forEach(t=>t.stop());CAM.stream=null;$("#cam")?.remove();document.body.classList.remove("cam-open")}
 const camIcon={
   flip:'<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/>',
   flash:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
@@ -2096,7 +2097,7 @@ function camRender(){
     <div class="cam-top">${live?`<span class="cam-spacer"></span>`:`<button class="cam-x" data-cam="close" aria-label="Close">${camSvg("close")}</button>`}
       ${live?`<span class="cam-time ${CAM.phase}"><i></i>${mmss(CAM.secs)}</span>`:brand}<span class="cam-spacer"></span></div>
     ${live?`<div class="cam-bar"><i style="width:${Math.min(100,CAM.secs/CAM.limit*100)}%"></i></div>`:""}
-    <div class="cam-side">${CAM.phase==="paused"&&CAM.clips.length?camTool("clips","clips","Clips",CAM.showClips):""}${live?"":camTool("flip","flip","Flip")}${!live&&CAM.facing==="user"?camTool("mirror","mirror","Mirror",CAM.mirror):""}${CAM.facing==="environment"?camTool("flash","flash","Flash",CAM.torch):""}${live?"":camTool("speed","speed",speedName(CAM.speed),CAM.speed!==1)}${live?"":camTool("filter","filter",CAM.filter==="none"?"Filter":CAM_FILTERS.find(z=>z[0]===CAM.filter)[1],CAM.filter!=="none")}${live?"":camTool("timer","timer",CAM.timer?"3s":"Timer",CAM.timer)}</div>
+    <div class="cam-side">${CAM.phase==="paused"&&CAM.clips.length?camTool("clips","clips","Clips",CAM.showClips):""}${!live||(CAM.phase==="paused"&&CAM.rc)?camTool("flip","flip","Flip"):""}${!live&&CAM.facing==="user"?camTool("mirror","mirror","Mirror",CAM.mirror):""}${CAM.facing==="environment"?camTool("flash","flash","Flash",CAM.torch):""}${live?"":camTool("speed","speed",speedName(CAM.speed),CAM.speed!==1)}${live?"":camTool("filter","filter",CAM.filter==="none"?"Filter":CAM_FILTERS.find(z=>z[0]===CAM.filter)[1],CAM.filter!=="none")}${live?"":camTool("timer","timer",CAM.timer?"3s":"Timer",CAM.timer)}</div>
     ${CAM.phase==="countdown"?`<div class="cam-count">${CAM.count}</div>`:""}
     ${CAM.phase==="starting"?`<div class="cam-count small"><span class="spinner"></span></div>`:""}
     <div class="cam-bottom">
@@ -2116,12 +2117,40 @@ function camRender(){
 // The thin line around the record button draws itself as you film, full circle at the time limit.
 const camRing=()=>Math.min(100,CAM.secs/CAM.limit*100).toFixed(2);
 function camTick(){const i=$("#cam .cam-bar i");if(i)i.style.width=Math.min(100,CAM.secs/CAM.limit*100)+"%";const r=$("#cam .cam-ring circle");if(r)r.setAttribute("stroke-dasharray",camRing()+" 100");const t=$("#cam .cam-time");if(t)t.lastChild.textContent=mmss(CAM.secs)}
+// Filming records a hidden canvas that copies the camera (plus the mic), not the camera itself,
+// so the camera can be flipped between takes and both end up in the same video.
+// The selfie mirror is drawn into the picture, so the video doesn't need flipping on playback.
+function camRecStream(){
+  const v=$("#cam video.live");if(!v?.videoWidth||!HTMLCanvasElement.prototype.captureStream)return null;
+  const k=Math.min(1,1080/Math.min(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");
+  c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;
+  c.className="cam-rec-canvas";$("#cam").appendChild(c);const g=c.getContext("2d");
+  const draw=()=>{if(CAM.rc!==c)return;const v=$("#cam video.live");
+    if(v&&v.videoWidth&&v.readyState>=2){const r=Math.max(c.width/v.videoWidth,c.height/v.videoHeight),w=v.videoWidth*r,h=v.videoHeight*r;
+      g.save();if(CAM.facing==="user"&&CAM.mirror){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(v,(c.width-w)/2,(c.height-h)/2,w,h);g.restore()}
+    requestAnimationFrame(draw)};
+  CAM.rc=c;draw();
+  try{const out=c.captureStream(30);CAM.stream.getAudioTracks().forEach(t=>out.addTrack(t));return out}catch(e){CAM.rc=null;c.remove();return null}
+}
+function camRecStop(){CAM.rc?.remove();CAM.rc=null}
+// Flip front/back camera while paused between takes. Only the picture changes, the mic keeps going.
+async function camFlipLive(){
+  if(CAM.phase!=="paused"||!CAM.rc||CAM.flipping)return;CAM.flipping=true;
+  const was=CAM.facing,get=f=>navigator.mediaDevices.getUserMedia({video:{facingMode:f,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});
+  CAM.facing=was==="environment"?"user":"environment";CAM.torch=false;
+  // iPhone only lets one camera run at a time, so the old one stops first.
+  CAM.stream.getVideoTracks().forEach(t=>{t.stop();CAM.stream.removeTrack(t)});
+  let ns;try{ns=await get(CAM.facing)}catch(e){CAM.facing=was;try{ns=await get(was)}catch(e2){}toast("Couldn't switch cameras.")}
+  ns?.getVideoTracks().forEach(t=>CAM.stream.addTrack(t));
+  const lv=$("#cam video.live");if(lv){lv.srcObject=null;lv.srcObject=CAM.stream;lv.play().catch(()=>{})}
+  CAM.flipping=false;camRender()}
 function camRecord(){
   CAM.recMirror=CAM.facing==="user";CAM.ed=null;CAM.chunks=[];CAM.secs=0;CAM.showSpeed=false;CAM.trim=null;CAM.dur=0;CAM.edit=null;CAM.clips=[];CAM.cuts=[];CAM.acc=0;CAM.t0=0;CAM.discard=false;
   const type=["video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported?.(t))||"";
-  try{CAM.rec=new MediaRecorder(CAM.stream,{...(type?{mimeType:type}:{}),videoBitsPerSecond:5000000,audioBitsPerSecond:128000})}catch(e){toast("Filming isn't supported in this browser. Try uploading a video.");return}
+  const rs=camRecStream();if(rs)CAM.recMirror=false;
+  try{CAM.rec=new MediaRecorder(rs||CAM.stream,{...(type?{mimeType:type}:{}),videoBitsPerSecond:5000000,audioBitsPerSecond:128000})}catch(e){camRecStop();toast("Filming isn't supported in this browser. Try uploading a video.");return}
   CAM.rec.ondataavailable=e=>e.data.size&&CAM.chunks.push(e.data);
-  CAM.rec.onstop=()=>{clearInterval(CAM.t);if(CAM.discard){CAM.discard=false;CAM.chunks=[];CAM.secs=0;CAM.clips=[];CAM.cuts=[];CAM.phase="ready";camRender();return}camClipEnd();CAM.blob=new Blob(CAM.chunks,{type:CAM.rec.mimeType||"video/webm"});CAM.url=URL.createObjectURL(CAM.blob);CAM.dur=Math.round(CAM.acc/100)/10;CAM.phase="review";camRender()};
+  CAM.rec.onstop=()=>{clearInterval(CAM.t);camRecStop();if(CAM.discard){CAM.discard=false;CAM.chunks=[];CAM.secs=0;CAM.clips=[];CAM.cuts=[];CAM.phase="ready";camRender();return}camClipEnd();CAM.blob=new Blob(CAM.chunks,{type:CAM.rec.mimeType||"video/webm"});CAM.url=URL.createObjectURL(CAM.blob);CAM.dur=Math.round(CAM.acc/100)/10;CAM.phase="review";camRender()};
   CAM.rec.start(250);CAM.phase="recording";camClipStart();
   CAM.t=setInterval(()=>{if(CAM.phase!=="recording")return;const was=CAM.secs;CAM.secs=camKept();if(CAM.secs>=CAM.limit)CAM.rec.stop();else if(was<0.5&&CAM.secs>=0.5)camRender();else camTick()},250);
   camRender();
@@ -2130,6 +2159,7 @@ function camReview(file){CAM.roll=false;CAM.recMirror=false;CAM.ed=null;CAM.clip
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cam]");if(!b)return;const a=b.dataset.cam;
   if(a==="close"){camClose();CAM.then(null)}
   if(a==="retry"){CAM.phase="starting";camRender();camStart()}
+  if(a==="flip"&&CAM.phase==="paused"){camFlipLive();return}
   if(a==="flip"){CAM.facing=CAM.facing==="environment"?"user":"environment";CAM.torch=false;camStart()}
   if(a==="flash"){CAM.torch=!CAM.torch;const t=CAM.stream?.getVideoTracks()[0];t?.applyConstraints({advanced:[{torch:CAM.torch}]}).catch(()=>{CAM.torch=false;toast("This camera doesn't have a flash.");camRender()});camRender()}
   if(a==="speed"){CAM.showSpeed=!CAM.showSpeed;CAM.showFilter=false;camRender()}
@@ -2179,6 +2209,7 @@ function camDelete(i){if(CAM.phase!=="paused"||!CAM.clips[i])return;const c=CAM.
   CAM.cuts.push([Math.round(c[0]*100)/100,Math.round(c[1]*100)/100]);CAM.cuts.sort((a,b)=>a[0]-b[0]);CAM.secs=camKept();toast(`Clip ${i+1} deleted`);camRender()}
 function camPause(){if(CAM.phase!=="recording")return;try{CAM.rec.pause()}catch(e){}camClipEnd();CAM.secs=camKept();CAM.showClips=false;CAM.phase="paused";camRender()}
 function camGo(){
+  if(CAM.phase==="paused"&&CAM.flipping)return;
   if(CAM.phase==="paused"){try{CAM.rec.resume()}catch(e){}camClipStart();CAM.phase="recording";camRender();return}
   if(CAM.phase!=="ready")return;
   if(!CAM.timer)return camRecord();
