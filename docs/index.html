@@ -535,7 +535,7 @@ body.cam-open{overflow:hidden}
 /* Watch: the video feed fills the page above the tab bar, in a brown frame. Plain cream icons, brown heart on double-tap. */
 body.pl-embed{overflow:hidden}
 .player.embed{z-index:22;top:env(safe-area-inset-top,0px);bottom:var(--nav-h,0px);background:var(--bg)}
-.pl-frame{position:absolute;inset:4px 8px 8px;border-radius:26px;border:3px solid #6B4026;box-shadow:0 6px 24px rgba(74,46,28,.22);overflow:hidden;background:var(--bg);transform:translateZ(0)}
+.pl-frame{position:absolute;inset:4px 8px 8px;border-radius:26px;border:3px solid #6B4026;box-shadow:0 6px 24px rgba(74,46,28,.22);overflow:hidden;background:var(--bg);isolation:isolate}
 .pl-pager{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pl-pager::-webkit-scrollbar{display:none}
 .pl-page{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
@@ -551,7 +551,11 @@ body.pl-embed{overflow:hidden}
 @media (min-width:761px){.player.embed{top:var(--head-h,64px);left:50%;right:auto;width:min(480px,100%);transform:translateX(-50%)}}
 .player{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pl-scroll{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.pl-slide{contain:layout paint;transform:translateZ(0)}
+.pl-slide{isolation:isolate}
+/* iPhone Safari can paint a playing video over everything beside it; giving the overlays their own layer keeps them on top. */
+.pl-slide video,.pl-slide chompo-slides{z-index:0}
+.pl-slide .pl-rail,.pl-slide .pl-info,.pl-slide .pl-paused{z-index:2;transform:translateZ(0);-webkit-transform:translateZ(0)}
+.pl-slide::after{z-index:1}
 .pl-top{position:absolute;top:0;left:0;right:0;z-index:3;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:14px 20px;pointer-events:none}
 .player.embed .pl-top{top:4px;left:8px;right:8px;padding:12px 12px}
 .pl-top>*{pointer-events:auto}
@@ -1203,6 +1207,8 @@ document.addEventListener("pointerdown",e=>{const s=e.target.closest("#player .p
 document.addEventListener("pointermove",e=>{if(G.hold&&Math.hypot(e.clientX-G.sx,e.clientY-G.sy)>10){clearTimeout(G.hold);G.hold=0}},{passive:true});
 const plRelease=()=>{clearTimeout(G.hold);G.hold=0;if(G.fast){G.fast.playbackRate=+G.fast.dataset.speed||1;G.fast=null;G.skip=true;$("#player")?.classList.remove("fast")}};
 document.addEventListener("pointerup",plRelease);document.addEventListener("pointercancel",plRelease);
+["touchend","touchcancel"].forEach(t=>document.addEventListener(t,plRelease,{passive:true}));
+document.addEventListener("scroll",e=>{if(e.target?.closest?.("#player"))plRelease()},{capture:true,passive:true});
 document.addEventListener("contextmenu",e=>{if(e.target.closest("#player .pl-slide"))e.preventDefault()});
 function plHeart(s,x,y){const r=s.getBoundingClientRect(),h=document.createElement("i");h.className="pl-heart";h.style.left=(x-r.left)+"px";h.style.top=(y-r.top)+"px";h.style.setProperty("--rot",(Math.random()*28-14).toFixed(1)+"deg");
   h.innerHTML=`<svg viewBox="0 0 24 24" width="104" height="104"><path d="${HEART_D}" fill="#8B4A2B" stroke="#F8EFE2" stroke-width="1.1" stroke-linejoin="round"/></svg>`;s.appendChild(h);setTimeout(()=>h.remove(),950)}
@@ -1218,14 +1224,16 @@ function plTap(e,s){if(G.skip){G.skip=false;return}
   G.t=now;G.x=e.clientX;G.y=e.clientY;G.flip=true;plToggle(s)}
 // The sound a video uses, so people can film their own post with it. Starter videos were made with these tracks.
 const STARTER_TRACKS=["sunny","lofi","upbeat","chill","bounce"];
-function plSound(r){const id=r.music||(r.official?STARTER_TRACKS[((+String(r.id).slice(1)||1)-1)%5]:null),t=id&&SOUNDS.find(x=>x.id===id);return t?{id,name:t.name}:null}
-function plRails(only){document.querySelectorAll("#player .pl-rail").forEach(el=>{const r=PL.list[+el.dataset.i],k=pkey(r);if(only&&k!==only)return;const on=iLike(k),n=likeCount(k),c=commentsFor(k).length,i=el.dataset.i;
+function plSound(r){try{return plSound0(r)}catch(e){return null}}
+function plSound0(r){const id=r.music||(r.official?STARTER_TRACKS[((+String(r.id).slice(1)||1)-1)%5]:null),t=id&&SOUNDS.find(x=>x.id===id);return t?{id,name:t.name}:null}
+function plRails(only){document.querySelectorAll("#player .pl-rail").forEach(el=>{try{plRail(el,only)}catch(e){console.error(e)}})}
+function plRail(el,only){{const r=PL.list[+el.dataset.i],k=pkey(r);if(only&&k!==only)return;const on=iLike(k),n=likeCount(k),c=commentsFor(k).length,i=el.dataset.i;
   const disc=r.official?`<img src="icon-192.png" alt="">`:S.people[r.byId]?.photo?`<img src="${esc(S.people[r.byId].photo)}" alt="">`:`<b>${esc((r.by||"?")[0].toUpperCase())}</b>`;
   el.innerHTML=`<button class="pl-btn ${on?"on":""}" data-pl="like" data-i="${i}" aria-pressed="${on}" aria-label="Like"><span class="pl-ic">${icon(IC.heart,32,on?"#8B4A2B":"none")}</span><small>${n||"Like"}</small></button>
     <button class="pl-btn" data-pl="comments" data-i="${i}" aria-label="Comments"><span class="pl-ic">${icon('<path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z"/>',30)}</span><small>${c||"Comment"}</small></button>
     <button class="pl-btn" data-pl="share" data-i="${i}" aria-label="Share"><span class="pl-ic">${icon('<path d="M21 4 3 11l7 2.5M21 4l-5.5 16-5.5-6.5M21 4 10 13.5"/>',29)}</span><small>Share</small></button>
     <button class="pl-btn" data-pl="more" data-i="${i}" aria-label="More"><span class="pl-ic">${icon('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',28,"currentColor")}</span></button>
-    <button class="pl-disc" data-pl="sound" data-i="${i}" aria-label="Sound: ${esc(plSound(r)?.name||"Original sound")}"><span class="pl-vinyl">${disc}</span><i class="pl-note" aria-hidden="true">♪</i></button>`})}
+    <button class="pl-disc" data-pl="sound" data-i="${i}" aria-label="Sound: ${esc(plSound(r)?.name||"Original sound")}"><span class="pl-vinyl">${disc}</span><i class="pl-note" aria-hidden="true">♪</i></button>`}}
 function plSheet(kind,html){$("#plSheetWrap").innerHTML=`<div class="pl-scrim" data-pl="sheet-close"><div class="pl-sheet" id="plSheet" data-kind="${kind}">${html}</div></div>`}
 function plComments(r){const k=pkey(r),cs=commentsFor(k);
   const who=u=>u===ME()?(S.people[uidUser]||{name:S.profile?.name,handle:S.profile?.handle,photo:S.profile?.photo}):S.people[u];
