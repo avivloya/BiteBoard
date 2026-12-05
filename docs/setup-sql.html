@@ -18,6 +18,7 @@
 </head>
 <body>
 <main>
+  <div id="sqlhelp">
   <h1>Chompo database setup</h1>
   <ol>
     <li>Tap <b>Copy setup SQL</b> below.</li>
@@ -25,13 +26,26 @@
     <li>Tap in the empty editor, then <b>Paste</b>.</li>
     <li>Tap <b>Run</b>. You should see <b>Chompo database is ready</b>.</li>
   </ol>
+  </div>
+  <div id="aihelp" hidden>
+  <h1>Chompo AI function</h1>
+  <ol>
+    <li>Tap <b>Copy AI function</b> below.</li>
+    <li>In Supabase, open <b>Edge Functions</b>, tap <b>Deploy a new function</b>, then <b>Via Editor</b>.</li>
+    <li>Select everything in the editor and <b>Paste</b> over it.</li>
+    <li>Name the function <b>ai</b> and tap <b>Deploy function</b>.</li>
+  </ol>
+  </div>
   <button id="copy" disabled>Loading…</button>
   <pre id="sql"></pre>
 </main>
 <script>
   const btn = document.getElementById('copy'), pre = document.getElementById('sql');
-  fetch('https://raw.githubusercontent.com/avivloya/BiteBoard/claude/expo-app/supabase/setup_all.sql', { cache: 'no-store' })
-    .then(r => r.text()).then(t => { pre.textContent = t; btn.disabled = false; btn.textContent = 'Copy setup SQL'; })
+  const ai = new URLSearchParams(location.search).get('f') === 'ai';
+  if (ai) { document.getElementById('sqlhelp').hidden = true; document.getElementById('aihelp').hidden = false; document.title = 'Chompo AI function'; }
+  const RAW = 'https://raw.githubusercontent.com/avivloya/BiteBoard/claude/expo-app/supabase/';
+  fetch(RAW + (ai ? 'functions/ai/one-file.ts' : 'setup_all.sql'), { cache: 'no-store' })
+    .then(r => r.text()).then(t => { pre.textContent = t; btn.disabled = false; btn.textContent = ai ? 'Copy AI function' : 'Copy setup SQL'; })
     .catch(() => { btn.textContent = 'Could not load. Refresh the page.'; });
   btn.onclick = async () => {
     try { await navigator.clipboard.writeText(pre.textContent); }
