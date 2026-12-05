@@ -1,9 +1,11 @@
 import { Redirect, router } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
+import { useEffect } from 'react';
 import { Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BiteyAvatar } from '@/components/bitey-avatar';
+import { maybeStartTour, Tour } from '@/components/tour';
 import { Colors } from '@/constants/theme';
 import { useTr } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
@@ -12,6 +14,13 @@ import { useStore } from '@/lib/store';
 export default function TabsLayout() {
   const profile = useStore((s) => s.profile);
   const t = useTr();
+  const signedUp = !!profile;
+  // First time in the app: show the tutorial once the opening screen has faded.
+  useEffect(() => {
+    if (!signedUp) return;
+    const timer = setTimeout(() => { maybeStartTour(); }, 1900);
+    return () => clearTimeout(timer);
+  }, [signedUp]);
   if (!profile) return <Redirect href="/onboarding" />;
 
   return (
@@ -35,6 +44,7 @@ export default function TabsLayout() {
         </NativeTabs.Trigger>
       </NativeTabs>
       <BiteyBubble label={t('Bitey')} />
+      <Tour />
     </View>
   );
 }
