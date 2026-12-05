@@ -599,6 +599,15 @@ body.pl-embed{overflow:hidden}
 .player.fast .pl-2x{opacity:1}
 .pl-sound{cursor:pointer}.pl-sound[hidden]{display:none}
 .player.fast .pl-info,.player.fast .pl-rail,.player.fast .pl-top{opacity:0;transition:opacity .2s}
+/* Small name and caption, low down, so more of the video shows (Aviv 2026-12-05). */
+.pl-info{gap:3px;bottom:calc(env(safe-area-inset-bottom) + 12px)}
+.player.embed .pl-info{bottom:12px;left:14px}
+.pl-by{font-size:13px;gap:6px}.pl-by .avatar{width:22px!important;height:22px!important}
+.pl-info h3{font-size:14.5px;line-height:1.2}
+.pl-info p{font-size:12.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pl-facts{font-size:11px}
+.pl-recipe{padding:5px 11px;font-size:11.5px;margin-top:2px}
+.pl-slide::after{height:28%}
 .pl-scrim{background:rgba(10,6,3,.4);animation:plfade .2s ease}
 @keyframes plfade{from{opacity:0}}
 .pl-sheet{background:var(--surface);border-radius:28px 28px 0 0;padding:8px 18px calc(env(safe-area-inset-bottom,0px) + 12px);box-shadow:0 -10px 40px rgba(20,10,4,.25);animation:plup .28s cubic-bezier(.2,.9,.3,1)}

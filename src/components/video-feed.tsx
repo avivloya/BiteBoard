@@ -209,17 +209,17 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
         {hearts.filter((h) => h.i === i).map((h) => <HeartPop key={h.id} x={h.x} y={h.y} rot={h.rot} />)}
         <View pointerEvents="none" style={s.shade} />
 
-        <Edge edges={['bottom']} style={[s.info, { bottom: embedded ? 20 : 18 }, fast && i === current && s.hidden]} pointerEvents="box-none">
+        <Edge edges={['bottom']} style={[s.info, { bottom: embedded ? 10 : 10 }, fast && i === current && s.hidden]} pointerEvents="box-none">
           {!!r.by && (
             <Pressable onPress={() => { if (r.byId) leave(() => router.push({ pathname: '/person/[id]', params: { id: r.byId! } })); }} accessibilityRole="link">
-              <Row>{r.official ? <ChompoAvatar size={30} /> : author && <Avatar p={author} size={30} />}<T style={s.handle}>@{r.by}</T><Verified on={r.official || author?.verified} color={CREAM} /></Row>
+              <Row style={{ gap: 6 }}>{r.official ? <ChompoAvatar size={22} /> : author && <Avatar p={author} size={22} />}<T style={s.handle}>@{r.by}</T><Verified on={r.official || author?.verified} color={CREAM} /></Row>
             </Pressable>
           )}
-          {!!r.title && r.title !== r.caption && <T variant="h3" style={{ color: '#fff' }}>{r.title}</T>}
-          {!!r.caption && <T style={{ color: '#fff' }} numberOfLines={3}>{r.caption}</T>}
+          {!!r.title && r.title !== r.caption && <T style={{ color: '#fff', fontWeight: '800', fontSize: 14.5 }} numberOfLines={1}>{r.title}</T>}
+          {!!r.caption && <T style={{ color: '#fff', fontSize: 12.5, lineHeight: 16 }} numberOfLines={2}>{r.caption}</T>}
           {r.kcal > 0 && (
             <Pressable onPress={() => leave(() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } }))} style={s.recipe} accessibilityRole="button">
-              <T style={{ color: Colors.ink, fontWeight: '700', fontSize: 13 }}>View recipe · {Math.round(r.kcal)} kcal</T>
+              <T style={{ color: Colors.ink, fontWeight: '700', fontSize: 11.5 }}>View recipe · {Math.round(r.kcal)} kcal</T>
             </Pressable>
           )}
         </Edge>
@@ -440,13 +440,14 @@ function SendTo({ post, userId, friendIds, people }: { post: Recipe; userId: str
 const s = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   hidden: { opacity: 0 },
-  shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%', backgroundColor: 'rgba(18,12,7,0.32)' },
+  shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '28%', backgroundColor: 'rgba(18,12,7,0.28)' },
   top: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 14, paddingTop: 8 },
   fastWrap: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center', paddingTop: 64 },
   fast: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: 'rgba(74,46,28,0.75)', borderWidth: 1.5, borderColor: '#6B4026' },
-  info: { position: 'absolute', left: 16, right: 84, gap: 6, alignItems: 'flex-start' },
-  handle: { color: '#fff', fontWeight: '800' },
-  recipe: { backgroundColor: Colors.bg, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  // Small and low so more of the video shows.
+  info: { position: 'absolute', left: 14, right: 84, gap: 3, alignItems: 'flex-start' },
+  handle: { color: '#fff', fontWeight: '800', fontSize: 13 },
+  recipe: { backgroundColor: Colors.bg, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5, marginTop: 2 },
   rail: { position: 'absolute', right: 2, width: 70, gap: 16, alignItems: 'center' },
   iconShadow: { shadowColor: '#28140a', shadowOpacity: 0.4, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } },
   disc: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#2A1A10', borderWidth: 2, borderColor: '#6B4026', shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
