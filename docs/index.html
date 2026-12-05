@@ -931,8 +931,10 @@ function limitNote(p,which){const l=nameLimits(p)[which];return l?`You can chang
 const PW_RULES=[["8+ characters",p=>p.length>=8],["An uppercase letter",p=>/[A-Z]/.test(p)],["A lowercase letter",p=>/[a-z]/.test(p)],["A number",p=>/[0-9]/.test(p)],["A symbol (like ! ? # @)",p=>/[^A-Za-z0-9]/.test(p)]];
 const pwRulesHtml=(pw="")=>PW_RULES.map(([t,f])=>`<li class="${f(pw)?"ok":""}">${t}</li>`).join("");
 const pwProblem=pw=>PW_RULES.every(([,f])=>f(pw))?"":"Your password needs every item in the list.";
+// Your public profile name is the one name used everywhere (Home greeting, Settings...), so the two can't drift apart.
+function syncMyName(){const me=uidUser&&S.people[uidUser];if(S.profile&&me?.name&&S.profile.name!==me.name){S.profile={...S.profile,name:me.name};saveProfile()}}
 function publishProfile(){
-  const me=S.people[uidUser];if(S.mode!=="db"||!me)return;
+  const me=S.people[uidUser];if(S.mode!=="db"||!me)return;syncMyName();
   const fa=socGet("follow-at",{});const body={handle:me.handle,name:me.name,bio:me.bio||"",photo:me.photo||null,...(me.nameChangedAt?{nameChangedAt:me.nameChangedAt}:{}),...(me.handleChangedAt?{handleChangedAt:me.handleChangedAt}:{}),following:S.friends,followedAt:Object.fromEntries(S.friends.map(x=>[x,fa[x]||0])),streak:streakInfo().n,recipes:S.mine.filter(r=>r.shared).map(r=>({...r,photo:S.photos[r.id]||r.photo||null,shared:undefined})),updated:Date.now()};
   S.people[uidUser]=body;
   chains.pub=(chains.pub||Promise.resolve()).then(()=>db.doc("profiles/"+uidUser).set(JSON.parse(JSON.stringify(body)))).catch(e=>{
@@ -1429,7 +1431,7 @@ function viewHome(){
   const hi=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",pct=Math.min(100,t.kcal/g.kcal*100);
   const ideas=[...(S.mode==="db"?forYou().slice(0,4):[]),...LIB.filter(r=>r.kcal<=Math.max(250,left)&&(r.cat===guessMeal()||r.cat==="Snack"))].slice(0,8);
   return `<div class="home">
-    <div><div class="note">${hi}${st.n?` · ${st.n} day streak`:""}</div><h1>${esc(S.profile?.name||"Welcome")}</h1></div>
+    <div><div class="note">${hi}${st.n?` · ${st.n} day streak`:""}</div><h1>${esc((uidUser&&S.people[uidUser]?.name)||S.profile?.name||"Welcome")}</h1></div>
     <a class="home-kcal" href="#today"><div><b class="num">${Math.abs(left)}</b><span class="note">${left<0?"kcal over today":"kcal left today"}</span></div>
       <div class="home-bar"><i style="width:${pct}%;${left<0?"background:var(--warn)":""}"></i></div><span class="note num">${r0(t.kcal)} of ${g.kcal} kcal</span></a>
     <div class="home-actions"><a class="btn primary" href="#snap">Snap a meal</a><button class="btn" data-act="film-post">Film a post</button></div>
@@ -2644,7 +2646,7 @@ setTimeout(markReady,4000);
     const id=await u.id();if(!id){markReady();return}
     db=d;uidUser=id;
     db.collection("profiles").onSnapshot(snap=>{const m={};snap.docs.forEach(d=>{const x=d.data();if(x&&x.handle)m[d.id]=x});
-      if(S.people[uidUser]&&!m[uidUser])m[uidUser]=S.people[uidUser];S.people=m;render()},()=>{});
+      if(S.people[uidUser]&&!m[uidUser])m[uidUser]=S.people[uidUser];S.people=m;syncMyName();render()},()=>{});
     socListen();
     const col=db.collection("data/users/"+id);
     let first=true;
