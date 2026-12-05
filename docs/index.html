@@ -530,7 +530,18 @@ body.cam-open{overflow:hidden}
 /* Watch: the video feed fills the page above the tab bar, in a brown frame. Plain cream icons, brown heart on double-tap. */
 body.pl-embed{overflow:hidden}
 .player.embed{z-index:22;top:env(safe-area-inset-top,0px);bottom:var(--nav-h,0px);background:var(--bg)}
-.player.embed .pl-scroll{inset:4px 8px 8px;border-radius:26px;border:3px solid #6B4026;box-shadow:0 6px 24px rgba(74,46,28,.22);overflow-y:auto;background:#120c07}
+.pl-frame{position:absolute;inset:4px 8px 8px;border-radius:26px;border:3px solid #6B4026;box-shadow:0 6px 24px rgba(74,46,28,.22);overflow:hidden;background:var(--bg);transform:translateZ(0)}
+.pl-pager{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pl-pager::-webkit-scrollbar{display:none}
+.pl-page{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.pl-page>.pl-scroll{inset:0;background:#120c07}
+.pl-recipes{overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);padding:70px 14px 20px;box-sizing:border-box;display:block}
+.pl-recipes .search{margin:0 0 12px}.pl-recipes .chips{margin:0 0 14px}
+.player.on-recipes .pl-tbtn{color:#6B4026;filter:none}
+.player.on-recipes .pl-sound,.player.on-recipes .pl-2x{display:none}
+.player.embed .pl-top{transition:background .2s}
+.player.on-recipes .pl-top{background:linear-gradient(var(--bg) 75%,transparent);border-radius:24px 24px 0 0}
+.pl-tabs{position:relative}
 .player.embed .pl-slide{border-radius:0}
 @media (min-width:761px){.player.embed{top:var(--head-h,64px);left:50%;right:auto;width:min(480px,100%);transform:translateX(-50%)}}
 .player{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -540,7 +551,7 @@ body.pl-embed{overflow:hidden}
 .player.embed .pl-top{top:4px;left:8px;right:8px;padding:12px 12px}
 .pl-top>*{pointer-events:auto}
 .pl-tabs{justify-self:center;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(74,46,28,.55);border:1.5px solid #6B4026}
-.pl-tabs button{background:none;border:0;padding:7px 16px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:800;color:#F8EFE2;cursor:pointer;transition:background .2s,color .2s}
+.pl-tabs button{position:relative;z-index:1;background:none;border:0;padding:7px 16px;border-radius:999px;font:inherit;font-size:14.5px;font-weight:800;color:#F8EFE2;cursor:pointer;transition:background .2s,color .2s}
 .pl-tabs button[aria-selected="true"]{background:#F8EFE2;color:#4A2E1C}
 .pl-tbtn{width:40px;height:40px;border:0;background:none;color:#F8EFE2;display:grid;place-items:center;cursor:pointer;filter:drop-shadow(0 0 1px #4A2E1C) drop-shadow(0 0 1px #4A2E1C) drop-shadow(0 2px 5px rgba(40,20,8,.45))}
 .player.embed .pl-info{bottom:24px;left:22px}
@@ -1126,25 +1137,28 @@ const IC={heart:'<path d="'+HEART_D+'"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',
 // ---------- full-screen player ----------
 // Watch opens straight into this feed (embedded above the tab bar); a video tapped anywhere else opens it full screen.
 // Tap pauses, double-tap likes with a brown heart, holding the left or right side plays at 2x. Sound is on by default.
-const PL={open:false,embed:false,list:[],i:0,obs:null,sound:false};
+const PL={open:false,embed:false,list:[],i:0,obs:null,sound:false,page:0,away:false};
 function plSize(){const n=document.querySelector("header.top nav.tabs"),h=document.querySelector("header.top"),mob=matchMedia("(max-width:760px)").matches,ds=document.documentElement.style;
   ds.setProperty("--nav-h",mob&&n?Math.max(0,innerHeight-n.getBoundingClientRect().top)+"px":"0px");ds.setProperty("--head-h",!mob&&h?Math.max(0,h.getBoundingClientRect().bottom)+"px":"0px")}
 addEventListener("resize",()=>{if(PL.embed)plSize()});
 const plTop=()=>`<div class="pl-top"><button class="pl-tbtn" data-act="search" aria-label="Search">${icon('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',21)}</button>
-  <div class="pl-tabs" role="tablist"><button role="tab" aria-selected="true">Videos</button><button role="tab" data-act="feed" data-feed="recipes" aria-selected="false">Recipes</button></div>
+  <div class="pl-tabs" role="tablist"><button role="tab" data-pl="page" data-p="0" aria-selected="${!PL.page}">Videos</button><button role="tab" data-pl="page" data-p="1" aria-selected="${!!PL.page}">Recipes</button></div>
   <button class="pl-tbtn" data-act="add-menu" aria-label="Add a recipe">${icon('<path d="M12 5v14M5 12h14"/>',22)}</button></div>`;
 function openPlayer(list,i,embed=false){if(PL.open)closePlayer(true);PL.list=list;PL.i=i;PL.open=true;PL.embed=embed;
   if(embed){plSize();document.body.classList.add("pl-embed")}else document.body.classList.add("cam-open");
   const el=document.createElement("div");el.id="player";el.className="player"+(embed?" embed":"");el.setAttribute("role",embed?"region":"dialog");el.setAttribute("aria-label","Videos");
-  el.innerHTML=`<div class="pl-scroll">${list.map((r,j)=>`<section class="pl-slide" data-i="${j}">${vMedia(r,`playsinline loop preload="${Math.abs(j-i)<2?"auto":"metadata"}"`)}${vTexts(r)}
+  const vids=`<div class="pl-scroll">${list.map((r,j)=>`<section class="pl-slide" data-i="${j}">${vMedia(r,`playsinline loop preload="${Math.abs(j-i)<2?"auto":"metadata"}"`)}${vTexts(r)}
     <div class="pl-info">${r.official?`<span class="pl-by">${chompoAv(28)}<b>@chompo</b>${vb("@chompo")}</span>`:r.by?`<button class="pl-by" data-pl="person" data-i="${j}">${S.people[r.byId]?avatar(S.people[r.byId],28):""}<b>@${esc(r.by)}</b>${vb(r.byId,r.by)}</button>`:""}${r.title&&r.title!==r.caption?`<h3>${esc(r.title)}</h3>`:""}${r.caption?`<p>${esc(r.caption)}</p>`:""}
       ${facts(r,1)?`<div class="pl-facts">${facts(r,1)}</div>`:""}${r.kcal||r.ing?.length?`<button class="pl-recipe" data-pl="recipe" data-i="${j}">View recipe</button>`:""}</div>
-    <div class="pl-rail" data-i="${j}"></div><i class="pl-paused" aria-hidden="true">${icon('<path d="M8 5v14l11-7z"/>',54,"currentColor")}</i></section>`).join("")}</div>
+    <div class="pl-rail" data-i="${j}"></div><i class="pl-paused" aria-hidden="true">${icon('<path d="M8 5v14l11-7z"/>',54,"currentColor")}</i></section>`).join("")}</div>`;
+  // On Watch, Videos and Recipes are two pages side by side in one brown frame: swipe sideways or tap the switch.
+  el.innerHTML=`${embed?`<div class="pl-frame"><div class="pl-pager"><div class="pl-page">${vids}</div><div class="pl-page pl-recipes">${recipesPage()}</div></div></div>`:vids}
     ${embed?plTop():`<button class="pl-x" data-pl="close" aria-label="Close">${camSvg("close")}</button>`}
     <div class="pl-2x" aria-hidden="true">2x ${icon('<path d="M5 6l7 6-7 6zM12 6l7 6-7 6z"/>',14,"currentColor")}</div>
     <button class="pl-sound" data-pl="unmute" hidden>${icon('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/>',18)}Tap for sound</button><div id="plSheetWrap"></div>`;
   document.body.appendChild(el);plRails();
   const sc=el.querySelector(".pl-scroll");sc.scrollTop=i*sc.clientHeight;
+  const pg=el.querySelector(".pl-pager");if(pg){if(PL.page)pg.scrollLeft=pg.clientWidth;plPageUi();pg.addEventListener("scroll",()=>{const p=pg.scrollLeft>pg.clientWidth/2?1:0;if(p!==PL.page){PL.page=p;plPageUi()}},{passive:true})}
   PL.obs=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target.querySelector("video,chompo-slides"),j=+en.target.dataset.i;
     if(en.isIntersecting&&en.intersectionRatio>.6){PL.i=j;v.muted=false;en.target.classList.remove("paused");
       // Browsers can block sound until the first tap; then it plays muted with a "Tap for sound" hint.
@@ -1154,6 +1168,17 @@ function openPlayer(list,i,embed=false){if(PL.open)closePlayer(true);PL.list=lis
   el.querySelectorAll(".pl-slide").forEach(s=>PL.obs.observe(s));
   if(!embed)history.pushState({player:1},"");
 }
+function recipesList(){const q=UI.q.toLowerCase(),social=S.mode==="db";
+  const list=[...(social?forYou():[]),...allRecipes()].filter(r=>(UI.filter==="All"||(r.tags||[]).includes(UI.filter)||r.cat===UI.filter)&&(!q||(r.title+" "+(r.ing||[]).join(" ")+" "+(r.tags||[]).join(" ")+" "+(r.by||"")).toLowerCase().includes(q)));
+  return list.length?`<div class="masonry">${list.map(card).join("")}</div>`:`<div class="empty"><h3>No recipes match</h3>Try another filter, or ask AI to create one for you.</div>`}
+const recipesPage=()=>`<div class="search"><input id="q" type="search" placeholder="Search recipes" value="${esc(UI.q)}" aria-label="Search recipes"></div>
+  <div class="chips" role="group" aria-label="Filter">${FILTERS.map(f=>`<button class="chip" data-filter="${f}" aria-pressed="${UI.filter===f}">${f}</button>`).join("")}</div><div class="pl-rlist">${recipesList()}</div>`;
+function plRecipesRefresh(){const l=$("#player .pl-rlist");if(!l)return;l.innerHTML=recipesList();document.querySelectorAll("#player .pl-recipes .chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.filter===UI.filter))}
+// Which page shows: the switch follows it, and the video pauses while you look at recipes.
+function plPageUi(){const el=$("#player");if(!el)return;el.classList.toggle("on-recipes",!!PL.page);el.querySelectorAll(".pl-tabs [data-p]").forEach(b=>b.setAttribute("aria-selected",+b.dataset.p===PL.page));
+  const s=$(`#player .pl-slide[data-i="${PL.i}"]`),v=s&&plVid(s);if(!v)return;
+  if(PL.page){if(!v.paused){v.pause();PL.away=true}}else if(PL.away){PL.away=false;if(!s.classList.contains("paused"))Promise.resolve(v.play()).catch(()=>{})}}
+function plPage(p){const pg=$("#player .pl-pager");if(!pg)return;pg.scrollTo({left:p*pg.clientWidth,behavior:"smooth"})}
 function closePlayer(fromPop){if(!PL.open)return;const emb=PL.embed;PL.open=false;PL.embed=false;PL.obs?.disconnect();$("#player")?.querySelectorAll("video").forEach(v=>{v.pause();v.removeAttribute("src");v.load()});$("#player")?.querySelectorAll("chompo-slides").forEach(v=>v.pause());$("#player")?.remove();
   document.body.classList.remove("pl-embed");if(emb)return;
   if(!$("#cam"))document.body.classList.remove("cam-open");if(!fromPop&&history.state?.player)history.back()}
@@ -1223,6 +1248,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pl]");
   const a=b.dataset.pl,r=PL.list[+(b.dataset.i??PL.i)];
   if(a==="close")closePlayer();
   if(a==="unmute"){plUnlock();return}
+  if(a==="page"){plPage(+b.dataset.p);return}
   if(a==="sound"){plSoundSheet(r);return}
   if(a==="use-sound"){const id=b.dataset.id;$("#plSheetWrap").innerHTML="";if(PL.embed)plPause();else closePlayer();CAM.useSound=id||null;filmPost();return}
   if(a==="sheet-x"){$("#plSheetWrap").innerHTML="";return}
@@ -1345,7 +1371,7 @@ function render(){
   if(tab==="home")v.innerHTML=viewHome();
   const feedOn=tab==="explore"&&UI.feed==="watch";
   if(PL.embed&&!feedOn)closePlayer(true);
-  if(tab==="explore"){if(feedOn){v.innerHTML="";if(!PL.open)openPlayer(watchList(),0,true);else if(PL.embed)plSize()}else v.innerHTML=viewDiscover()}
+  if(tab==="explore"){if(feedOn){v.innerHTML="";if(!PL.open)openPlayer(watchList(),0,true);else if(PL.embed){plSize();plRecipesRefresh()}}else v.innerHTML=viewDiscover()}
   if(tab==="snap")v.innerHTML=viewSnap();
   if(tab==="today")v.innerHTML=viewToday();
   if(tab==="account")v.innerHTML=UI.board?viewBoards():viewAccount();
@@ -2412,7 +2438,7 @@ document.addEventListener("click",e=>{
   if(a==="add-menu")openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Add a recipe</h2>
     <button class="btn primary" data-act="film-post">Film a post</button><button class="btn" data-act="write-recipe">Write a recipe</button><button class="btn" data-act="ai-recipe">Create one with AI</button></div>`);
   if(a==="go-board"){UI.board=el.dataset.id;location.hash="#account";render();return}
-  if(a==="feed"){UI.feed=el.dataset.feed;UI.q="";render()}
+  if(a==="feed"){if(PL.embed){plPage(el.dataset.feed==="recipes"?1:0);return}UI.feed=el.dataset.feed;UI.q="";render()}
   if(a==="reel-sound"){const v=el.closest(".reel")?.querySelector("video,chompo-slides");if(v){v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});el.textContent=v.muted?"Sound on":"Sound off"}}
   if(a==="toggle-share"){const r=S.mine.find(x=>x.id===el.dataset.id);if(r){r.shared=!r.shared;if(r.shared)r.posted=Date.now();S.mine=[...S.mine];saveMine();publishProfile();recipeSheet(r.id);render();toast(r.shared?"Posted to For you":"Taken down from For you")}}
   if(a==="ob-back"){UI.ob.step--;render();scrollTo(0,0)}

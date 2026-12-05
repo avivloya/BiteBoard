@@ -1,12 +1,10 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Masonry } from '@/components/recipe-card';
 import { CREAM, Icon, VideoFeed } from '@/components/video-feed';
-import { Row, Screen } from '@/components/screen';
 import { Button, Chip, T, styles as ui } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { tr } from '@/lib/i18n';
@@ -61,80 +59,65 @@ export default function Explore() {
   ), [posts, mine, term, filter]);
 
   const add = () => Alert.alert('Add a recipe', undefined, [
-    { text: 'Film a post', onPress: startPost },
+    { text: 'Film a post', onPress: () => startPost() },
     { text: 'Write a recipe', onPress: () => router.push('/write-recipe') },
     { text: 'Create one with AI', onPress: () => router.push('/ai-recipe') },
     { text: 'Cancel', style: 'cancel' },
   ]);
-  const tab = (value: Feed, label: string) => (
-    <Pressable onPress={() => setFeed(value)} accessibilityRole="tab" accessibilityState={{ selected: feed === value }} hitSlop={8}>
-      <T style={{ fontSize: 20, fontWeight: '700', letterSpacing: -0.4, color: feed === value ? Colors.ink : Colors.line }}>{label}</T>
+  // Videos and Recipes are two pages side by side inside one brown frame: swipe sideways, or tap the switch.
+  const pager = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [pageW, setPageW] = useState(0);
+  const go = (value: Feed) => { setFeed(value); pager.current?.scrollTo({ x: value === 'recipes' ? pageW : 0, animated: true }); };
+  const onRecipes = feed === 'recipes';
+  const ink = onRecipes ? Colors.accent : CREAM;
+  const pill = (value: Feed, label: string) => (
+    <Pressable onPress={() => go(value)} accessibilityRole="tab" accessibilityState={{ selected: feed === value }}
+      style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, backgroundColor: feed === value ? CREAM : 'transparent' }}>
+      <T style={{ fontSize: 14.5, fontWeight: '800', color: feed === value ? Colors.ink : CREAM }}>{tr(label)}</T>
     </Pressable>
   );
-  const header = (
-    <Row style={{ justifyContent: 'space-between' }}>
-      <Row style={{ gap: 18 }}>{tab('watch', 'Videos')}{tab('recipes', 'Recipes')}</Row>
-      <Row style={{ gap: 10, flexWrap: 'nowrap' }}>
-      <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" hitSlop={10}
-        style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center' }}>
-        <Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx={11} cy={11} r={7} stroke={Colors.ink} strokeWidth={2} fill="none" /><Path d="m20 20-3.5-3.5" stroke={Colors.ink} strokeWidth={2} strokeLinecap="round" /></Svg>
+  const top = (
+    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: onRecipes ? Colors.bg : 'transparent' }} pointerEvents="box-none">
+      <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" hitSlop={8}>
+        <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-3.5-3.5" size={28} width={2.1} color={ink} outline={!onRecipes} />
       </Pressable>
-      <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Add a recipe" hitSlop={10}
-        style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.ink, alignItems: 'center', justifyContent: 'center' }}>
-        <T style={{ color: Colors.bg, fontSize: 22, lineHeight: 24, fontWeight: '600' }}>+</T>
+      <View style={{ flexDirection: 'row', gap: 2, padding: 3, borderRadius: 999, borderWidth: 1.5, borderColor: '#6B4026', backgroundColor: 'rgba(74,46,28,0.55)' }}>{pill('watch', 'Videos')}{pill('recipes', 'Recipes')}</View>
+      <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Add a recipe" hitSlop={8}>
+        <Icon d="M12 5v14M5 12h14" size={28} width={2.2} color={ink} outline={!onRecipes} />
       </Pressable>
-      </Row>
-    </Row>
+    </View>
   );
 
-  // Videos fill the screen inside a brown frame, with a Videos | Recipes switch, search and + over the top.
-  if (feed === 'watch') {
-    const pill = (value: Feed, label: string) => (
-      <Pressable onPress={() => setFeed(value)} accessibilityRole="tab" accessibilityState={{ selected: feed === value }}
-        style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, backgroundColor: feed === value ? CREAM : 'transparent' }}>
-        <T style={{ fontSize: 14.5, fontWeight: '800', color: feed === value ? Colors.ink : CREAM }}>{tr(label)}</T>
-      </Pressable>
-    );
-    const top = (
-      <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-        <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" hitSlop={8}>
-          <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-3.5-3.5" size={28} width={2.1} outline />
-        </Pressable>
-        <View style={{ flexDirection: 'row', gap: 2, padding: 3, borderRadius: 999, borderWidth: 1.5, borderColor: '#6B4026', backgroundColor: 'rgba(74,46,28,0.55)' }}>{pill('watch', 'Videos')}{pill('recipes', 'Recipes')}</View>
-        <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Add a recipe" hitSlop={8}>
-          <Icon d="M12 5v14M5 12h14" size={28} width={2.2} outline />
-        </Pressable>
-      </Row>
-    );
-    if (loading && !reels.length) return <View style={{ flex: 1, backgroundColor: '#120C07', justifyContent: 'center' }}><ActivityIndicator color={CREAM} /></View>;
-    if (!reels.length) return (
-      <Screen style={{ gap: 14 }} onRefresh={load}>
-        {header}
-        <Empty title={error ? "Couldn't load videos" : 'No cooking videos yet'} body={error || 'Tap + to post a recipe and film yourself making it.'} />
-      </Screen>
-    );
-    return (
-      <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: Colors.bg }}>
-        <View style={{ flex: 1, marginHorizontal: 8, marginTop: 4, marginBottom: 8, borderRadius: 26, borderWidth: 3, borderColor: '#6B4026', overflow: 'hidden', backgroundColor: '#120C07' }}>
-          <VideoFeed posts={reels} embedded top={top} />
-        </View>
-      </SafeAreaView>
-    );
-  }
-
   return (
-    <Screen style={{ gap: 14 }} onRefresh={load}>
-      {header}
-      <TextInput value={q} onChangeText={setQ} placeholder={tr("Search recipes")} placeholderTextColor={Colors.muted} returnKeyType="search"
-        style={[ui.input, { borderRadius: 999, backgroundColor: Colors.glass, borderColor: 'transparent' }]} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {FILTERS.map((f) => <Chip key={f} label={f} selected={filter === f} onPress={() => setFilter(f)} />)}
-      </ScrollView>
-      {recipes.length ? <Masonry recipes={recipes} /> : (
-        <Empty title="No recipes match" body="Try another search, or ask AI to make one." />
-      )}
-      {!recipes.length && <Button title="Create with AI" kind="primary" onPress={() => router.push('/ai-recipe')} />}
-    </Screen>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: Colors.bg }}>
+      <View style={{ flex: 1, marginHorizontal: 8, marginTop: 4, marginBottom: 8, borderRadius: 26, borderWidth: 3, borderColor: '#6B4026', overflow: 'hidden', backgroundColor: Colors.bg }}
+        onLayout={(e) => setPageW(Math.round(e.nativeEvent.layout.width) - 6)}>
+        {pageW > 0 && (
+          <ScrollView ref={pager} horizontal pagingEnabled showsHorizontalScrollIndicator={false} bounces={false} directionalLockEnabled
+            contentOffset={{ x: onRecipes ? pageW : 0, y: 0 }}
+            onMomentumScrollEnd={(e) => setFeed(e.nativeEvent.contentOffset.x > pageW / 2 ? 'recipes' : 'watch')}>
+            <View style={{ width: pageW, backgroundColor: '#120C07' }}>
+              {loading && !reels.length ? <ActivityIndicator color={CREAM} style={{ flex: 1 }} />
+                : <VideoFeed posts={reels} embedded off={onRecipes} />}
+            </View>
+            <ScrollView style={{ width: pageW }} contentContainerStyle={{ padding: 14, paddingTop: 66, gap: 14 }} keyboardShouldPersistTaps="handled"
+              refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={Colors.accent} />}>
+              <TextInput value={q} onChangeText={setQ} placeholder={tr('Search recipes')} placeholderTextColor={Colors.muted} returnKeyType="search"
+                style={[ui.input, { borderRadius: 999, backgroundColor: Colors.glass, borderColor: 'transparent' }]} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} nestedScrollEnabled>
+                {FILTERS.map((f) => <Chip key={f} label={f} selected={filter === f} onPress={() => setFilter(f)} />)}
+              </ScrollView>
+              {recipes.length ? <Masonry recipes={recipes} /> : (
+                <Empty title="No recipes match" body="Try another search, or ask AI to make one." />
+              )}
+              {!recipes.length && <Button title="Create with AI" kind="primary" onPress={() => router.push('/ai-recipe')} />}
+              {!!error && <T variant="muted" style={{ textAlign: 'center' }}>{error}</T>}
+            </ScrollView>
+          </ScrollView>
+        )}
+        {top}
+      </View>
+    </SafeAreaView>
   );
 }
 

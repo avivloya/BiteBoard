@@ -83,10 +83,9 @@ let soundReady = false;
  * Sound is on. Tap pauses, double-tap likes with a brown heart, hold the left or right side to play at 2x.
  * `top` sits over the videos (tabs on Watch, a close button in the player).
  */
-export function VideoFeed({ posts, initialIndex = 0, embedded = false, top }: { posts: Recipe[]; initialIndex?: number; embedded?: boolean; top?: ReactNode }) {
+export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off = false }: { posts: Recipe[]; initialIndex?: number; embedded?: boolean; top?: ReactNode; /** stop playing (Recipes page is showing) */ off?: boolean }) {
   const { userId, people, friendIds } = useSocial();
-  const { width } = useWindowDimensions();
-  const [height, setHeight] = useState(0);
+  const [{ width, height }, setBox] = useState({ width: 0, height: 0 });
   const focused = useIsFocused();
   const [current, setCurrent] = useState(initialIndex);
   const [paused, setPaused] = useState(false);
@@ -161,7 +160,7 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top }: { 
     const k = postKey(r, userId), liked = likes.mine.has(k), n = likes.counts[k] ?? 0, c = comments[k] ?? 0;
     const saved = savedVideos.some((x) => x.id === r.id);
     const author = r.byId ? people[r.byId] : undefined;
-    const playing = i === current && !paused && !sheet && focused;
+    const playing = i === current && !paused && !sheet && focused && !off;
     const leave = (go: () => void) => { if (!embedded) router.back(); else setPaused(true); go(); };
     return (
       <View style={{ width, height, backgroundColor: DARK }}>
@@ -217,12 +216,12 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top }: { 
         </Edge>
       </View>
     );
-  }, [width, height, current, paused, fast, sheet, focused, likes, comments, people, userId, savedVideos, hearts, embedded]);
+  }, [width, height, current, paused, fast, sheet, focused, off, likes, comments, people, userId, savedVideos, hearts, embedded]);
 
   const post = posts[current];
   const sound = post ? soundOf(post) : null;
   return (
-    <View style={{ flex: 1, backgroundColor: DARK }} onLayout={(e) => setHeight(Math.round(e.nativeEvent.layout.height))}>
+    <View style={{ flex: 1, backgroundColor: DARK }} onLayout={(e) => setBox({ width: Math.round(e.nativeEvent.layout.width), height: Math.round(e.nativeEvent.layout.height) })}>
       {height > 0 && (
         <FlatList data={posts} keyExtractor={(r, i) => `${r.official ? 'chompo' : r.byId ?? ''}:${r.id}:${i}`} renderItem={item} pagingEnabled showsVerticalScrollIndicator={false}
           initialScrollIndex={Math.min(initialIndex, Math.max(0, posts.length - 1))} getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
