@@ -30,6 +30,6 @@ jobs:
           fi
       # Both functions check the caller themselves (ai: signed-in user; notify: WEBHOOK_SECRET), so the gateway JWT check is off.
       - name: Deploy ai
-        run: supabase functions deploy ai --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
+        run: supabase functions deploy ai --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
       - name: Deploy notify
-        run: supabase functions deploy notify --project-ref "$PROJECT_REF" --no-verify-jwt --use-api
+        run: supabase functions deploy notify --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
