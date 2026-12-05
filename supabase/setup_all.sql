@@ -1,0 +1,914 @@
+-- ============================================================================
+-- CHOMPO: full database setup, all in one.
+-- Paste this whole file into Supabase > SQL Editor > New query, then tap Run.
+-- It runs migrations 0001 to 0019 in order. Safe to run again: running it a
+-- second time changes nothing and gives no errors.
+-- Made from supabase/migrations by tools/combine-migrations.py (don't edit by hand).
+-- ============================================================================
+
+-- ---------------------------------------------------------------------------
+-- 0001_social.sql
+-- ---------------------------------------------------------------------------
+-- Public profiles, friendships and shared recipes for Chompo.
+-- Private data (weight, food log) stays on the device and is never stored here.
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  handle text not null unique check (handle ~ '^[A-Za-z0-9_.]{3,20}$'),
+  name text not null,
+  bio text not null default '',
+  streak int not null default 0,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.shared_recipes (
+  id text primary key,
+  owner uuid not null references public.profiles on delete cascade,
+  recipe jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.friendships (
+  user_id uuid not null references public.profiles on delete cascade,
+  friend_id uuid not null references public.profiles on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, friend_id),
+  check (user_id <> friend_id)
+);
+
+alter table public.profiles enable row level security;
+alter table public.shared_recipes enable row level security;
+alter table public.friendships enable row level security;
+
+-- Profiles and shared recipes are public to signed-in users; only the owner can write.
+drop policy if exists "profiles readable" on public.profiles;
+create policy "profiles readable" on public.profiles for select to authenticated using (true);
+drop policy if exists "own profile insert" on public.profiles;
+create policy "own profile insert" on public.profiles for insert to authenticated with check (id = auth.uid());
+drop policy if exists "own profile update" on public.profiles;
+create policy "own profile update" on public.profiles for update to authenticated using (id = auth.uid());
+drop policy if exists "own profile delete" on public.profiles;
+create policy "own profile delete" on public.profiles for delete to authenticated using (id = auth.uid());
+
+drop policy if exists "recipes readable" on public.shared_recipes;
+create policy "recipes readable" on public.shared_recipes for select to authenticated using (true);
+drop policy if exists "own recipes write" on public.shared_recipes;
+create policy "own recipes write" on public.shared_recipes for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+
+-- You see and manage your own friend list.
+drop policy if exists "own friendships" on public.friendships;
+create policy "own friendships" on public.friendships for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- 0002_posts.sql
+-- ---------------------------------------------------------------------------
+-- Posting recipes with photos, and the For you feed.
+
+create index if not exists shared_recipes_created_at on public.shared_recipes (created_at desc);
+
+-- Recipe photos: anyone can view them; you can only add, replace or delete files in your own folder ({your user id}/...).
+insert into storage.buckets (id, name, public) values ('recipe-photos', 'recipe-photos', true)
+on conflict (id) do nothing;
+
+drop policy if exists "recipe photos insert own" on storage.objects;
+create policy "recipe photos insert own" on storage.objects for insert to authenticated
+  with check (bucket_id = 'recipe-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "recipe photos update own" on storage.objects;
+create policy "recipe photos update own" on storage.objects for update to authenticated
+  using (bucket_id = 'recipe-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "recipe photos delete own" on storage.objects;
+create policy "recipe photos delete own" on storage.objects for delete to authenticated
+  using (bucket_id = 'recipe-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ---------------------------------------------------------------------------
+-- 0003_profile_photo.sql
+-- ---------------------------------------------------------------------------
+-- Profile pictures. The file lives in the poster's own folder of the recipe-photos bucket
+-- ({user id}/avatar.*), so the storage policies from 0002 already stop anyone else replacing it.
+alter table public.profiles add column if not exists photo text;
+
+-- ---------------------------------------------------------------------------
+-- 0004_follows.sql
+-- ---------------------------------------------------------------------------
+-- Following is public: anyone signed in can see who follows whom (for follower counts).
+-- Only you can follow or unfollow on your own behalf (the "own friendships" policy from 0001).
+drop policy if exists "follows readable" on public.friendships;
+create policy "follows readable" on public.friendships for select to authenticated using (true);
+create index if not exists friendships_friend_id on public.friendships (friend_id);
+
+-- ---------------------------------------------------------------------------
+-- 0005_delete_account.sql
+-- ---------------------------------------------------------------------------
+-- Lets people delete their own account from the app (required by the App Store and Google Play).
+-- Removing the auth user also removes their profile, posts and follows through on delete cascade.
+create or replace function public.delete_my_account()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.users where id = auth.uid();
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 0006_unique_usernames.sql
+-- ---------------------------------------------------------------------------
+-- Usernames are unique regardless of capitals: "Aviv" and "aviv" can't both exist.
+create unique index if not exists profiles_handle_lower on public.profiles (lower(handle));
+
+-- ---------------------------------------------------------------------------
+-- 0007_likes_comments_messages.sql
+-- ---------------------------------------------------------------------------
+-- Likes, comments and direct messages.
+-- A post is named "{owner id}:{recipe id}", the same way the website names it.
+-- Everything is removed with the person's account (on delete cascade).
+
+create table if not exists public.post_likes (
+  post_id text not null,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (post_id, user_id)
+);
+alter table public.post_likes enable row level security;
+drop policy if exists "likes readable" on public.post_likes;
+create policy "likes readable" on public.post_likes for select to authenticated using (true);
+drop policy if exists "like as yourself" on public.post_likes;
+create policy "like as yourself" on public.post_likes for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "unlike your own" on public.post_likes;
+create policy "unlike your own" on public.post_likes for delete to authenticated using (user_id = auth.uid());
+
+create table if not exists public.post_comments (
+  id uuid primary key default gen_random_uuid(),
+  post_id text not null,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 300),
+  created_at timestamptz not null default now()
+);
+create index if not exists post_comments_post on public.post_comments (post_id, created_at);
+alter table public.post_comments enable row level security;
+drop policy if exists "comments readable" on public.post_comments;
+create policy "comments readable" on public.post_comments for select to authenticated using (true);
+drop policy if exists "comment as yourself" on public.post_comments;
+create policy "comment as yourself" on public.post_comments for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "delete your own comments" on public.post_comments;
+create policy "delete your own comments" on public.post_comments for delete to authenticated using (user_id = auth.uid());
+
+-- Messages are private: only the sender and the recipient can read them.
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  sender uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  recipient uuid not null references auth.users (id) on delete cascade,
+  body text not null default '' check (char_length(body) <= 1000),
+  post jsonb,
+  created_at timestamptz not null default now(),
+  read_at timestamptz,
+  check (body <> '' or post is not null)
+);
+create index if not exists messages_sender on public.messages (sender, created_at desc);
+create index if not exists messages_recipient on public.messages (recipient, created_at desc);
+alter table public.messages enable row level security;
+drop policy if exists "read your own messages" on public.messages;
+create policy "read your own messages" on public.messages for select to authenticated
+  using (sender = auth.uid() or recipient = auth.uid());
+drop policy if exists "send as yourself" on public.messages;
+create policy "send as yourself" on public.messages for insert to authenticated
+  with check (sender = auth.uid() and recipient <> auth.uid());
+
+-- The recipient can mark a message as read, and nothing else.
+create or replace function public.mark_read(other uuid)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.messages set read_at = now() where recipient = auth.uid() and sender = other and read_at is null;
+$$;
+revoke all on function public.mark_read(uuid) from public, anon;
+grant execute on function public.mark_read(uuid) to authenticated;
+
+-- New messages arrive in the app right away.
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'messages') then
+    alter publication supabase_realtime add table public.messages;
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- 0008_verified.sql
+-- ---------------------------------------------------------------------------
+-- Verified badge. Only Chompo (the service role or the SQL editor) can turn it on or off;
+-- a user's own profile save can never change it. See the Chompo verification rules.
+
+alter table public.profiles add column if not exists verified boolean not null default false;
+
+create or replace function public.keep_verified() returns trigger language plpgsql as $$
+begin
+  if current_user in ('authenticated', 'anon') then
+    new.verified := coalesce(case when tg_op = 'UPDATE' then old.verified end, false);
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists profiles_keep_verified on public.profiles;
+create trigger profiles_keep_verified before insert or update on public.profiles
+  for each row execute function public.keep_verified();
+
+-- The founder's account.
+update public.profiles set verified = true where lower(handle) = 'avivloya';
+
+-- @chompo is the official account. Only a verified profile can use the name.
+create or replace function public.reserved_handles() returns trigger language plpgsql as $$
+begin
+  if lower(new.handle) in ('chompo') and not new.verified then
+    raise exception 'That username is saved for the official Chompo account.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+
+-- Runs after profiles_keep_verified (triggers run in name order), so a user can't sneak verified = true past it.
+drop trigger if exists profiles_reserved_handles on public.profiles;
+create trigger profiles_reserved_handles before insert or update on public.profiles
+  for each row execute function public.reserved_handles();
+
+-- ---------------------------------------------------------------------------
+-- 0009_safety_activity_push.sql
+-- ---------------------------------------------------------------------------
+-- Replies, reporting and blocking, and push notifications.
+
+-- Replies: a comment can answer another comment on the same post.
+alter table public.post_comments add column if not exists parent_id uuid references public.post_comments (id) on delete set null;
+
+-- Reports go to Chompo. People can file them but never read them; review them in the Supabase dashboard.
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('post', 'comment', 'user', 'message')),
+  target text not null,
+  target_user uuid references auth.users (id) on delete set null,
+  reason text not null check (char_length(reason) between 1 and 100),
+  details text not null default '' check (char_length(details) <= 500),
+  status text not null default 'open' check (status in ('open', 'removed', 'no_action')),
+  created_at timestamptz not null default now()
+);
+create index if not exists reports_open on public.reports (status, created_at);
+alter table public.reports enable row level security;
+drop policy if exists "report as yourself" on public.reports;
+create policy "report as yourself" on public.reports for insert to authenticated with check (reporter = auth.uid());
+
+-- Blocks are private to the person who blocks.
+create table if not exists public.blocks (
+  blocker uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  blocked uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker, blocked),
+  check (blocker <> blocked)
+);
+alter table public.blocks enable row level security;
+drop policy if exists "see your blocks" on public.blocks;
+create policy "see your blocks" on public.blocks for select to authenticated using (blocker = auth.uid());
+drop policy if exists "block as yourself" on public.blocks;
+create policy "block as yourself" on public.blocks for insert to authenticated with check (blocker = auth.uid());
+drop policy if exists "unblock" on public.blocks;
+create policy "unblock" on public.blocks for delete to authenticated using (blocker = auth.uid());
+
+-- Is either person blocking the other? Used by the rules below without exposing anyone's block list.
+create or replace function public.blocked_between(a uuid, b uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.blocks where (blocker = a and blocked = b) or (blocker = b and blocked = a));
+$$;
+revoke all on function public.blocked_between(uuid, uuid) from public, anon;
+grant execute on function public.blocked_between(uuid, uuid) to authenticated;
+
+-- You can't message someone who blocked you (or whom you blocked).
+drop policy if exists "send as yourself" on public.messages;
+create policy "send as yourself" on public.messages for insert to authenticated
+  with check (sender = auth.uid() and recipient <> auth.uid() and not public.blocked_between(sender, recipient));
+
+-- Blocking also unfollows, both ways.
+create or replace function public.block_unfollows() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.friendships where (user_id = new.blocker and friend_id = new.blocked) or (user_id = new.blocked and friend_id = new.blocker);
+  return new;
+end $$;
+drop trigger if exists blocks_unfollow on public.blocks;
+create trigger blocks_unfollow after insert on public.blocks for each row execute function public.block_unfollows();
+
+-- Push notifications: each phone saves its Expo push token here.
+create table if not exists public.push_tokens (
+  token text primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  enabled boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+alter table public.push_tokens enable row level security;
+drop policy if exists "your tokens" on public.push_tokens;
+create policy "your tokens" on public.push_tokens for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Activity timestamps for follows already exist (friendships.created_at), likes (post_likes.created_at),
+-- comments and messages. The "notify" edge function sends the pushes; connect it in the dashboard under
+-- Database › Webhooks for inserts on post_likes, post_comments, friendships and messages (see the launch guide).
+
+-- ---------------------------------------------------------------------------
+-- 0010_word_filter_crashes.sql
+-- ---------------------------------------------------------------------------
+-- Word filter: the database refuses hate, threats, self-harm and pro-eating-disorder words even if someone skips the app.
+-- Same list as src/lib/moderation.ts (BLOCKED) and the website. Swearing is starred out by the app, not refused here.
+
+create or replace function public.has_blocked_words(t text) returns boolean
+language sql immutable set search_path = '' as $$
+  select coalesce(translate(lower(t), '_.', '  ') ~ '\m(nigger[a-z]*|nigga[a-z]*|niggah|chink[a-z]*|spic|spics|kike[a-z]*|wetback[a-z]*|gook[a-z]*|raghead[a-z]*|towelhead[a-z]*|beaner[a-z]*|coon|coons|jigaboo[a-z]*|paki|pakis|faggot[a-z]*|fag|fags|dyke|dykes|tranny|trannies|shemale[a-z]*|retard|retards|retarded|kys|kill\s+yourself|kill\s+urself|go\s+die|hope\s+you\s+die|neck\s+yourself|drink\s+bleach|slit\s+your\s+wrists|proana|pro\s+ana|promia|pro\s+mia|thinspo[a-z]*|thinspiration|meanspo|bonespo|skinnyspo|starve\s+yourself|child\s+porn|pedo|pedos|pedophile[a-z]*|paedo[a-z]*|cp\s+links|heil\s+hitler|sieg\s+heil|1488|white\s+power)\M', false)
+$$;
+
+create or replace function public.refuse_blocked_words() returns trigger language plpgsql set search_path = '' as $$
+declare t text;
+begin
+  if tg_table_name in ('post_comments', 'messages') then t := new.body;
+  elsif tg_table_name = 'profiles' then t := concat_ws(' ', new.handle, new.name, new.bio);
+  elsif tg_table_name = 'shared_recipes' then t := (new.recipe - 'image' - 'video' - 'cover')::text;
+  end if;
+  if public.has_blocked_words(t) then
+    raise exception 'That has words that aren''t allowed on Chompo. Please change it and try again.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists post_comments_words on public.post_comments;
+create trigger post_comments_words before insert or update on public.post_comments for each row execute function public.refuse_blocked_words();
+drop trigger if exists messages_words on public.messages;
+create trigger messages_words before insert or update on public.messages for each row execute function public.refuse_blocked_words();
+drop trigger if exists profiles_words on public.profiles;
+create trigger profiles_words before insert or update on public.profiles for each row execute function public.refuse_blocked_words();
+drop trigger if exists shared_recipes_words on public.shared_recipes;
+create trigger shared_recipes_words before insert or update on public.shared_recipes for each row execute function public.refuse_blocked_words();
+
+-- Crash reports. The app sends one when it hits an error; only you can read them (Table Editor › app_errors).
+create table if not exists public.app_errors (
+  id bigint generated always as identity primary key,
+  user_id uuid references auth.users (id) on delete set null,
+  message text not null check (char_length(message) <= 500),
+  stack text check (char_length(stack) <= 4000),
+  screen text check (char_length(screen) <= 200),
+  platform text check (char_length(platform) <= 40),
+  app_version text check (char_length(app_version) <= 40),
+  fatal boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.app_errors enable row level security;
+drop policy if exists "anyone can send a crash report" on public.app_errors;
+create policy "anyone can send a crash report" on public.app_errors for insert to anon, authenticated
+  with check (user_id is null or user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- 0011_ai_usage.sql
+-- ---------------------------------------------------------------------------
+-- Weekly AI uses per account, counted by the AI function (supabase/functions/ai) so the free limit can't be skipped.
+-- Only the function (service role) reads or writes this table. Weeks start on Monday (UTC).
+create table if not exists public.ai_usage (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  week date not null,
+  scans int not null default 0,
+  recipes int not null default 0,
+  fixes int not null default 0,
+  bitey int not null default 0,
+  primary key (user_id, week)
+);
+alter table public.ai_usage enable row level security;
+
+-- Adds one use of `kind` this week if the account is under `lim`. Returns true when the use is allowed.
+create or replace function public.use_ai(uid uuid, kind text, lim int) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  wk date := date_trunc('week', now() at time zone 'utc')::date;
+  used int;
+begin
+  if kind not in ('scans', 'recipes', 'fixes', 'bitey') then raise exception 'unknown kind %', kind; end if;
+  insert into public.ai_usage (user_id, week) values (uid, wk) on conflict do nothing;
+  execute format('update public.ai_usage set %1$I = %1$I + 1 where user_id = $1 and week = $2 and %1$I < $3 returning %1$I', kind)
+    into used using uid, wk, lim;
+  return used is not null;
+end $$;
+
+revoke all on function public.use_ai(uuid, text, int) from public, anon, authenticated;
+grant execute on function public.use_ai(uuid, text, int) to service_role;
+
+-- How many AI uses you have left is shown in the app from this (your own rows only).
+drop policy if exists "read own ai usage" on public.ai_usage;
+create policy "read own ai usage" on public.ai_usage for select to authenticated using (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- 0012_user_data.sql
+-- ---------------------------------------------------------------------------
+-- Cloud backup of the app's private data (food log, weigh-ins, targets, boards, own recipes, water).
+-- One row per account, readable and writable only by its owner. Deleting the account deletes it.
+create table if not exists public.user_data (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.user_data enable row level security;
+
+drop policy if exists "read own data" on public.user_data;
+create policy "read own data" on public.user_data for select to authenticated using (user_id = auth.uid());
+drop policy if exists "add own data" on public.user_data;
+create policy "add own data" on public.user_data for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "change own data" on public.user_data;
+create policy "change own data" on public.user_data for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- 0013_website_docs.sql
+-- ---------------------------------------------------------------------------
+-- Storage for the Chompo website (docs/index.html, served by GitHub Pages).
+-- The website keeps its data as small JSON documents, like "data/users/<you>/day-2026-11-25" or "profiles/<you>".
+-- docs/cloud.js reads and writes them here after you sign in with Google.
+--
+-- Who can see what:
+--   data/users/<you>/...  your food log, boards, goals, recipes: only you
+--   profiles, likes, comments: everyone signed in (they're public on the site), but you only write your own
+--   messages: one row per conversation, seen only by the sender and the person it's to
+--   reports: only you (read them in the Table Editor)
+
+create table if not exists public.web_docs (
+  collection text not null check (char_length(collection) <= 120),
+  id text not null check (char_length(id) <= 120),
+  owner uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  recipient uuid references auth.users (id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  client_id text check (char_length(client_id) <= 40),
+  updated_at timestamptz not null default now(),
+  primary key (collection, id),
+  constraint web_docs_size check (pg_column_size(data) < 1000000)
+);
+
+create index if not exists web_docs_owner on public.web_docs (owner);
+create index if not exists web_docs_recipient on public.web_docs (recipient) where recipient is not null;
+
+-- Where you're allowed to write.
+create or replace function public.web_doc_allowed(c text, i text, r uuid) returns boolean
+language sql stable set search_path = '' as $$
+  select case
+    when c = 'data/users/' || auth.uid()::text then r is null
+    when c in ('profiles', 'likes', 'comments', 'reports') then i = auth.uid()::text and r is null
+    when c = 'messages' then r is not null and i = auth.uid()::text || '>' || r::text
+    else false
+  end
+$$;
+
+alter table public.web_docs enable row level security;
+
+drop policy if exists "read own, shared, or messages to you" on public.web_docs;
+create policy "read own, shared, or messages to you" on public.web_docs for select to authenticated
+  using (owner = auth.uid() or recipient = auth.uid() or collection in ('profiles', 'likes', 'comments'));
+drop policy if exists "add your own" on public.web_docs;
+create policy "add your own" on public.web_docs for insert to authenticated
+  with check (owner = auth.uid() and public.web_doc_allowed(collection, id, recipient));
+drop policy if exists "change your own" on public.web_docs;
+create policy "change your own" on public.web_docs for update to authenticated
+  using (owner = auth.uid())
+  with check (owner = auth.uid() and public.web_doc_allowed(collection, id, recipient));
+drop policy if exists "delete your own" on public.web_docs;
+create policy "delete your own" on public.web_docs for delete to authenticated
+  using (owner = auth.uid());
+
+-- Same word filter as the app (migration 0010) for public text and messages.
+create or replace function public.web_docs_words() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.collection in ('profiles', 'comments', 'messages')
+     and public.has_blocked_words((new.data - 'photo' - 'recipes')::text) then
+    raise exception 'That has words that aren''t allowed on Chompo. Please change it and try again.' using errcode = 'P0001';
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+
+drop trigger if exists web_docs_words on public.web_docs;
+create trigger web_docs_words before insert or update on public.web_docs
+  for each row execute function public.web_docs_words();
+
+-- Live updates (new likes, comments, messages, and your other devices).
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'web_docs') then
+    alter publication supabase_realtime add table public.web_docs;
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- 0014_challenges_classes_chefs.sql
+-- ---------------------------------------------------------------------------
+-- Group challenges with leaderboards, live cooking classes, and healthy chef profiles.
+
+-- Challenges: anyone signed in can start one; everyone can see them.
+create table if not exists public.challenges (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (char_length(title) between 3 and 60),
+  about text not null default '' check (char_length(about) <= 300),
+  days int not null default 30 check (days between 3 and 100),
+  starts_on date not null default current_date,
+  created_by uuid default auth.uid() references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.challenges enable row level security;
+drop policy if exists "challenges are public" on public.challenges;
+create policy "challenges are public" on public.challenges for select using (true);
+drop policy if exists "start a challenge" on public.challenges;
+create policy "start a challenge" on public.challenges for insert to authenticated with check (created_by = auth.uid());
+drop policy if exists "creator can delete" on public.challenges;
+create policy "creator can delete" on public.challenges for delete to authenticated using (created_by = auth.uid());
+
+create table if not exists public.challenge_members (
+  challenge_id uuid not null references public.challenges (id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (challenge_id, user_id)
+);
+alter table public.challenge_members enable row level security;
+drop policy if exists "members are public" on public.challenge_members;
+create policy "members are public" on public.challenge_members for select using (true);
+drop policy if exists "join yourself" on public.challenge_members;
+create policy "join yourself" on public.challenge_members for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "leave yourself" on public.challenge_members;
+create policy "leave yourself" on public.challenge_members for delete to authenticated using (user_id = auth.uid());
+
+-- One check-in per person per day. The leaderboard counts them.
+create table if not exists public.challenge_checkins (
+  challenge_id uuid not null references public.challenges (id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  day date not null default current_date,
+  primary key (challenge_id, user_id, day),
+  foreign key (challenge_id, user_id) references public.challenge_members (challenge_id, user_id) on delete cascade
+);
+alter table public.challenge_checkins enable row level security;
+drop policy if exists "check-ins are public" on public.challenge_checkins;
+create policy "check-ins are public" on public.challenge_checkins for select using (true);
+drop policy if exists "check in yourself" on public.challenge_checkins;
+create policy "check in yourself" on public.challenge_checkins for insert to authenticated
+  with check (user_id = auth.uid() and day between current_date - 1 and current_date + 1);
+drop policy if exists "undo your check-in" on public.challenge_checkins;
+create policy "undo your check-in" on public.challenge_checkins for delete to authenticated using (user_id = auth.uid());
+
+-- Official starter challenges.
+insert into public.challenges (title, about, days, created_by)
+select v.title, v.about, v.days, null::uuid from (values
+  ('30 days, no soda', 'Swap soda for water, tea or sparkling water. Check in every day you skip it.', 30, null),
+  ('Protein at breakfast', 'Get 25 g of protein before 10am for two weeks.', 14, null),
+  ('Log every meal', 'Snap or log every meal for 21 days in a row.', 21, null),
+  ('10k steps a day', 'Walk 10,000 steps a day for a month.', 30, null)
+) as v(title, about, days, created_by)
+where not exists (select 1 from public.challenges c where c.title = v.title and c.created_by is null);
+
+-- Healthy chef profiles: like the verified badge, only Chompo can turn this on.
+alter table public.profiles add column if not exists chef boolean not null default false;
+alter table public.profiles add column if not exists specialty text not null default '' check (char_length(specialty) <= 60);
+
+create or replace function public.keep_chef() returns trigger language plpgsql as $$
+begin
+  if current_user in ('authenticated', 'anon') then
+    new.chef := coalesce(case when tg_op = 'UPDATE' then old.chef end, false);
+  end if;
+  return new;
+end $$;
+drop trigger if exists profiles_keep_chef on public.profiles;
+create trigger profiles_keep_chef before insert or update on public.profiles
+  for each row execute function public.keep_chef();
+
+-- Live cooking classes. Verified accounts and chefs can host; the class itself runs on a link
+-- (Instagram Live, YouTube Live, Zoom...). Everyone can see the schedule and save a spot.
+create table if not exists public.cooking_classes (
+  id uuid primary key default gen_random_uuid(),
+  host uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  title text not null check (char_length(title) between 3 and 80),
+  about text not null default '' check (char_length(about) <= 500),
+  starts_at timestamptz not null,
+  minutes int not null default 45 check (minutes between 10 and 240),
+  link text not null check (link ~ '^https://'),
+  created_at timestamptz not null default now()
+);
+alter table public.cooking_classes enable row level security;
+drop policy if exists "classes are public" on public.cooking_classes;
+create policy "classes are public" on public.cooking_classes for select using (true);
+drop policy if exists "verified hosts add classes" on public.cooking_classes;
+create policy "verified hosts add classes" on public.cooking_classes for insert to authenticated
+  with check (host = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and (p.verified or p.chef)));
+drop policy if exists "hosts remove their classes" on public.cooking_classes;
+create policy "hosts remove their classes" on public.cooking_classes for delete to authenticated using (host = auth.uid());
+
+create table if not exists public.class_rsvps (
+  class_id uuid not null references public.cooking_classes (id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (class_id, user_id)
+);
+alter table public.class_rsvps enable row level security;
+drop policy if exists "rsvps are public" on public.class_rsvps;
+create policy "rsvps are public" on public.class_rsvps for select using (true);
+drop policy if exists "rsvp yourself" on public.class_rsvps;
+create policy "rsvp yourself" on public.class_rsvps for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "cancel your rsvp" on public.class_rsvps;
+create policy "cancel your rsvp" on public.class_rsvps for delete to authenticated using (user_id = auth.uid());
+
+-- ---------------------------------------------------------------------------
+-- 0015_ai_usage_live.sql
+-- ---------------------------------------------------------------------------
+-- Live camera guesses get their own weekly count, so they don't use up photo scans.
+alter table public.ai_usage add column if not exists live int not null default 0;
+
+create or replace function public.use_ai(uid uuid, kind text, lim int) returns boolean
+language plpgsql security definer set search_path = '' as $$
+declare
+  wk date := date_trunc('week', now() at time zone 'utc')::date;
+  used int;
+begin
+  if kind not in ('scans', 'recipes', 'fixes', 'bitey', 'live') then raise exception 'unknown kind %', kind; end if;
+  insert into public.ai_usage (user_id, week) values (uid, wk) on conflict do nothing;
+  execute format('update public.ai_usage set %1$I = %1$I + 1 where user_id = $1 and week = $2 and %1$I < $3 returning %1$I', kind)
+    into used using uid, wk, lim;
+  return used is not null;
+end $$;
+
+revoke all on function public.use_ai(uuid, text, int) from public, anon, authenticated;
+grant execute on function public.use_ai(uuid, text, int) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- 0016_web_challenges.sql
+-- ---------------------------------------------------------------------------
+-- Website challenges (docs/extras.js): each person keeps one public "challenges/<their id>" document with the
+-- challenges they started, the ones they joined and their daily check-ins. Everyone signed in can read them
+-- to build the leaderboards; you can only write your own. Same word filter as profiles and comments.
+
+create or replace function public.web_doc_allowed(c text, i text, r uuid) returns boolean
+language sql stable set search_path = '' as $$
+  select case
+    when c = 'data/users/' || auth.uid()::text then r is null
+    when c in ('profiles', 'likes', 'comments', 'reports', 'challenges') then i = auth.uid()::text and r is null
+    when c = 'messages' then r is not null and i = auth.uid()::text || '>' || r::text
+    else false
+  end
+$$;
+
+drop policy if exists "read own, shared, or messages to you" on public.web_docs;
+create policy "read own, shared, or messages to you" on public.web_docs for select to authenticated
+  using (owner = auth.uid() or recipient = auth.uid() or collection in ('profiles', 'likes', 'comments', 'challenges'));
+
+create or replace function public.web_docs_words() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.collection in ('profiles', 'comments', 'messages', 'challenges')
+     and public.has_blocked_words((new.data - 'photo' - 'recipes')::text) then
+    raise exception 'That has words that aren''t allowed on Chompo. Please change it and try again.' using errcode = 'P0001';
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- 0017_rename_chompo.sql
+-- ---------------------------------------------------------------------------
+-- The app is now called Chompo. Updates the messages people see and saves the @chompo username for the
+-- official account. Safe to run even if you set up the database after the rename.
+
+create or replace function public.reserved_handles() returns trigger language plpgsql as $$
+begin
+  if lower(new.handle) in ('chompo', 'snapspoon') and not new.verified then
+    raise exception 'That username is saved for the official Chompo account.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+
+create or replace function public.refuse_blocked_words() returns trigger language plpgsql set search_path = '' as $$
+declare t text;
+begin
+  if tg_table_name in ('post_comments', 'messages') then t := new.body;
+  elsif tg_table_name = 'profiles' then t := concat_ws(' ', new.handle, new.name, new.bio);
+  elsif tg_table_name = 'shared_recipes' then t := (new.recipe - 'image' - 'video' - 'cover')::text;
+  end if;
+  if public.has_blocked_words(t) then
+    raise exception 'That has words that aren''t allowed on Chompo. Please change it and try again.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+
+create or replace function public.web_docs_words() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.collection in ('profiles', 'comments', 'messages', 'challenges')
+     and public.has_blocked_words((new.data - 'photo' - 'recipes')::text) then
+    raise exception 'That has words that aren''t allowed on Chompo. Please change it and try again.' using errcode = 'P0001';
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- 0018_username_rules.sql
+-- ---------------------------------------------------------------------------
+-- Username and name rules (Aviv, 2026-12-03):
+--   * Usernames are all lowercase, and only one person can have a username at a time.
+--   * You can change your name once every 5 days, and your username once every 30 days.
+--     The username you pick when you sign up doesn't count, so the first change is free.
+-- Works for both the app (profiles table) and the website (web_docs "profiles" documents).
+-- Safe to run more than once.
+
+-- 1. Lowercase every username that's already saved, and only allow lowercase from now on.
+--    (0006 already stops "Aviv" and "aviv" from both existing, so this can't clash.)
+update public.profiles set handle = lower(handle) where handle <> lower(handle);
+alter table public.profiles drop constraint if exists profiles_handle_check;
+alter table public.profiles drop constraint if exists profiles_handle_lowercase;
+alter table public.profiles add constraint profiles_handle_lowercase check (handle ~ '^[a-z0-9_.]{3,20}$');
+
+update public.web_docs set data = jsonb_set(data, '{handle}', to_jsonb(lower(data->>'handle')))
+  where collection = 'profiles' and data->>'handle' <> lower(data->>'handle');
+create unique index if not exists web_docs_profile_handle on public.web_docs (lower(data->>'handle'))
+  where collection = 'profiles' and coalesce(data->>'handle', '') <> '';
+
+-- 2. When each person last changed their name and username. Kept apart from the profile, so deleting
+--    and re-making a profile doesn't reset the clock. People can read their own row; only the database writes it.
+create table if not exists public.name_changes (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  source text not null check (source in ('app', 'web')),
+  name text,
+  handle text,
+  name_changed_at timestamptz,
+  handle_changed_at timestamptz,
+  primary key (user_id, source)
+);
+alter table public.name_changes enable row level security;
+drop policy if exists "read your own name changes" on public.name_changes;
+create policy "read your own name changes" on public.name_changes for select to authenticated using (user_id = auth.uid());
+
+-- Checks a new name/username against the last one, and remembers it. Returns the lowercased username.
+create or replace function public.check_name_change(uid uuid, src text, new_name text, new_handle text)
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  r public.name_changes;
+  h text := lower(new_handle);
+  name_moved boolean;
+  handle_moved boolean;
+begin
+  select * into r from public.name_changes where user_id = uid and source = src;
+  if not found then
+    insert into public.name_changes (user_id, source, name, handle) values (uid, src, new_name, h);
+    return h;
+  end if;
+  name_moved := coalesce(new_name, '') is distinct from coalesce(r.name, '') and r.name is not null;
+  handle_moved := coalesce(h, '') is distinct from coalesce(r.handle, '') and r.handle is not null;
+  if handle_moved and r.handle_changed_at > now() - interval '30 days' then
+    raise exception 'You can change your username once every 30 days. Next change: %.',
+      to_char(r.handle_changed_at + interval '30 days', 'FMMonth FMDD') using errcode = 'P0001';
+  end if;
+  if name_moved and r.name_changed_at > now() - interval '5 days' then
+    raise exception 'You can change your name once every 5 days. Next change: %.',
+      to_char(r.name_changed_at + interval '5 days', 'FMMonth FMDD') using errcode = 'P0001';
+  end if;
+  update public.name_changes set
+    name = new_name,
+    handle = h,
+    name_changed_at = case when name_moved then now() else name_changed_at end,
+    handle_changed_at = case when handle_moved then now() else handle_changed_at end
+  where user_id = uid and source = src;
+  return h;
+end $$;
+revoke all on function public.check_name_change(uuid, text, text, text) from public, anon, authenticated;
+
+-- App profiles. (The trigger functions run as the database owner so they can call the checker above,
+-- which people can't call directly.)
+create or replace function public.profiles_name_rules() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  new.handle := public.check_name_change(new.id, 'app', new.name, new.handle);
+  return new;
+end $$;
+drop trigger if exists profiles_a_name_rules on public.profiles;
+create trigger profiles_a_name_rules before insert or update of handle, name on public.profiles
+  for each row execute function public.profiles_name_rules();
+
+-- Website profiles (web_docs, collection "profiles", one document per person).
+create or replace function public.web_docs_name_rules() returns trigger language plpgsql security definer set search_path = '' as $$
+declare h text;
+begin
+  if new.collection = 'profiles' and (new.data ? 'handle' or new.data ? 'name') then
+    h := public.check_name_change(new.owner, 'web', new.data->>'name', new.data->>'handle');
+    if h is not null then
+      if h !~ '^[a-z0-9_.]{3,20}$' then
+        raise exception 'Use 3 to 20 lowercase letters, numbers, dots or underscores.' using errcode = 'P0001';
+      end if;
+      if exists (select 1 from public.web_docs w where w.collection = 'profiles' and w.id <> new.id
+                 and lower(w.data->>'handle') = h) then
+        raise exception '@% is taken. Try another one.', h using errcode = 'P0001';
+      end if;
+      new.data := jsonb_set(new.data, '{handle}', to_jsonb(h));
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists web_docs_a_name_rules on public.web_docs;
+create trigger web_docs_a_name_rules before insert or update on public.web_docs
+  for each row execute function public.web_docs_name_rules();
+
+-- The unique username rule gives a plain message instead of a database error.
+create or replace function public.handle_taken_message() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if exists (select 1 from public.profiles where lower(handle) = lower(new.handle) and id <> new.id) then
+    raise exception '@% is taken. Try another one.', lower(new.handle) using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+drop trigger if exists profiles_b_handle_taken on public.profiles;
+create trigger profiles_b_handle_taken before insert or update of handle on public.profiles
+  for each row execute function public.handle_taken_message();
+
+-- ---------------------------------------------------------------------------
+-- 0019_for_you.sql
+-- ---------------------------------------------------------------------------
+-- For You feed (Aviv, 2026-12-05): the Watch feed learns what each person likes and is different every open.
+--   * video_events: what each person did with each video (watched, finished, rewatched, skipped, liked, saved...).
+--   * for_you_feed(): ranks posts for the signed-in person from their taste (tags, meal types, creators),
+--     who they follow, how fresh each post is and how much everyone else engaged with it, with a little shuffle.
+-- The app also ranks on the phone, so the feed still works before this is run.
+-- A post is named "{owner id}:{recipe id}" (Chompo starter videos are "chompo:r1" and so on).
+-- Safe to run more than once.
+
+create table if not exists public.video_events (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  post_id text not null,
+  kind text not null check (kind in ('view', 'watch', 'complete', 'rewatch', 'skip', 'like', 'unlike', 'save', 'comment', 'share', 'not_interested', 'follow')),
+  ms integer not null default 0 check (ms between 0 and 3600000),
+  created_at timestamptz not null default now()
+);
+create index if not exists video_events_user on public.video_events (user_id, created_at desc);
+create index if not exists video_events_post on public.video_events (post_id, created_at desc);
+alter table public.video_events enable row level security;
+drop policy if exists "log your own video events" on public.video_events;
+create policy "log your own video events" on public.video_events for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "read your own video events" on public.video_events;
+create policy "read your own video events" on public.video_events for select to authenticated using (user_id = auth.uid());
+
+-- How much each action says "I like this".
+create or replace function public.video_event_weight(kind text, ms integer) returns double precision
+language sql immutable as $$
+  select case kind
+    when 'complete' then 2 when 'rewatch' then 3 when 'like' then 3 when 'unlike' then -2 when 'save' then 4
+    when 'comment' then 3 when 'share' then 4 when 'follow' then 4 when 'skip' then -1.5 when 'not_interested' then -8
+    when 'watch' then least(2.0, ms / 15000.0) else 0 end;
+$$;
+
+-- Posts ranked For You. Returns the newest 400 posts scored, best first; the app adds its own shuffle on top.
+create or replace function public.for_you_feed(lim integer default 80)
+returns table (id text, owner uuid, recipe jsonb, created_at timestamptz, handle text, score double precision, seen boolean)
+language sql volatile security definer set search_path = '' as $$
+  with me as (select auth.uid() as uid),
+  candidates as (
+    select s.id, s.owner, s.recipe, s.created_at, p.handle, s.owner::text || ':' || s.id as key
+    from public.shared_recipes s join public.profiles p on p.id = s.owner, me
+    where s.owner <> me.uid and not public.blocked_between(me.uid, s.owner)
+      and (s.recipe ? 'video' or s.recipe ? 'slides')
+    order by s.created_at desc limit 400
+  ),
+  -- My last 60 days of events, joined to the post they were about.
+  mine as (
+    select e.post_id, public.video_event_weight(e.kind, e.ms) * exp(-extract(epoch from now() - e.created_at) / (86400.0 * 30)) as w, e.kind
+    from public.video_events e, me where e.user_id = me.uid and e.created_at > now() - interval '60 days'
+  ),
+  my_posts as (
+    select s.owner, s.recipe, m.w from mine m join public.shared_recipes s on s.owner::text || ':' || s.id = m.post_id
+  ),
+  tag_taste as (
+    select lower(t) as tag, sum(w) as w from my_posts,
+      lateral (select jsonb_array_elements_text(coalesce(recipe->'tags', '[]'::jsonb)) as t union all select recipe->>'cat') x
+    where t is not null group by 1
+  ),
+  creator_taste as (select owner, sum(w) as w from my_posts group by owner),
+  seen as (
+    select post_id, bool_or(kind in ('complete', 'rewatch', 'not_interested')) as done, sum(case when kind in ('view', 'watch') then 1 else 0 end) as n
+    from mine group by post_id
+  ),
+  -- Everyone's engagement in the last 14 days, as a rate per view so small posts can still win.
+  pop as (
+    select e.post_id,
+      sum(case e.kind when 'view' then 1 else 0 end) as views,
+      sum(case when e.kind in ('like', 'save', 'share', 'comment', 'complete', 'rewatch') then public.video_event_weight(e.kind, 0)
+               when e.kind in ('skip', 'not_interested') then public.video_event_weight(e.kind, 0) / 2 else 0 end) as good
+    from public.video_events e where e.created_at > now() - interval '14 days'
+      and e.post_id in (select key from candidates)
+    group by e.post_id
+  ),
+  scored as (
+    select c.*,
+      coalesce((select sum(tanh(tt.w / 12)) / sqrt(greatest(1, count(*))) from tag_taste tt
+        where tt.tag in (select lower(jsonb_array_elements_text(coalesce(c.recipe->'tags', '[]'::jsonb))) union select lower(c.recipe->>'cat'))), 0) * 1.4
+      + coalesce(tanh((select ct.w from creator_taste ct where ct.owner = c.owner) / 10) * 1.2, 0)
+      + case when exists (select 1 from public.friendships f, me where f.user_id = me.uid and f.friend_id = c.owner) then 0.8 else 0 end
+      + exp(-extract(epoch from now() - c.created_at) / (3600.0 * 72)) * 1.2
+      + coalesce(tanh((select pp.good / (pp.views + 5) from pop pp where pp.post_id = c.key)), 0) * 1.5
+      + coalesce((select count(*) from public.post_likes l where l.post_id = c.key), 0)::double precision ^ 0.5 * 0.08
+      - case when sd.done then 3 when sd.n > 0 then 1.2 else 0 end
+      + random() * 0.4 as score,
+      sd.post_id is not null as seen
+    from candidates c left join seen sd on sd.post_id = c.key
+  )
+  select id, owner, recipe, created_at, handle, score, seen from scored order by score desc limit greatest(1, least(lim, 200));
+$$;
+revoke all on function public.for_you_feed(integer) from public, anon;
+grant execute on function public.for_you_feed(integer) to authenticated;
+
+select 'Chompo database is ready' as result;
