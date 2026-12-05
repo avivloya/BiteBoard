@@ -230,7 +230,7 @@ export default function Settings() {
         </View>
         {liveActivitySupported() && <Item icon="grid" tint={TINTS.brown} title="Lock Screen and Dynamic Island" sub="Show calories left live while you track today" right={sw(liveActivity, (v) => setExtras({ liveActivity: v }))} />}
         <Item icon="grid" tint={TINTS.caramel} title="Home Screen widgets" sub={Platform.OS === 'ios' ? 'Calories left, goal weight and streak. Touch and hold your Home Screen, tap Edit, then Add Widget and pick Chompo' : 'Calories left, goal weight and streak. Touch and hold your Home Screen, tap Widgets, then pick Chompo'} />
-        <Item icon="mic" tint={TINTS.olive} title={Platform.OS === 'ios' ? 'Siri shortcuts' : 'Assistant shortcuts'} sub="Log a meal or check calories by voice" onPress={() => router.push('/shortcuts')} last />
+        <Item icon="mic" tint={TINTS.olive} title={Platform.OS === 'ios' ? 'Siri' : 'Google Assistant'} sub="Log a meal or check calories by voice" onPress={() => router.push('/shortcuts')} last />
       </Section>
 
       <Section title="Help and support">

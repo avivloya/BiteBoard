@@ -18,6 +18,7 @@ import { watchMoments } from '@/lib/moments';
 import { useStore } from '@/lib/store';
 import { syncWidgets } from '@/lib/widgets';
 import { syncHealth } from '@/lib/health';
+import { syncAssistant } from '@/lib/assistant';
 
 SplashScreen.preventAutoHideAsync();
 catchCrashes();
@@ -37,6 +38,7 @@ export default function RootLayout() {
     const stopWidgets = syncWidgets();
     const stopHealth = syncHealth();
     const stopBackup = startBackup();
+    const stopAssistant = syncAssistant();
     // Re-plan the streak saver whenever the food log changes.
     let timer: ReturnType<typeof setTimeout>;
     const unsub = useStore.subscribe((s, prev) => {
@@ -45,7 +47,7 @@ export default function RootLayout() {
         timer = setTimeout(() => syncReminders().catch(() => {}), 1000);
       }
     });
-    return () => { unsub(); clearTimeout(timer); stopTaps(); stopBackup(); stopMoments(); stopWidgets(); stopHealth(); };
+    return () => { unsub(); clearTimeout(timer); stopTaps(); stopBackup(); stopMoments(); stopWidgets(); stopHealth(); stopAssistant(); };
   }, [hydrated]);
   if (!hydrated) return null;
 
