@@ -1,11 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { BlurView } from 'expo-blur';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Masonry } from '@/components/recipe-card';
-import { Reels } from '@/components/reels';
+import { CREAM, Frost, Icon, VideoFeed } from '@/components/video-feed';
 import { Row, Screen } from '@/components/screen';
 import { Button, Chip, T, styles as ui } from '@/components/ui';
 import { Colors } from '@/constants/theme';
@@ -19,7 +19,7 @@ import { useStore } from '@/lib/store';
 
 type Feed = 'watch' | 'recipes';
 
-/** Explore: swipe through cooking videos, or browse recipes (people's posts first, then the library). */
+/** Watch tab: opens straight into full-screen cooking videos, with a switch at the top to browse recipes instead. */
 export default function Explore() {
   const mine = useStore((s) => s.mine);
   const forYou = useSocial((s) => s.forYou);
@@ -73,7 +73,7 @@ export default function Explore() {
   );
   const header = (
     <Row style={{ justifyContent: 'space-between' }}>
-      <Row style={{ gap: 18 }}>{tab('watch', 'Watch')}{tab('recipes', 'Recipes')}</Row>
+      <Row style={{ gap: 18 }}>{tab('watch', 'Videos')}{tab('recipes', 'Recipes')}</Row>
       <Row style={{ gap: 10, flexWrap: 'nowrap' }}>
       <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" hitSlop={10}
         style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center' }}>
@@ -87,15 +87,37 @@ export default function Explore() {
     </Row>
   );
 
-  // Watch is a full-height swipe feed, so it can't live inside the page's scroll view.
-  if (feed === 'watch') return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: Colors.bg, paddingHorizontal: 16, paddingTop: 12, gap: 12 }}>
-      {header}
-      {loading && !reels.length ? <ActivityIndicator color={Colors.accent} style={{ marginTop: 40 }} />
-        : reels.length ? <Reels posts={reels} />
-        : <Empty title={error ? "Couldn't load videos" : 'No cooking videos yet'} body={error || 'Tap + to post a recipe and film yourself making it.'} />}
-    </SafeAreaView>
-  );
+  // Videos fill the whole screen, with a frosted Videos | Recipes switch, search and + over the top.
+  if (feed === 'watch') {
+    const pill = (value: Feed, label: string) => (
+      <Pressable onPress={() => setFeed(value)} accessibilityRole="tab" accessibilityState={{ selected: feed === value }}
+        style={{ paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, backgroundColor: feed === value ? CREAM : 'transparent' }}>
+        <T style={{ fontSize: 14.5, fontWeight: '800', color: feed === value ? Colors.ink : 'rgba(248,239,226,0.85)' }}>{tr(label)}</T>
+      </Pressable>
+    );
+    const top = (
+      <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
+        <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" hitSlop={8}>
+          <Frost size={40}><Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx={11} cy={11} r={7} stroke={CREAM} strokeWidth={2} fill="none" /><Path d="m20 20-3.5-3.5" stroke={CREAM} strokeWidth={2} strokeLinecap="round" /></Svg></Frost>
+        </Pressable>
+        <View style={{ borderRadius: 999, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(248,239,226,0.2)' }}>
+          <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
+          <View style={{ flexDirection: 'row', gap: 2, padding: 4, backgroundColor: 'rgba(28,17,9,0.42)' }}>{pill('watch', 'Videos')}{pill('recipes', 'Recipes')}</View>
+        </View>
+        <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Add a recipe" hitSlop={8}>
+          <Frost size={40}><Icon d="M12 5v14M5 12h14" size={22} width={2.2} /></Frost>
+        </Pressable>
+      </Row>
+    );
+    if (loading && !reels.length) return <View style={{ flex: 1, backgroundColor: '#120C07', justifyContent: 'center' }}><ActivityIndicator color={CREAM} /></View>;
+    if (!reels.length) return (
+      <Screen style={{ gap: 14 }} onRefresh={load}>
+        {header}
+        <Empty title={error ? "Couldn't load videos" : 'No cooking videos yet'} body={error || 'Tap + to post a recipe and film yourself making it.'} />
+      </Screen>
+    );
+    return <VideoFeed posts={reels} embedded top={top} />;
+  }
 
   return (
     <Screen style={{ gap: 14 }} onRefresh={load}>
