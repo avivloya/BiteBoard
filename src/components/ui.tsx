@@ -56,10 +56,10 @@ export function BackButton({ color = Colors.ink, style }: { color?: string; styl
   );
 }
 
-export function Chip({ label, selected, onPress, feel = 'select' }: { label: string; selected?: boolean; onPress?: () => void; feel?: 'select' | 'success' }) {
+export function Chip({ label, selected, onPress, feel = 'select', style }: { label: string; selected?: boolean; onPress?: () => void; feel?: 'select' | 'success'; style?: ViewStyle }) {
   const t = useTr();
   return (
-    <Press onPress={onPress} feel={feel} scale={0.93} accessibilityState={{ selected }} style={[styles.chip, selected && styles.chipOn]}>
+    <Press onPress={onPress} feel={feel} scale={0.93} accessibilityState={{ selected }} style={[styles.chip, style, selected && styles.chipOn]}>
       <Text style={[styles.chipText, selected && { color: Colors.accentInk }]}>{t(label)}</Text>
     </Press>
   );

@@ -49,7 +49,7 @@ export default function Bitey() {
           )} />
         {!chat.length && (
           <Row style={{ paddingHorizontal: 16, paddingBottom: 8, gap: 8 }}>
-            {STARTERS.map((q) => <Chip key={q} label={q} onPress={() => send(tr(q))} />)}
+            {STARTERS.map((q) => <Chip key={q} label={q} style={{ backgroundColor: Colors.surface }} onPress={() => send(tr(q))} />)}
           </Row>
         )}
         <Row style={{ paddingHorizontal: 16, paddingBottom: 8, flexWrap: 'nowrap' }}>
