@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chompo database setup</title>
+<style>
+  body { margin: 0; font: 17px -apple-system, system-ui, sans-serif; background: #E2CEB1; color: #4a2f1b; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 18px 40px; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  ol { padding-left: 22px; line-height: 1.5; }
+  button { width: 100%; padding: 18px; font-size: 19px; font-weight: 700; border: 0; border-radius: 14px;
+           background: #4a2f1b; color: #fff; margin: 14px 0; }
+  button.ok { background: #2f7d32; }
+  pre { background: #fff8ee; border-radius: 12px; padding: 12px; font-size: 11px; max-height: 40vh; overflow: auto; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Chompo database setup</h1>
+  <ol>
+    <li>Tap <b>Copy setup SQL</b> below.</li>
+    <li>In Supabase, open <b>SQL Editor</b>, tap <b>+</b> / <b>New query</b>.</li>
+    <li>Tap in the empty editor, then <b>Paste</b>.</li>
+    <li>Tap <b>Run</b>. You should see <b>Chompo database is ready</b>.</li>
+  </ol>
+  <button id="copy" disabled>Loading…</button>
+  <pre id="sql"></pre>
+</main>
+<script>
+  const btn = document.getElementById('copy'), pre = document.getElementById('sql');
+  fetch('https://raw.githubusercontent.com/avivloya/BiteBoard/claude/expo-app/supabase/setup_all.sql', { cache: 'no-store' })
+    .then(r => r.text()).then(t => { pre.textContent = t; btn.disabled = false; btn.textContent = 'Copy setup SQL'; })
+    .catch(() => { btn.textContent = 'Could not load. Refresh the page.'; });
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(pre.textContent); }
+    catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+    btn.textContent = 'Copied ✓ Now paste it in Supabase'; btn.className = 'ok';
+  };
+</script>
+</body>
+</html>
