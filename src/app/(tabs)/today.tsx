@@ -92,7 +92,7 @@ export default function Today() {
               ))}
             </View>
           );
-        }) : <T variant="muted">Nothing logged yet. Snap a photo of your meal, log a recipe from Explore, or quick-add calories.</T>}
+        }) : <T variant="muted">Nothing logged yet. Snap a photo of your meal, log a recipe from Watch › Recipes, or quick-add calories.</T>}
       </Fold>
 
       {day === dayKey() && (

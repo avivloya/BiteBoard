@@ -1,6 +1,8 @@
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
+import { Colors } from '@/constants/theme';
+
 /**
  * Line icons for Settings rows (24×24, drawn with a 2px stroke).
  * The website uses the same drawings in docs/settings.js, so keep the two lists alike.
@@ -55,11 +57,11 @@ export const TINTS = {
 export const svg = (name: IconName, color: string, size: number) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
 
-/** A white line icon on a small rounded colored tile, like the phone's own Settings. */
-export function SettingsIcon({ name, tint }: { name: IconName; tint: string }) {
+/** A plain line icon in the text color, no colored tile (Aviv 2026-12-05). `tint` is kept so callers don't change. */
+export function SettingsIcon({ name }: { name: IconName; tint?: string }) {
   return (
-    <View style={{ width: 30, height: 30, borderRadius: 8, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }}>
-      <SvgXml xml={svg(name, '#FFFFFF', 17)} width={17} height={17} />
+    <View style={{ width: 30, height: 30, alignItems: 'center', justifyContent: 'center' }}>
+      <SvgXml xml={svg(name, Colors.ink, 22)} width={22} height={22} />
     </View>
   );
 }

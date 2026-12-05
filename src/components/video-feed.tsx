@@ -1,0 +1,388 @@
+import { setAudioModeAsync } from 'expo-audio';
+import { BlurView } from 'expo-blur';
+import { router, useIsFocused } from 'expo-router';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Alert, Animated, Easing, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, TextInput, useWindowDimensions, View,
+  type GestureResponderEvent,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { RecipeVideo } from '@/components/recipe-video';
+import { Slideshow } from '@/components/slideshow';
+import { Row } from '@/components/screen';
+import { confirmBlock, Option, ReportSheet, Sheet } from '@/components/safety';
+import { Avatar, ChompoAvatar, Verified } from '@/components/social';
+import { Button, T } from '@/components/ui';
+// Videos are always on a dark background, so they keep the light-theme cream and brown.
+import { LightColors as Colors } from '@/constants/theme';
+import { tr } from '@/lib/i18n';
+import { SHARE_URL } from '@/constants/app';
+import {
+  addComment, type Comment, commentCounts, commentsOn, deleteComment, hide, likesFor, postKey, report, sendMessage, setLike, sharedPost, socialConfigured,
+} from '@/lib/social';
+import { ago } from '@/lib/ago';
+import { useSocial } from '@/lib/social-store';
+import { useStore } from '@/lib/store';
+import { toggleSavedVideo, useExtras } from '@/lib/extras';
+import type { Recipe } from '@/lib/types';
+
+export const CREAM = '#F8EFE2';
+export const HEART_BROWN = '#8B4A2B';
+const HEART = 'M12 20.5s-7.3-4.5-9.3-9C1.3 8.2 3.3 4.6 6.8 4.6c2 0 3.7 1.1 5.2 3 1.5-1.9 3.2-3 5.2-3 3.5 0 5.5 3.6 4.1 6.9-2 4.5-9.3 9-9.3 9z';
+const CHAT = 'M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z';
+const SEND = 'M21 4 3 11l7 2.5M21 4l-5.5 16-5.5-6.5M21 4 10 13.5';
+const SAVE = 'M6.5 4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5V21L12 17l-5.5 4z';
+const DARK = '#120C07';
+
+export function Icon({ d, fill = 'none', color = CREAM, size = 24, width = 1.9 }: { d: string; fill?: string; color?: string; size?: number; width?: number }) {
+  return <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={d} fill={fill} stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" /></Svg>;
+}
+
+/** A frosted round button, used down the side of the videos and in the top bar. */
+export function Frost({ size = 48, on, children }: { size?: number; on?: boolean; children: ReactNode }) {
+  return (
+    <View style={[s.frost, { width: size, height: size, borderRadius: size / 2 }, on && { backgroundColor: CREAM, borderColor: CREAM }]}>
+      {!on && <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />}
+      {children}
+    </View>
+  );
+}
+
+let soundReady = false;
+
+/**
+ * Full-height cooking videos you swipe up and down (Watch tab and the full-screen player).
+ * Sound is on. Tap pauses, double-tap likes with a brown heart, hold the left or right side to play at 2x.
+ * `top` sits over the videos (tabs on Watch, a close button in the player).
+ */
+export function VideoFeed({ posts, initialIndex = 0, embedded = false, top }: { posts: Recipe[]; initialIndex?: number; embedded?: boolean; top?: ReactNode }) {
+  const { userId, people, friendIds } = useSocial();
+  const { width } = useWindowDimensions();
+  const [height, setHeight] = useState(0);
+  const focused = useIsFocused();
+  const [current, setCurrent] = useState(initialIndex);
+  const [paused, setPaused] = useState(false);
+  const [fast, setFast] = useState(false);
+  const [hearts, setHearts] = useState<{ id: number; i: number; x: number; y: number; rot: number }[]>([]);
+  const [likes, setLikes] = useState<{ counts: Record<string, number>; mine: Set<string> }>({ counts: {}, mine: new Set() });
+  const [comments, setComments] = useState<Record<string, number>>({});
+  const [sheet, setSheet] = useState<'comments' | 'share' | 'more' | 'report' | null>(null);
+  const savedVideos = useExtras((x) => x.savedVideos);
+  const keys = posts.map((r) => postKey(r, userId));
+  const signedIn = socialConfigured && !!userId;
+  const lastTap = useRef<{ t: number; x: number; y: number }>({ t: 0, x: 0, y: 0 });
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pop = useRef(new Animated.Value(1)).current;
+
+  // Sound on by default, even with the ringer switch off, like other video apps.
+  useEffect(() => {
+    if (soundReady) return;
+    soundReady = true;
+    setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+  }, []);
+  useEffect(() => () => { if (tapTimer.current) clearTimeout(tapTimer.current); }, []);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    likesFor(keys, userId!).then(setLikes).catch(() => {});
+    commentCounts(keys).then(setComments).catch(() => {});
+  }, [signedIn, keys.join()]);
+
+  const onViewable = useRef(({ viewableItems }: { viewableItems: { index?: number | null }[] }) => {
+    const i = viewableItems[0]?.index;
+    if (i != null) { setCurrent(i); setPaused(false); setFast(false); }
+  }).current;
+
+  const like = async (r: Recipe, only?: 'on') => {
+    if (!signedIn) { if (!only) Alert.alert('Likes need an account', 'Make your recipe page on Account first.'); return; }
+    const k = postKey(r, userId), on = !likes.mine.has(k);
+    if (only && !on) return;
+    if (on) Animated.sequence([
+      Animated.timing(pop, { toValue: 1.22, duration: 140, useNativeDriver: true, easing: Easing.out(Easing.quad) }),
+      Animated.spring(pop, { toValue: 1, friction: 4, useNativeDriver: true }),
+    ]).start();
+    const mine = new Set(likes.mine);
+    if (on) mine.add(k); else mine.delete(k);
+    setLikes({ mine, counts: { ...likes.counts, [k]: Math.max(0, (likes.counts[k] ?? 0) + (on ? 1 : -1)) } });
+    setLike(k, userId!, on).catch(() => likesFor(keys, userId!).then(setLikes));
+  };
+
+  // One tap pauses or plays. Two quick taps like the video and pop a brown heart where you tapped.
+  const tap = (r: Recipe, i: number, x: number, y: number) => {
+    const now = Date.now(), last = lastTap.current;
+    if (now - last.t < 300 && Math.hypot(x - last.x, y - last.y) < 70) {
+      if (tapTimer.current) clearTimeout(tapTimer.current);
+      lastTap.current = { t: 0, x: 0, y: 0 };
+      const id = now;
+      setHearts((h) => [...h, { id, i, x, y, rot: Math.random() * 28 - 14 }]);
+      setTimeout(() => setHearts((h) => h.filter((x) => x.id !== id)), 1000);
+      like(r, 'on');
+      return;
+    }
+    lastTap.current = { t: now, x, y };
+    if (tapTimer.current) clearTimeout(tapTimer.current);
+    tapTimer.current = setTimeout(() => setPaused((p) => !p), 260);
+  };
+  // Holding the left or right third plays at 2x until you let go.
+  const hold = (e: GestureResponderEvent) => {
+    const x = e.nativeEvent.locationX;
+    if (!paused && (x < width * 0.34 || x > width * 0.66)) setFast(true);
+  };
+
+  const railBottom = embedded ? 64 : 26;
+  const item = useCallback(({ item: r, index: i }: { item: Recipe; index: number }) => {
+    const k = postKey(r, userId), liked = likes.mine.has(k), n = likes.counts[k] ?? 0, c = comments[k] ?? 0;
+    const saved = savedVideos.some((x) => x.id === r.id);
+    const author = r.byId ? people[r.byId] : undefined;
+    const playing = i === current && !paused && !sheet && focused;
+    const leave = (go: () => void) => { if (!embedded) router.back(); else setPaused(true); go(); };
+    return (
+      <View style={{ width, height, backgroundColor: DARK }}>
+        {r.slides?.length ? (
+          <Slideshow slides={r.slides} autoPlay active={playing} music={r.music} mvol={r.mvol} texts={r.texts} style={StyleSheet.absoluteFill} onPress={() => tap(r, i, width / 2, height / 2)} />
+        ) : <>
+          <RecipeVideo uri={r.video!} autoPlay active={playing} muted={false} controls={false} speed={(r.speed ?? 1) * (fast && i === current ? 2 : 1)} trim={r.trim} cuts={r.cuts} filter={r.filter} music={r.music} mvol={r.mvol} ovol={r.ovol} texts={r.texts} style={StyleSheet.absoluteFill} />
+          <Pressable style={StyleSheet.absoluteFill} accessibilityLabel={paused ? 'Play' : 'Pause'} accessibilityHint="Double-tap to like. Hold the side to play at 2x."
+            onPress={(e) => tap(r, i, e.nativeEvent.locationX, e.nativeEvent.locationY)} onLongPress={hold} delayLongPress={260} onPressOut={() => setFast(false)} />
+        </>}
+        {paused && i === current && <View pointerEvents="none" style={[StyleSheet.absoluteFill, s.center]}><Icon d="M8 5v14l11-7z" fill="rgba(248,239,226,0.85)" color="rgba(248,239,226,0.85)" size={58} /></View>}
+        {hearts.filter((h) => h.i === i).map((h) => <HeartPop key={h.id} x={h.x} y={h.y} rot={h.rot} />)}
+        <View pointerEvents="none" style={s.shade} />
+
+        <SafeAreaView edges={['bottom']} style={[s.info, { bottom: embedded ? 20 : 18 }, fast && i === current && s.hidden]} pointerEvents="box-none">
+          {!!r.by && (
+            <Pressable onPress={() => { if (r.byId) leave(() => router.push({ pathname: '/person/[id]', params: { id: r.byId! } })); }} accessibilityRole="link">
+              <Row>{r.official ? <ChompoAvatar size={30} /> : author && <Avatar p={author} size={30} />}<T style={s.handle}>@{r.by}</T><Verified on={r.official || author?.verified} color={CREAM} /></Row>
+            </Pressable>
+          )}
+          {!!r.title && r.title !== r.caption && <T variant="h3" style={{ color: '#fff' }}>{r.title}</T>}
+          {!!r.caption && <T style={{ color: '#fff' }} numberOfLines={3}>{r.caption}</T>}
+          {r.kcal > 0 && (
+            <Pressable onPress={() => leave(() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } }))} style={s.recipe} accessibilityRole="button">
+              <T style={{ color: Colors.ink, fontWeight: '700', fontSize: 13 }}>View recipe · {Math.round(r.kcal)} kcal</T>
+            </Pressable>
+          )}
+        </SafeAreaView>
+
+        <SafeAreaView edges={['bottom']} style={[s.rail, { bottom: railBottom }, fast && i === current && s.hidden]} pointerEvents="box-none">
+          <Pressable onPress={() => like(r)} style={s.btn} accessibilityRole="button" accessibilityLabel="Like" accessibilityState={{ selected: liked }}>
+            <Animated.View style={{ transform: [{ scale: i === current ? pop : 1 }] }}>
+              <Frost on={liked}><Icon d={HEART} fill={liked ? HEART_BROWN : 'none'} color={liked ? HEART_BROWN : CREAM} size={25} /></Frost>
+            </Animated.View>
+            <T style={s.btnText}>{n || 'Like'}</T>
+          </Pressable>
+          <Pressable onPress={() => setSheet('comments')} style={s.btn} accessibilityRole="button" accessibilityLabel="Comments">
+            <Frost><Icon d={CHAT} /></Frost><T style={s.btnText}>{c || 'Comment'}</T>
+          </Pressable>
+          <Pressable onPress={() => toggleSavedVideo(r)} style={s.btn} accessibilityRole="button" accessibilityLabel="Save" accessibilityState={{ selected: saved }}>
+            <Frost on={saved}><Icon d={SAVE} fill={saved ? HEART_BROWN : 'none'} color={saved ? HEART_BROWN : CREAM} size={22} /></Frost>
+            <T style={s.btnText}>{saved ? 'Saved' : 'Save'}</T>
+          </Pressable>
+          <Pressable onPress={() => setSheet('share')} style={s.btn} accessibilityRole="button" accessibilityLabel="Share">
+            <Frost><Icon d={SEND} size={23} /></Frost><T style={s.btnText}>Share</T>
+          </Pressable>
+          <Pressable onPress={() => setSheet('more')} style={s.btn} accessibilityRole="button" accessibilityLabel="More">
+            <Frost size={40}><Icon d="M5 12h.01M12 12h.01M19 12h.01" size={22} width={3} /></Frost>
+          </Pressable>
+        </SafeAreaView>
+      </View>
+    );
+  }, [width, height, current, paused, fast, sheet, focused, likes, comments, people, userId, savedVideos, hearts, embedded]);
+
+  const post = posts[current];
+  return (
+    <View style={{ flex: 1, backgroundColor: DARK }} onLayout={(e) => setHeight(Math.round(e.nativeEvent.layout.height))}>
+      {height > 0 && (
+        <FlatList data={posts} keyExtractor={(r, i) => `${r.official ? 'chompo' : r.byId ?? ''}:${r.id}:${i}`} renderItem={item} pagingEnabled showsVerticalScrollIndicator={false}
+          initialScrollIndex={Math.min(initialIndex, Math.max(0, posts.length - 1))} getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
+          onViewableItemsChanged={onViewable} viewabilityConfig={{ itemVisiblePercentThreshold: 60 }} windowSize={3} initialNumToRender={1} maxToRenderPerBatch={2}
+          decelerationRate="fast" contentInsetAdjustmentBehavior="never" />
+      )}
+      <SafeAreaView edges={['top']} style={[s.top, fast && s.hidden]} pointerEvents="box-none">{top}</SafeAreaView>
+      {fast && (
+        <SafeAreaView edges={['top']} style={s.fastWrap} pointerEvents="none">
+          <View style={s.fast}><BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} /><T style={{ color: CREAM, fontWeight: '800', fontSize: 13 }}>2x</T><Icon d="M5 6l7 6-7 6zM12 6l7 6-7 6z" fill={CREAM} size={13} /></View>
+        </SafeAreaView>
+      )}
+
+      {post && sheet === 'comments' && (
+        <Comments postId={postKey(post, userId)} signedIn={signedIn} userId={userId} onClose={() => setSheet(null)}
+          onCount={(n) => setComments((c) => ({ ...c, [postKey(post, userId)]: n }))} />
+      )}
+      {post && sheet === 'more' && (
+        <Sheet onClose={() => setSheet(null)} title={!post.official && (!post.byId || post.byId === userId) ? 'Your video' : 'More'}>
+          {post.official ? (
+            <Option label="Not interested" onPress={() => { hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />
+          ) : !post.byId || post.byId === userId ? <T variant="muted">This is your video. Delete it from its recipe page.</T> : (
+            <>
+              <Option label="Report video" onPress={() => setSheet('report')} />
+              <Option label="Not interested" onPress={() => { hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />
+              <Option label={`Block @${post.by ?? ''}`} danger onPress={() => confirmBlock(post.byId!, post.by, () => { setSheet(null); if (!embedded) router.back(); })} />
+            </>
+          )}
+        </Sheet>
+      )}
+      {post && sheet === 'report' && (
+        <ReportSheet onClose={() => setSheet(null)} title="Report video"
+          onPick={(reason) => { if (!signedIn) return; report(userId!, 'post', postKey(post, userId), reason, post.byId).catch(() => {}); hide(postKey(post, userId)); }} blockId={post.byId} blockHandle={post.by} />
+      )}
+      {post && sheet === 'share' && (
+        <Sheet onClose={() => setSheet(null)} title="Send to">
+          <SendTo post={post} userId={signedIn ? userId : null} friendIds={friendIds} people={people} />
+          <Button title="Share outside Chompo" onPress={() => Share.share({ message: `${post.title || 'A cooking video'} on Chompo${SHARE_URL ? ` ${SHARE_URL}` : ''}` }).catch(() => {})} />
+        </Sheet>
+      )}
+    </View>
+  );
+}
+
+/** The brown heart that pops up where you double-tapped, then floats away. */
+function HeartPop({ x, y, rot }: { x: number; y: number; rot: number }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(v, { toValue: 1, duration: 950, easing: Easing.linear, useNativeDriver: true }).start(); }, [v]);
+  const scale = v.interpolate({ inputRange: [0, 0.15, 0.3, 0.45, 0.7, 1], outputRange: [0, 1.25, 0.92, 1.04, 1, 0.55] });
+  const opacity = v.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 1, 0] });
+  const translateY = v.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0, 0, -110] });
+  const size = 104;
+  return (
+    <Animated.View pointerEvents="none" style={[s.heart, { left: x - size / 2, top: y - size / 2, opacity, transform: [{ translateY }, { rotate: `${rot}deg` }, { scale }] }]}>
+      <Svg width={size} height={size} viewBox="0 0 24 24"><Path d={HEART} fill={HEART_BROWN} stroke={CREAM} strokeWidth={1.1} strokeLinejoin="round" /></Svg>
+    </Animated.View>
+  );
+}
+
+function Comments({ postId, signedIn, userId, onClose, onCount }: { postId: string; signedIn: boolean; userId: string | null; onClose: () => void; onCount: (n: number) => void }) {
+  const { height } = useWindowDimensions();
+  const me = useStore((x) => x.profile);
+  const [list, setList] = useState<Comment[] | null>(null);
+  const [text, setText] = useState('');
+  const [replyTo, setReplyTo] = useState<{ id: string; handle: string } | null>(null);
+  const [reporting, setReporting] = useState<Comment | null>(null);
+  const input = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const load = () => commentsOn(postId).then((l) => { setList(l); onCount(l.length); }).catch(() => setList([]));
+  useEffect(() => { if (signedIn) load(); else setList([]); }, [postId]);
+  const post = async () => {
+    const t = text.trim();
+    if (!t || !userId) return;
+    setText('');
+    const parent = replyTo?.id;
+    setReplyTo(null);
+    try { await addComment(postId, userId, t, parent); load(); } catch (e) { Alert.alert('Could not post your comment', e instanceof Error ? e.message : ''); }
+  };
+  // Replies sit under the comment they answer; a reply whose comment was deleted shows on its own.
+  const ids = new Set((list ?? []).map((c) => c.id));
+  const rows = (list ?? []).filter((c) => !c.parent_id || !ids.has(c.parent_id))
+    .flatMap((c) => [{ c, reply: false }, ...(list ?? []).filter((x) => x.parent_id === c.id).map((x) => ({ c: x, reply: true }))]);
+  if (reporting) return (
+    <ReportSheet onClose={() => setReporting(null)} title="Report comment" blockId={reporting.user_id} blockHandle={reporting.author?.handle}
+      onPick={(reason) => { if (userId) report(userId, 'comment', reporting.id, reason, reporting.user_id).catch(() => {}); hide(`c:${reporting.id}`).then(load); }} />
+  );
+  const title = list ? `${list.length} comment${list.length === 1 ? '' : 's'}` : 'Comments';
+  return (
+    <Modal transparent animationType="slide" visible onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close comments" />
+        <SafeAreaView edges={['bottom']} style={[s.sheet, { height: height * 0.66 }]}>
+          <View style={s.grab} />
+          <View style={s.sheetHead}>
+            <View style={{ width: 32 }} />
+            <T style={{ fontWeight: '800', fontSize: 15.5, color: Colors.ink }}>{title}</T>
+            <Pressable onPress={onClose} style={s.close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8}><Icon d="M6 6l12 12M18 6 6 18" color={Colors.ink} size={16} width={2.2} /></Pressable>
+          </View>
+          <FlatList style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: 4, gap: 14, flexGrow: 1 }} data={rows} keyExtractor={(x) => x.c.id} keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <View style={s.empty}>
+                <View style={s.emptyIc}><Icon d={CHAT} color={Colors.accent} size={28} /></View>
+                <T style={{ fontWeight: '800', fontSize: 16, color: Colors.ink }}>No comments yet</T>
+                <T style={{ color: Colors.muted, textAlign: 'center' }}>{signedIn ? 'Say something nice.' : 'Comments need an account. Make your recipe page on Account first.'}</T>
+              </View>
+            }
+            renderItem={({ item: { c, reply } }) => (
+              <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginLeft: reply ? 48 : 0 }}>
+                <Avatar p={c.author ?? { handle: '?' }} size={reply ? 28 : 36} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T style={{ fontSize: 13, color: Colors.muted }}><T style={{ fontWeight: '800', fontSize: 13.5, color: Colors.ink }}>{c.author?.name || `@${c.author?.handle ?? 'someone'}`}</T>  {ago(c.created_at)}</T>
+                  <T style={{ fontSize: 15, lineHeight: 21, color: Colors.ink }}>{c.body}</T>
+                  {signedIn && (
+                    <Row style={{ gap: 16, marginTop: 3 }}>
+                      <Pressable onPress={() => { setReplyTo({ id: reply ? c.parent_id! : c.id, handle: c.author?.handle ?? '' }); if (c.user_id !== userId && c.author?.handle) setText(`@${c.author.handle} `); input.current?.focus(); }} hitSlop={8}><T style={s.act}>Reply</T></Pressable>
+                      {c.user_id === userId
+                        ? <Pressable onPress={() => deleteComment(c.id).then(load)} hitSlop={8}><T style={s.act}>Delete</T></Pressable>
+                        : <Pressable onPress={() => setReporting(c)} hitSlop={8}><T style={s.act}>Report</T></Pressable>}
+                    </Row>
+                  )}
+                </View>
+              </View>
+            )} />
+          {replyTo && (
+            <Row style={s.replying}>
+              <T style={{ fontSize: 13, color: Colors.muted }}>{tr('Replying to')} @{replyTo.handle}</T>
+              <Pressable onPress={() => setReplyTo(null)} hitSlop={8} accessibilityLabel="Cancel reply"><Icon d="M6 6l12 12M18 6 6 18" color={Colors.muted} size={14} width={2.2} /></Pressable>
+            </Row>
+          )}
+          {signedIn && (
+            <View style={s.say}>
+              {me && <Avatar p={me} size={34} />}
+              <View style={s.sayBox}>
+                <TextInput ref={input} value={text} onChangeText={setText} placeholder={tr('Add a comment…')} placeholderTextColor={Colors.muted} maxLength={300} onSubmitEditing={post} returnKeyType="send" style={s.input} />
+                <Pressable onPress={post} disabled={!text.trim()} style={[s.send, !text.trim() && { opacity: 0.45 }]} accessibilityRole="button" accessibilityLabel="Post comment">
+                  <Icon d="M12 19V5M5.5 11.5 12 5l6.5 6.5" color={Colors.bg} size={18} width={2.4} />
+                </Pressable>
+              </View>
+            </View>
+          )}
+        </SafeAreaView>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+/** People you follow, to send this video to. It lands in their Inbox. */
+function SendTo({ post, userId, friendIds, people }: { post: Recipe; userId: string | null; friendIds: string[]; people: Record<string, { name: string; handle: string; photo?: string | null }> }) {
+  const [sent, setSent] = useState<Set<string>>(new Set());
+  if (!userId) return <T variant="muted">Sending to friends needs an account. Make your recipe page on Account first.</T>;
+  const list = friendIds.filter((id) => people[id]);
+  if (!list.length) return <T variant="muted">Follow people to send them videos.</T>;
+  return (
+    <FlatList horizontal data={list} keyExtractor={(id) => id} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 4 }}
+      renderItem={({ item: id }) => (
+        <Pressable disabled={sent.has(id)} style={{ alignItems: 'center', gap: 6, width: 64, opacity: sent.has(id) ? 0.6 : 1 }} accessibilityRole="button" accessibilityLabel={`Send to ${people[id].name || people[id].handle}`}
+          onPress={() => sendMessage(userId, id, '', sharedPost(post)).then(() => setSent(new Set(sent).add(id))).catch((e) => Alert.alert('Could not send', e instanceof Error ? e.message : ''))}>
+          <Avatar p={people[id]} size={52} />
+          <T style={{ fontSize: 12, fontWeight: '600' }} numberOfLines={1}>{sent.has(id) ? 'Sent ✓' : people[id].name || people[id].handle}</T>
+        </Pressable>
+      )} />
+  );
+}
+
+const s = StyleSheet.create({
+  center: { alignItems: 'center', justifyContent: 'center' },
+  hidden: { opacity: 0 },
+  shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%', backgroundColor: 'rgba(18,12,7,0.32)' },
+  top: { position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 14, paddingTop: 8 },
+  fastWrap: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center', paddingTop: 64 },
+  fast: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, overflow: 'hidden', backgroundColor: 'rgba(28,17,9,0.45)', borderWidth: 1, borderColor: 'rgba(248,239,226,0.2)' },
+  info: { position: 'absolute', left: 16, right: 84, gap: 6, alignItems: 'flex-start' },
+  handle: { color: '#fff', fontWeight: '800' },
+  recipe: { backgroundColor: Colors.bg, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  rail: { position: 'absolute', right: 8, gap: 14, alignItems: 'center' },
+  frost: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(28,17,9,0.3)', borderWidth: 1, borderColor: 'rgba(248,239,226,0.22)' },
+  btn: { alignItems: 'center', gap: 5, width: 60 },
+  btnText: { color: CREAM, fontSize: 12, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
+  heart: { position: 'absolute', shadowColor: '#28140a', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
+  sheet: { backgroundColor: Colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 8, paddingBottom: 12, gap: 10,
+    shadowColor: '#140a04', shadowOpacity: 0.25, shadowRadius: 20, shadowOffset: { width: 0, height: -6 } },
+  grab: { width: 40, height: 5, borderRadius: 3, backgroundColor: Colors.line, alignSelf: 'center' },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  close: { width: 32, height: 32, borderRadius: 16, backgroundColor: Colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 30 },
+  emptyIc: { width: 60, height: 60, borderRadius: 30, backgroundColor: Colors.surface2, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  act: { fontSize: 12.5, fontWeight: '700', color: Colors.muted },
+  replying: { justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 14, backgroundColor: Colors.surface2 },
+  say: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.line },
+  sayBox: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: Colors.bg, borderRadius: 999, paddingLeft: 16, paddingRight: 4, paddingVertical: 4 },
+  input: { flex: 1, fontSize: 16, color: Colors.ink, paddingVertical: 8 },
+  send: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' },
+});
