@@ -1169,7 +1169,7 @@ function openPlayer(list,i,embed=false){if(PL.open)closePlayer(true);PL.list=lis
   const sc=el.querySelector(".pl-scroll");sc.scrollTop=i*sc.clientHeight;
   const pg=el.querySelector(".pl-pager");if(pg){if(PL.page)pg.scrollLeft=pg.clientWidth;plPageUi();pg.addEventListener("scroll",()=>{const p=pg.scrollLeft>pg.clientWidth/2?1:0;if(p!==PL.page){PL.page=p;plPageUi()}},{passive:true})}
   PL.obs=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target.querySelector("video,chompo-slides"),j=+en.target.dataset.i;
-    if(en.isIntersecting&&en.intersectionRatio>.6){PL.i=j;v.muted=false;en.target.classList.remove("paused");
+    if(en.isIntersecting&&en.intersectionRatio>.6){PL.i=j;plWatchOn(j,v);v.muted=false;en.target.classList.remove("paused");
       // Browsers can block sound until the first tap; then it plays muted with a "Tap for sound" hint.
       Promise.resolve(v.play()).then(()=>plSoundHint(false),()=>{v.muted=true;plSoundHint(true);Promise.resolve(v.play()).catch(()=>{})});
       [j+1,j-1,j+2].forEach(x=>{const n=el.querySelector(`.pl-slide[data-i="${x}"] video`);if(n&&n.preload!=="auto"){n.preload="auto";n.load?.()}})}
@@ -1188,7 +1188,7 @@ function plPageUi(){const el=$("#player");if(!el)return;el.classList.toggle("on-
   const s=$(`#player .pl-slide[data-i="${PL.i}"]`),v=s&&plVid(s);if(!v)return;
   if(PL.page){if(!v.paused){v.pause();PL.away=true}}else if(PL.away){PL.away=false;if(!s.classList.contains("paused"))Promise.resolve(v.play()).catch(()=>{})}}
 function plPage(p){const pg=$("#player .pl-pager");if(!pg)return;pg.scrollTo({left:p*pg.clientWidth,behavior:"smooth"})}
-function closePlayer(fromPop){if(!PL.open)return;const emb=PL.embed;PL.open=false;PL.embed=false;PL.obs?.disconnect();$("#player")?.querySelectorAll("video").forEach(v=>{v.pause();v.removeAttribute("src");v.load()});$("#player")?.querySelectorAll("chompo-slides").forEach(v=>v.pause());$("#player")?.remove();
+function closePlayer(fromPop){if(!PL.open)return;plWatchDone();const emb=PL.embed;PL.open=false;PL.embed=false;PL.obs?.disconnect();$("#player")?.querySelectorAll("video").forEach(v=>{v.pause();v.removeAttribute("src");v.load()});$("#player")?.querySelectorAll("chompo-slides").forEach(v=>v.pause());$("#player")?.remove();
   document.body.classList.remove("pl-embed");if(emb)return;
   if(!$("#cam"))document.body.classList.remove("cam-open");if(!fromPop&&history.state?.player)history.back()}
 addEventListener("popstate",()=>{if(PL.open&&!PL.embed)closePlayer(true)});
@@ -1219,7 +1219,7 @@ function plTap(e,s){if(G.skip){G.skip=false;return}
   if(hint&&!hint.hidden){plUnlock();G.t=now;G.x=e.clientX;G.y=e.clientY;G.flip=false;return}
   if(!PL.sound)plUnlock();
   if(now-G.t<300&&Math.hypot(e.clientX-G.x,e.clientY-G.y)<70){G.t=0;if(G.flip)plToggle(s);G.flip=false;plHeart(s,e.clientX,e.clientY);const r=PL.list[+s.dataset.i];
-    if(!iLike(pkey(r))){toggleLike(r);document.querySelector(`#player .pl-rail[data-i="${s.dataset.i}"] [data-pl="like"]`)?.classList.add("pop")}return}
+    if(!iLike(pkey(r))){toggleLike(r);fyTrack(r,"like");document.querySelector(`#player .pl-rail[data-i="${s.dataset.i}"] [data-pl="like"]`)?.classList.add("pop")}return}
   // Pause right away so it feels instant; the pause sign fades in a beat later so a double-tap doesn't flash it.
   G.t=now;G.x=e.clientX;G.y=e.clientY;G.flip=true;plToggle(s)}
 // The sound a video uses, so people can film their own post with it. Starter videos were made with these tracks.
@@ -1261,15 +1261,15 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pl]");
   const a=b.dataset.pl,r=PL.list[+(b.dataset.i??PL.i)];
   if(a==="close")closePlayer();
   if(a==="unmute"){plUnlock();return}
-  if(a==="page"){plPage(+b.dataset.p);return}
+  if(a==="page"){const p=+b.dataset.p;if(!p&&!PL.page){fyRefresh();return}plPage(p);return}
   // + films a post on Videos, and opens the new-recipe form on Recipes.
   if(a==="plus"){plPause();if(PL.page)writeSheet();else filmPost();return}
   if(a==="sound"){plSoundSheet(r);return}
   if(a==="use-sound"){const id=b.dataset.id;$("#plSheetWrap").innerHTML="";if(PL.embed)plPause();else closePlayer();CAM.useSound=id||null;filmPost();return}
   if(a==="sheet-x"){$("#plSheetWrap").innerHTML="";return}
-  if(a==="like"){toggleLike(r);if(iLike(pkey(r)))$(`#player .pl-rail[data-i="${b.dataset.i}"] [data-pl="like"]`)?.classList.add("pop")}
+  if(a==="like"){toggleLike(r);fyTrack(r,iLike(pkey(r))?"like":"unlike");if(iLike(pkey(r)))$(`#player .pl-rail[data-i="${b.dataset.i}"] [data-pl="like"]`)?.classList.add("pop")}
   if(a==="comments")plComments(r);
-  if(a==="share")plShare(r);
+  if(a==="share"){fyTrack(r,"share");plShare(r)}
   if(a==="sheet-close"&&e.target===b)$("#plSheetWrap").innerHTML="";
   if(a==="del-comment"){delComment(b.dataset.id);plComments(PL.list[PL.i]);plRails()}
   if(a==="reply"){UI.replyTo={id:b.dataset.id,h:b.dataset.h};$("#plReplying").innerHTML=`<div class="pl-replying">${tr("Replying to")} @${esc(b.dataset.h)}<button type="button" data-pl="reply-x" aria-label="Cancel reply">✕</button></div>`;const i=$("#plSay");i.value=b.dataset.h&&b.dataset.h!==(S.people[uidUser]?.handle||S.profile?.handle)?`@${b.dataset.h} `:"";i.focus()}
@@ -1277,7 +1277,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pl]");
   if(a==="report-c"){plSheet("report",`<div class="pl-grab"></div>`+reportHtml("comment","c:"+b.dataset.id,b.dataset.by))}
   if(a==="more")plSheet("more",`<div class="pl-grab"></div>`+moreSheet(r));
   if(a==="report-post")plSheet("report",`<div class="pl-grab"></div>`+reportHtml("post",pkey(PL.list[PL.i]),PL.list[PL.i].byId));
-  if(a==="not-interested"){S.hidden=[...new Set([...S.hidden,pkey(PL.list[PL.i])])];saveBlocked();$("#plSheetWrap").innerHTML="";toast("Got it. You'll see fewer videos like this.")}
+  if(a==="not-interested"){fyTrack(PL.list[PL.i],"not_interested");S.hidden=[...new Set([...S.hidden,pkey(PL.list[PL.i])])];saveBlocked();$("#plSheetWrap").innerHTML="";toast("Got it. You'll see fewer videos like this.")}
   if(a==="send"){const to=b.dataset.to;sendMsg(to,"",PL.list[PL.i]);b.classList.add("sent");b.querySelector("small").textContent="Sent ✓";b.disabled=true}
   if(a==="share-out"){const x=PL.list[PL.i],t=`${x.title||"A cooking video"} on Chompo`;if(navigator.share)navigator.share({title:t,text:x.caption||t,url:location.href.split("#")[0]}).catch(()=>{});else{navigator.clipboard?.writeText(location.href.split("#")[0]).then(()=>toast("Link copied"),()=>{})}}
   // On Watch the feed stays put under the sheet; a full-screen player closes first.
@@ -1287,7 +1287,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pl]");
 document.addEventListener("click",e=>{const s=e.target.closest(".reel[data-reel]");if(!s||e.target.closest("button,a"))return;document.querySelectorAll(".reel video,.reel chompo-slides").forEach(v=>v.pause());openPlayer(UI.watchList||[],+s.dataset.reel)});
 function plPause(){const s=$(`#player .pl-slide[data-i="${PL.i}"]`),v=s&&plVid(s);if(v&&!v.paused){v.pause();s.classList.add("paused")}}
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-pl-form],[data-dm-form]");if(!f)return;e.preventDefault();
-  if(f.dataset.plForm==="comment"){const t=$("#plSay").value.trim();if(!t)return;if(blockedReason(t)){toast(blockedReason(t));return}addComment(PL.list[PL.i],t,UI.replyTo?.id);UI.replyTo=null;$("#plReplying").innerHTML="";$("#plSay").placeholder=tr("Add a comment…");plComments(PL.list[PL.i]);plRails();$("#plSay").value="";$("#plSay").focus()}
+  if(f.dataset.plForm==="comment"){const t=$("#plSay").value.trim();if(!t)return;if(blockedReason(t)){toast(blockedReason(t));return}addComment(PL.list[PL.i],t,UI.replyTo?.id);fyTrack(PL.list[PL.i],"comment");UI.replyTo=null;$("#plReplying").innerHTML="";$("#plSay").placeholder=tr("Add a comment…");plComments(PL.list[PL.i]);plRails();$("#plSay").value="";$("#plSay").focus()}
   if(f.dataset.dmForm){const t=$("#dmSay").value.trim();if(!t)return;if(blockedReason(t)){toast(blockedReason(t));return}$("#dmSay").value="";sendMsg(f.dataset.dmForm,t);$("#dmSay")?.focus()}
 },true);
 
@@ -1433,12 +1433,67 @@ function watchReels(){reelObs?.disconnect();if(!("IntersectionObserver" in windo
   reelObs=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target;if(en.isIntersecting&&en.intersectionRatio>.6)v.play().catch(()=>{});else v.pause()}),{threshold:[0,.6,1]});
   document.querySelectorAll(".reel video,.reel chompo-slides").forEach(v=>reelObs.observe(v))}
 // Real posts first (people you follow first), then Chompo's own starter videos so Watch is never empty.
-function watchList(){const social=S.mode==="db";return UI.watchList=[...(social?forYou():[]),...S.mine.filter(r=>r.shared||!social).map(r=>({...r,by:S.people[uidUser]?.handle,byId:uidUser}))].filter(isVid).concat(starterVids().filter(r=>!S.hidden.includes(pkey(r))))}
+function watchList(){const social=S.mode==="db";return UI.watchList=fyFeed([...(social?forYou():[]),...S.mine.filter(r=>r.shared||!social).map(r=>({...r,by:S.people[uidUser]?.handle,byId:uidUser}))].filter(isVid).concat(starterVids()).filter(r=>!S.hidden.includes(pkey(r))))}
+// ---------- For You: the Watch feed learns what you like and is different every time you open it ----------
+// Signals (kept in this browser): watch time, finishing or rewatching, swiping away in under 2 seconds, likes,
+// comments, shares and "Not interested". They build a taste profile of tags, meal types and creators. Each open
+// ranks the feed again from it, plus freshness, goal fit, some new kinds of videos to explore and a shuffle.
+// Watched videos go to the back; real posts come before the @chompo starter videos.
+const FY_W={view:0,watch:0,complete:2,rewatch:3,skip:-1.5,like:3,unlike:-2,save:4,comment:3,share:4,not_interested:-8,follow:4};
+let FY=(()=>{try{return JSON.parse(localStorage.getItem("chompo:for-you"))||{}}catch(e){return {}}})();FY.seen=FY.seen||{};FY.tags=FY.tags||{};FY.creators=FY.creators||{};
+const fyClamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const fyTopics=r=>[...new Set([...(r.tags||[]),r.cat].filter(Boolean).map(t=>String(t).toLowerCase()))];
+function fyTrim(m,max,by){const k=Object.keys(m);if(k.length<=max)return m;return Object.fromEntries(k.map(x=>[x,m[x]]).sort((a,b)=>by(b[1])-by(a[1])).slice(0,max))}
+function fyTrack(r,kind,ms=0){if(!r)return;const k=pkey(r),was=FY.seen[k]||{n:0,ms:0,done:0,last:0};let w=FY_W[kind]||0;
+  if(kind==="view")FY.seen[k]={...was,n:was.n+1,last:Date.now()};
+  if(kind==="watch"){FY.seen[k]={...was,ms:was.ms+ms};w=Math.min(2,ms/15000)}
+  if(kind==="complete"||kind==="rewatch")FY.seen[k]={...was,done:was.done+1};
+  if(w){fyTopics(r).forEach(t=>FY.tags[t]=fyClamp((FY.tags[t]||0)*.995+w,-30,60));const who=r.official?"chompo":r.byId;if(who)FY.creators[who]=fyClamp((FY.creators[who]||0)*.995+w,-30,60);
+    FY.tags=fyTrim(FY.tags,300,Math.abs);FY.creators=fyTrim(FY.creators,300,Math.abs)}
+  FY.seen=fyTrim(FY.seen,1500,v=>v.last);try{localStorage.setItem("chompo:for-you",JSON.stringify(FY))}catch(e){}}
+// A new seed (new order) every time the page opens, after 10+ minutes away, or when you tap Videos while on Videos.
+let FY_SEED=Date.now(),FY_AWAY=0,FY_ORDER={seed:0,keys:[]};
+document.addEventListener("visibilitychange",()=>{if(document.hidden){FY_AWAY=FY_AWAY||Date.now();plWatchEnd()}else{if(FY_AWAY&&Date.now()-FY_AWAY>6e5)fyRefresh();FY_AWAY=0;plWatchStart()}});
+function fyRefresh(){FY_SEED=Date.now();if(PL.open&&PL.embed){closePlayer(true);render()}}
+function fyRand(seed,s){let h=2166136261^seed;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return((h^(h>>>16))>>>0)/4294967296}
+function fyGoal(r){if(!(r.kcal>0))return 0;const me=S.profile,lose=!me||me.goalKg<me.weightKg-.5,gain=me&&me.goalKg>me.weightKg+.5;
+  const pr=fyClamp((r.p||0)*4/r.kcal,0,.6),light=fyClamp((700-r.kcal)/500,-1,1);return pr*1.2+(lose?light*.6:gain?-light*.3:0)}
+function fyRank(list,seed){const now=Date.now(),hr=new Date().getHours(),meal=hr<11?"Breakfast":hr<15?"Lunch":hr<21?"Dinner":"Snack";
+  const sc=list.map(r=>{const k=pkey(r),s=FY.seen[k],ts=fyTopics(r);
+    const taste=ts.length?ts.reduce((a,t)=>a+Math.tanh((FY.tags[t]||0)/12),0)/Math.sqrt(ts.length):0;
+    const who=r.official?"chompo":r.byId||"",creator=Math.tanh((FY.creators[who]||0)/10)*1.2+(S.friends.includes(who)?.8:0);
+    const ageH=r.posted?(now-r.posted)/36e5:720,tired=!s?0:s.done>0||s.ms>8000?3:s.n>0?1+Math.min(1,s.n*.3):0;
+    const noise=-Math.log(-Math.log(Math.max(1e-9,fyRand(seed,k))))*.45;
+    return {r,who,unseen:!tired,explore:!s&&Math.abs(taste)<.05&&Math.abs(creator)<.05,
+      score:taste*1.4+creator+Math.exp(-ageH/72)*1.2+fyGoal(r)+(r.cat===meal?.35:0)-tired+noise}});
+  const tier=x=>(x.unseen?0:2)+(x.r.official?1:0),by=(a,b)=>tier(a)-tier(b)||b.score-a.score;
+  const main=sc.filter(x=>!x.explore||tier(x)>0).sort(by),fresh=sc.filter(x=>x.explore&&!tier(x)).sort(by),out=[];let mi=0;
+  // About 1 in 5 slots goes to a new kind of video, so you can find new tastes.
+  while(mi<main.length||fresh.length)out.push(fresh.length&&(out.length%5===3||mi>=main.length||tier(main[mi])>0)?fresh.shift():main[mi++]);
+  for(let i=1;i<out.length;i++)if(out[i].who&&out[i].who!=="chompo"&&out[i].who===out[i-1].who){const j=out.findIndex((x,n)=>n>i&&x.who!==out[i].who&&tier(x)===tier(out[i]));if(j>0)[out[i],out[j]]=[out[j],out[i]]}
+  return out.map(x=>x.r)}
+// Same open: keep the order already shown and put anything new after it.
+function fyFeed(list){if(FY_ORDER.seed!==FY_SEED)FY_ORDER={seed:FY_SEED,keys:fyRank(list,FY_SEED).map(pkey)};
+  const at=new Map(FY_ORDER.keys.map((k,i)=>[k,i])),known=list.filter(r=>at.has(pkey(r))).sort((a,b)=>at.get(pkey(a))-at.get(pkey(b))),added=fyRank(list.filter(r=>!at.has(pkey(r))),FY_SEED);
+  FY_ORDER.keys.push(...added.map(pkey));return [...known,...added]}
+// How long the video on screen is watched (only while it's actually playing).
+let PLW=null;
+function plWatchStart(){if(PLW&&!PLW.since){const v=$(`#player .pl-slide[data-i="${PL.i}"]`)?.querySelector("video,chompo-slides");if(v&&!v.paused)PLW.since=Date.now()}}
+function plWatchEnd(){if(PLW?.since){PLW.ms+=(Date.now()-PLW.since)*(PLW.r.speed||1);PLW.since=0}}
+function plWatchDone(){plWatchEnd();const w=PLW;PLW=null;if(!w)return;
+  const dur=w.r.slides?.length?w.r.slides.length*2.5:w.dur||(w.r.trim?w.r.trim[1]-w.r.trim[0]:0);
+  if(w.ms<2000){fyTrack(w.r,"skip",w.ms);return}fyTrack(w.r,"watch",w.ms);
+  if(dur>0&&w.ms>=dur*1800)fyTrack(w.r,"rewatch");else if(dur>0?w.ms>=dur*900:w.ms>=15000)fyTrack(w.r,"complete")}
+function plWatchOn(j,v){const r=PL.list[j];if(!r||PLW?.k===pkey(r))return;plWatchDone();PLW={k:pkey(r),r,ms:0,since:0,dur:v?.tagName==="VIDEO"&&isFinite(v.duration)?v.duration:0};fyTrack(r,"view");
+  if(v?.tagName==="VIDEO")v.addEventListener("loadedmetadata",()=>{if(PLW?.k===pkey(r)&&isFinite(v.duration))PLW.dur=v.duration},{once:true});
+  setTimeout(plWatchStart,0)}
+document.addEventListener("play",e=>{if(e.target.closest?.("#player .pl-slide")&&+e.target.closest(".pl-slide").dataset.i===PL.i)plWatchStart()},true);
+document.addEventListener("pause",e=>{if(e.target.closest?.("#player .pl-slide")&&+e.target.closest(".pl-slide").dataset.i===PL.i)plWatchEnd()},true);
 function viewDiscover(){
   const q=UI.q.toLowerCase();
   const social=S.mode==="db";
   const feedTabs=`<div class="explore-head"><div class="feed-tabs" role="tablist"><button role="tab" data-act="feed" data-feed="watch" aria-selected="${UI.feed==="watch"}">Videos</button><button role="tab" data-act="feed" data-feed="recipes" aria-selected="${UI.feed!=="watch"}">Recipes</button></div><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="icon-btn srch-btn" data-act="search" aria-label="Search">${icon('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',22)}</button><button class="plus-btn" data-act="add-menu" aria-label="Add a recipe">+</button></div></div>`;
-  if(UI.feed==="watch"){const vids=UI.watchList=[...(social?forYou():[]),...S.mine.filter(r=>r.shared||!social).map(r=>({...r,by:S.people[uidUser]?.handle,byId:uidUser}))].filter(isVid).concat(starterVids().filter(r=>!S.hidden.includes(pkey(r))));
+  if(UI.feed==="watch"){const vids=watchList();
     return feedTabs+(vids.length?`<div class="reels">${vids.map((r,j)=>`<section class="reel" data-reel="${j}">${vMedia(r,`playsinline muted loop preload="metadata"`)}${vTexts(r)}
       <div class="reel-info">${r.official?`<span class="by">${chompoAv(22)}@chompo${vb("@chompo")}</span>`:`<button class="by" data-person="${esc(r.byId||"")}">${S.people[r.byId]?avatar(S.people[r.byId],22):""}@${esc(r.by||"")}${vb(r.byId,r.by)}</button>`}<h3>${esc(r.title)}</h3>${r.caption?`<p class="reel-cap">${esc(r.caption)}</p>`:""}${facts(r,1)?`<div class="note num">${facts(r,1)}</div>`:""}
       <div class="row"><button class="btn primary sm" data-open="${esc(r.id)}">View recipe</button><button class="btn sm reel-sound" data-act="reel-sound">Sound on</button></div></div></section>`).join("")}</div>`

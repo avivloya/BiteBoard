@@ -2,14 +2,14 @@ import { setAudioModeAsync } from 'expo-audio';
 import { router, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Alert, Animated, Easing, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, Share, StyleSheet, TextInput, useWindowDimensions, View,
+  Alert, Animated, Easing, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, Share, StyleSheet, TextInput, useWindowDimensions, View,
   type GestureResponderEvent,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { RecipeVideo } from '@/components/recipe-video';
-import { Slideshow } from '@/components/slideshow';
+import { Slideshow, SLIDE_SECS } from '@/components/slideshow';
 import { Row } from '@/components/screen';
 import { confirmBlock, Option, ReportSheet, Sheet } from '@/components/safety';
 import { Avatar, ChompoAvatar, Verified } from '@/components/social';
@@ -27,6 +27,7 @@ import { soundName } from '@/lib/sounds';
 import { startPost } from '@/lib/recorder';
 import { useStore } from '@/lib/store';
 import { toggleSavedVideo, useExtras } from '@/lib/extras';
+import { track } from '@/lib/for-you';
 import type { Recipe } from '@/lib/types';
 
 export const CREAM = '#F8EFE2';
@@ -83,7 +84,10 @@ let soundReady = false;
  * Sound is on. Tap pauses, double-tap likes with a brown heart, hold the left or right side to play at 2x.
  * `top` sits over the videos (tabs on Watch, a close button in the player).
  */
-export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off = false }: { posts: Recipe[]; initialIndex?: number; embedded?: boolean; top?: ReactNode; /** stop playing (Recipes page is showing) */ off?: boolean }) {
+export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off = false, onRefresh, refreshing = false }: {
+  posts: Recipe[]; initialIndex?: number; embedded?: boolean; top?: ReactNode; /** stop playing (Recipes page is showing) */ off?: boolean;
+  /** pull down on the first video for a fresh For You order */ onRefresh?: () => void; refreshing?: boolean;
+}) {
   const { userId, people, friendIds } = useSocial();
   const [{ width, height }, setBox] = useState({ width: 0, height: 0 });
   const focused = useIsFocused();
@@ -113,6 +117,34 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
     commentCounts(keys).then(setComments).catch(() => {});
   }, [signedIn, keys.join()]);
 
+  // For You signals: how long each video was watched, finished, rewatched or swiped away in under 2 seconds.
+  const durations = useRef<Record<string, number>>({});
+  const watched = useRef<{ key: string; r: Recipe; ms: number; since: number } | null>(null);
+  const playingNow = !!posts[current] && !paused && !sheet && focused && !off;
+  const stopClock = () => { const w = watched.current; if (w?.since) { w.ms += (Date.now() - w.since) * (w.r.speed ?? 1); w.since = 0; } };
+  const finish = () => {
+    stopClock();
+    const w = watched.current;
+    watched.current = null;
+    if (!w) return;
+    const dur = w.r.slides?.length ? w.r.slides.length * SLIDE_SECS : durations.current[w.key] || (w.r.trim ? w.r.trim[1] - w.r.trim[0] : 0);
+    if (w.ms < 2000) { track(w.r, w.key, 'skip', w.ms); return; }
+    track(w.r, w.key, 'watch', w.ms);
+    if (dur > 0 && w.ms >= dur * 1800) track(w.r, w.key, 'rewatch');
+    else if (dur > 0 ? w.ms >= dur * 900 : w.ms >= 15000) track(w.r, w.key, 'complete');
+  };
+  useEffect(() => {
+    const r = posts[current];
+    if (!r) return;
+    const key = postKey(r, userId);
+    if (watched.current?.key !== key) { finish(); watched.current = { key, r, ms: 0, since: 0 }; track(r, key, 'view'); }
+  }, [current, posts[current]?.id]);
+  useEffect(() => {
+    if (playingNow && watched.current) watched.current.since = Date.now();
+    return stopClock;
+  }, [playingNow, current]);
+  useEffect(() => finish, []);
+
   const onViewable = useRef(({ viewableItems }: { viewableItems: { index?: number | null }[] }) => {
     const i = viewableItems[0]?.index;
     if (i != null) { setCurrent(i); setPaused(false); setFast(false); }
@@ -126,6 +158,7 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
       Animated.timing(pop, { toValue: 1.22, duration: 140, useNativeDriver: true, easing: Easing.out(Easing.quad) }),
       Animated.spring(pop, { toValue: 1, friction: 4, useNativeDriver: true }),
     ]).start();
+    track(r, k, on ? 'like' : 'unlike');
     const mine = new Set(likes.mine);
     if (on) mine.add(k); else mine.delete(k);
     setLikes({ mine, counts: { ...likes.counts, [k]: Math.max(0, (likes.counts[k] ?? 0) + (on ? 1 : -1)) } });
@@ -167,7 +200,7 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
         {r.slides?.length ? (
           <Slideshow slides={r.slides} autoPlay active={playing} music={r.music} mvol={r.mvol} texts={r.texts} style={StyleSheet.absoluteFill} onPress={() => tap(r, i, width / 2, height / 2)} />
         ) : <>
-          <RecipeVideo uri={r.video!} autoPlay active={playing} muted={false} controls={false} speed={(r.speed ?? 1) * (fast && i === current ? 2 : 1)} trim={r.trim} cuts={r.cuts} filter={r.filter} music={r.music} mvol={r.mvol} ovol={r.ovol} texts={r.texts} style={StyleSheet.absoluteFill} />
+          <RecipeVideo uri={r.video!} onDuration={(d) => { durations.current[k] = d; }} autoPlay active={playing} muted={false} controls={false} speed={(r.speed ?? 1) * (fast && i === current ? 2 : 1)} trim={r.trim} cuts={r.cuts} filter={r.filter} music={r.music} mvol={r.mvol} ovol={r.ovol} texts={r.texts} style={StyleSheet.absoluteFill} />
           <Pressable style={StyleSheet.absoluteFill} accessibilityLabel={paused ? 'Play' : 'Pause'} accessibilityHint="Double-tap to like. Hold the side to play at 2x."
             onPress={(e) => tap(r, i, e.nativeEvent.locationX, e.nativeEvent.locationY)} onLongPress={hold} delayLongPress={260} onPressOut={() => setFast(false)} />
         </>}
@@ -200,11 +233,11 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
           <Pressable onPress={() => setSheet('comments')} style={s.btn} accessibilityRole="button" accessibilityLabel="Comments">
             <Icon d={CHAT} size={31} outline /><T style={s.btnText}>{c || 'Comment'}</T>
           </Pressable>
-          <Pressable onPress={() => toggleSavedVideo(r)} style={s.btn} accessibilityRole="button" accessibilityLabel="Save" accessibilityState={{ selected: saved }}>
+          <Pressable onPress={() => { if (toggleSavedVideo(r)) track(r, k, 'save'); }} style={s.btn} accessibilityRole="button" accessibilityLabel="Save" accessibilityState={{ selected: saved }}>
             <Icon d={SAVE} fill={saved ? HEART_BROWN : 'none'} size={30} outline />
             <T style={s.btnText}>{saved ? 'Saved' : 'Save'}</T>
           </Pressable>
-          <Pressable onPress={() => setSheet('share')} style={s.btn} accessibilityRole="button" accessibilityLabel="Share">
+          <Pressable onPress={() => { track(r, k, 'share'); setSheet('share'); }} style={s.btn} accessibilityRole="button" accessibilityLabel="Share">
             <Icon d={SEND} size={30} outline /><T style={s.btnText}>Share</T>
           </Pressable>
           <Pressable onPress={() => setSheet('more')} style={s.btn} accessibilityRole="button" accessibilityLabel="More">
@@ -226,7 +259,8 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
         <FlatList data={posts} keyExtractor={(r, i) => `${r.official ? 'chompo' : r.byId ?? ''}:${r.id}:${i}`} renderItem={item} pagingEnabled showsVerticalScrollIndicator={false}
           initialScrollIndex={Math.min(initialIndex, Math.max(0, posts.length - 1))} getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}
           onViewableItemsChanged={onViewable} viewabilityConfig={{ itemVisiblePercentThreshold: 60 }} windowSize={5} initialNumToRender={2} maxToRenderPerBatch={3} removeClippedSubviews
-          decelerationRate="fast" contentInsetAdjustmentBehavior="never" />
+          decelerationRate="fast" contentInsetAdjustmentBehavior="never"
+          refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={CREAM} colors={[Colors.accent]} /> : undefined} />
       )}
       <Edge edges={['top']} style={[s.top, fast && s.hidden]} pointerEvents="box-none">{top}</Edge>
       {fast && (
@@ -237,16 +271,16 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
 
       {post && sheet === 'comments' && (
         <Comments postId={postKey(post, userId)} signedIn={signedIn} userId={userId} onClose={() => setSheet(null)}
-          onCount={(n) => setComments((c) => ({ ...c, [postKey(post, userId)]: n }))} />
+          onCount={(n) => setComments((c) => ({ ...c, [postKey(post, userId)]: n }))} onPosted={() => track(post, postKey(post, userId), 'comment')} />
       )}
       {post && sheet === 'more' && (
         <Sheet onClose={() => setSheet(null)} title={!post.official && (!post.byId || post.byId === userId) ? 'Your video' : 'More'}>
           {post.official ? (
-            <Option label="Not interested" onPress={() => { hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />
+            <Option label="Not interested" onPress={() => { track(post, postKey(post, userId), 'not_interested'); hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />
           ) : !post.byId || post.byId === userId ? <T variant="muted">This is your video. Delete it from its recipe page.</T> : (
             <>
               <Option label="Report video" onPress={() => setSheet('report')} />
-              <Option label="Not interested" onPress={() => { hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />
+              <Option label="Not interested" onPress={() => { track(post, postKey(post, userId), 'not_interested'); hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />
               <Option label={`Block @${post.by ?? ''}`} danger onPress={() => confirmBlock(post.byId!, post.by, () => { setSheet(null); if (!embedded) router.back(); })} />
             </>
           )}
@@ -298,7 +332,7 @@ function HeartPop({ x, y, rot }: { x: number; y: number; rot: number }) {
   );
 }
 
-function Comments({ postId, signedIn, userId, onClose, onCount }: { postId: string; signedIn: boolean; userId: string | null; onClose: () => void; onCount: (n: number) => void }) {
+function Comments({ postId, signedIn, userId, onClose, onCount, onPosted }: { postId: string; signedIn: boolean; userId: string | null; onClose: () => void; onCount: (n: number) => void; onPosted?: () => void }) {
   const { height } = useWindowDimensions();
   const me = useStore((x) => x.profile);
   const [list, setList] = useState<Comment[] | null>(null);
@@ -314,7 +348,7 @@ function Comments({ postId, signedIn, userId, onClose, onCount }: { postId: stri
     setText('');
     const parent = replyTo?.id;
     setReplyTo(null);
-    try { await addComment(postId, userId, t, parent); load(); } catch (e) { Alert.alert('Could not post your comment', e instanceof Error ? e.message : ''); }
+    try { await addComment(postId, userId, t, parent); onPosted?.(); load(); } catch (e) { Alert.alert('Could not post your comment', e instanceof Error ? e.message : ''); }
   };
   // Replies sit under the comment they answer; a reply whose comment was deleted shows on its own.
   const ids = new Set((list ?? []).map((c) => c.id));

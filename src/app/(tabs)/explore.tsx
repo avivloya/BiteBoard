@@ -10,7 +10,8 @@ import { Colors } from '@/constants/theme';
 import { tr } from '@/lib/i18n';
 import { FILTERS, LIBRARY } from '@/data/recipes';
 import { STARTER_VIDEOS } from '@/data/starter-videos';
-import { ensureSession, forYouPosts, friendIds, postKey, socialConfigured } from '@/lib/social';
+import { ensureSession, forYouRanked, friendIds, postKey, socialConfigured } from '@/lib/social';
+import { rankFeed, useFeedSeed } from '@/lib/for-you';
 import { useSocial } from '@/lib/social-store';
 import { startPost } from '@/lib/recorder';
 import { useStore } from '@/lib/store';
@@ -33,7 +34,7 @@ export default function Explore() {
     setLoading(true);
     return ensureSession()
       .then(async (id) => {
-        const [posts, ids] = await Promise.all([forYouPosts(id), friendIds(id)]);
+        const [posts, ids] = await Promise.all([forYouRanked(id), friendIds(id)]);
         useSocial.getState().set({ userId: id, forYou: posts, friendIds: ids });
         setError('');
       })
@@ -42,15 +43,35 @@ export default function Explore() {
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  // People you follow first, then everyone else, newest first.
+  // Recipes page: people you follow first, then everyone else, newest first.
   const posts = useMemo(() => [...forYou].sort((a, b) =>
     Number(friends.includes(b.byId ?? '')) - Number(friends.includes(a.byId ?? '')) || (b.posted ?? 0) - (a.posted ?? 0)), [forYou, friends]);
   const hidden = useSocial((s) => s.hidden);
-  // Real posts first, then Chompo's own starter videos so Watch is never empty.
-  const reels = useMemo(() => [
-    ...[...posts, ...mine.filter((r) => r.shared)].filter((r) => r.video || r.slides?.length),
-    ...STARTER_VIDEOS.filter((r) => !hidden.includes(postKey(r, null))),
-  ], [posts, mine, hidden]);
+  const userId = useSocial((s) => s.userId);
+  const profile = useStore((s) => s.profile);
+  // Videos page: ranked For You (lib/for-you). A new order every time the app opens or you pull down to refresh;
+  // in between, the order stays put so videos don't jump around while you watch.
+  const seed = useFeedSeed((s) => s.seed);
+  const order = useRef<{ seed: number; keys: string[]; real: number }>({ seed: 0, keys: [], real: 0 });
+  const reels = useMemo(() => {
+    const key = (r: (typeof posts)[number]) => postKey(r, userId);
+    const all = [
+      ...[...posts, ...mine.filter((r) => r.shared)].filter((r) => r.video || r.slides?.length),
+      ...STARTER_VIDEOS,
+    ].filter((r) => !hidden.includes(key(r)));
+    const input = { key, seed, me: profile, following: friends };
+    // Rank again on a new open, or when the first real posts arrive (the app shows starter videos while loading).
+    if (order.current.seed !== seed || (!order.current.real && posts.length)) {
+      order.current = { seed, keys: rankFeed({ ...input, posts: all }).map(key), real: posts.length };
+    }
+    // Same open: keep the order we already showed, and put anything new after it (ranked too).
+    const at = new Map(order.current.keys.map((k, i) => [k, i]));
+    const known = all.filter((r) => at.has(key(r))).sort((a, b) => at.get(key(a))! - at.get(key(b))!);
+    const added = rankFeed({ ...input, posts: all.filter((r) => !at.has(key(r))) });
+    order.current.keys.push(...added.map(key));
+    return [...known, ...added];
+  }, [posts, mine, hidden, seed, userId]);
+  const refresh = useCallback(() => load().then(() => useFeedSeed.getState().refresh()), [load]);
 
   const term = q.trim().toLowerCase();
   const recipes = useMemo(() => [...posts, ...mine.filter((r) => !r.shared), ...LIBRARY].filter(
@@ -92,7 +113,7 @@ export default function Explore() {
             onMomentumScrollEnd={(e) => setFeed(e.nativeEvent.contentOffset.x > pageW / 2 ? 'recipes' : 'watch')}>
             <View style={{ width: pageW, backgroundColor: '#120C07' }}>
               {loading && !reels.length ? <ActivityIndicator color={CREAM} style={{ flex: 1 }} />
-                : <VideoFeed posts={reels} embedded off={onRecipes} />}
+                : <VideoFeed key={seed} posts={reels} embedded off={onRecipes} onRefresh={refresh} refreshing={loading} />}
             </View>
             <ScrollView style={{ width: pageW }} contentContainerStyle={{ padding: 14, paddingTop: 66, gap: 14 }} keyboardShouldPersistTaps="handled"
               refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={Colors.accent} />}>

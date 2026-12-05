@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
 import { File } from 'expo-file-system';
 
+import { setEventUploader, setServerScores } from './for-you';
 import { blockedReason, clean, maskSwears } from './moderation';
 import { useSocial } from './social-store';
 import type { Recipe } from './types';
@@ -149,6 +150,22 @@ export async function forYouPosts(userId: string, limit = 60) {
     .neq('owner', userId).order('created_at', { ascending: false }).limit(limit);
   if (error) throw new Error(error.message);
   return ((data ?? []) as unknown as Row[]).map(toPost).filter(visible);
+}
+
+/**
+ * Posts ranked For You by the server (migration 0019): your taste, who you follow, freshness and everyone's engagement.
+ * Also starts saving what you watch to video_events. Falls back to the newest posts if the migration isn't run yet.
+ */
+export async function forYouRanked(userId: string, limit = 120) {
+  setEventUploader(async (rows) => {
+    const { error } = await db().from('video_events').insert(rows.map((r) => ({ ...r, user_id: userId })));
+    if (error) throw new Error(error.message);
+  });
+  const { data, error } = await db().rpc('for_you_feed', { lim: limit });
+  if (error) { setServerScores({}); return forYouPosts(userId, 80); }
+  const rows = (data ?? []) as (Row & { id: string; handle: string; score: number })[];
+  setServerScores(Object.fromEntries(rows.map((r) => [`${r.owner}:${r.id}`, r.score])));
+  return rows.map((r) => toPost({ ...r, profiles: { handle: r.handle } })).filter(visible);
 }
 
 /** Hides posts from people you blocked, and posts you reported or marked "not interested". */
