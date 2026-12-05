@@ -6,7 +6,13 @@
    "scan meal",
    "picture of",
    "estimate",
-   "calories in"
+   "calories in",
+   "log a meal",
+   "log meal",
+   "log food",
+   "log my food",
+   "add a meal",
+   "track"
   ],
   "a": "To log a meal from a photo, open Tracker and tap Snap a meal. Take or pick a photo and Chompo estimates the calories, protein, carbs and fat. Check the amounts, change anything that looks off, then tap Add to today."
  },
