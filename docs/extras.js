@@ -12,7 +12,16 @@ const meLeft=()=>{const t=totals(todayKey()),g=S.settings;return{kcal:Math.max(0
 const imp=()=>(S.profile?.units||"imperial")==="imperial";
 const showKg=kg=>imp()?`${(kg*2.20462).toFixed(1)} lb`:`${(+kg).toFixed(1)} kg`;
 const niceDate=d=>d.toLocaleDateString(undefined,{month:"long",day:"numeric",year:d.getFullYear()!==new Date().getFullYear()?"numeric":undefined});
-const buzz=(ms=8)=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+// Little vibrations. Android phones use navigator.vibrate. iPhone Safari has no vibrate, but since iOS 18
+// tapping a hidden on/off switch gives one light system tick, so iPhones get a single tick instead of a pattern.
+// Both only work right after a tap, and both stay quiet when Reduce Motion is on.
+const _quiet=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+let _hapSw=null;
+const _iosTick=()=>{try{if(!_hapSw){const l=document.createElement("label");l.setAttribute("aria-hidden","true");
+  l.style.cssText="position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden";
+  const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);_hapSw=l}
+  _hapSw.click()}catch(e){}};
+const buzz=(ms=8)=>{if(_quiet())return;try{if(navigator.vibrate)navigator.vibrate(ms);else if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)))_iosTick()}catch(e){}};
 const back=(to="#more",label="More")=>`<a class="btn ghost sm back" href="${to}">← ${label}</a>`;
 const head=(title,sub,to,label)=>`<div>${back(to,label)}<h1 style="margin-top:6px">${title}</h1>${sub?`<p class="x-sub">${sub}</p>`:""}</div>`;
 const spin=t=>`<div class="row"><span class="spinner"></span><b>${t}</b></div>`;
@@ -76,7 +85,13 @@ const _close=closeSheet;
 closeSheet=function(){try{qaRec&&qaRec.abort()}catch(e){}_close()};
 const _open=openSheet;
 openSheet=function(html){const was=!!$("#layer").innerHTML;_open(html);if(!was){const s=$("#layer .scrim");s&&s.classList.add("x-in")}};
-document.addEventListener("click",e=>{if(e.target.closest(".btn,.chip,.x-tile,nav.tabs a,[data-x]"))buzz()},true);
+// A light tick on every button, tab, card and link-like tap (not on typing into fields).
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest||t.closest("input,textarea,select,[contenteditable]"))return;
+  const tb=t.closest("[data-toggle-board]");if(tb&&/^Save$/.test((tb.lastElementChild?.textContent||"").trim()))return buzz([10,50,16]);
+  if(t.closest("button,a[href],[role=button],[role=tab],.btn,.chip,.card,.board,.x-tile,nav.tabs a,[data-x],[data-act],[data-open],[data-person]"))buzz()},true);
+// A happier double tick when a meal is logged or a recipe is liked.
+if(typeof addEntry==="function"){const _add=addEntry;addEntry=function(){const r=_add.apply(this,arguments);buzz([10,50,16]);return r}}
+if(typeof toggleLike==="function"){const _like=toggleLike;toggleLike=function(r){const was=(SOC.likes[ME()]||[]).includes(pkey(r));const out=_like.apply(this,arguments);if(!was)buzz([10,50,16]);return out}}
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("div");c.className="x-confetti";
   const cols=["#6b4026","#c9a27c","#a8735a","#d9ae7e","#7d8a4a","#f8efe2"];
   c.innerHTML=[...Array(70)].map(()=>`<i style="left:${Math.random()*100}%;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*180}deg)"></i>`).join("");

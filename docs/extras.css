@@ -34,11 +34,11 @@ html[data-theme="dark"] .cam,html[data-theme="dark"] .player,html[data-theme="da
 @keyframes xFade{from{opacity:0}to{opacity:1}}
 @keyframes xPop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:no-preference){
-  #view>*{animation:xUp .35s cubic-bezier(.2,.8,.2,1) both}
+  #view>*{animation:xUp .35s cubic-bezier(.2,.8,.2,1) backwards}
   #view>*:nth-child(2){animation-delay:.03s}#view>*:nth-child(3){animation-delay:.06s}#view>*:nth-child(4){animation-delay:.09s}
-  .masonry .card,.h-row .card{animation:xUp .4s cubic-bezier(.2,.8,.2,1) both}
+  .masonry .card,.h-row .card{animation:xUp .4s cubic-bezier(.2,.8,.2,1) backwards}
   .scrim{animation:xFade .2s ease both}.sheet{animation:xSheet .32s cubic-bezier(.2,.8,.2,1) both}
-  .x-tile,.x-badge{animation:xUp .35s cubic-bezier(.2,.8,.2,1) both}
+  .x-tile,.x-badge{animation:xUp .35s cubic-bezier(.2,.8,.2,1) backwards}
   .btn,.chip,.x-tile{transition:transform .12s ease,background-color .2s,opacity .2s}
   .btn:active,.chip:active,.x-tile:active{transform:scale(.96)}
   .ring svg circle:last-child,.home-bar i,.track .fill{transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1),width .8s cubic-bezier(.2,.8,.2,1)}
@@ -169,6 +169,28 @@ html[data-theme="dark"] .x-fluid .front{fill:#a9825e}html[data-theme="dark"] .x-
 .x-fold-go{font-size:14px;font-weight:700;color:var(--accent)}
 [dir=rtl] .x-fold-m{text-align:left}
 @media (prefers-reduced-motion:reduce){.x-fold-b,.x-fold-in,.x-fold-c{transition:none}}
+
+/* ---------- Springy taps (2026-12-05) ----------
+   Things shrink a little while your finger is down, then spring back with a soft bounce, like the best apps.
+   Turned off when the phone's Reduce Motion setting is on. */
+@media (prefers-reduced-motion:no-preference){
+  .btn,.chip,.x-tile,.icon-btn,.seg button,.set-item:not(.static),.board,.card,.close,.linkish,.rp-item,.dm-row,.ed-btn,
+  .bitey-fab,.save-fab,.stats button,.cam-roll-opt,.x-tools,nav.tabs a{
+    transition:transform .42s cubic-bezier(.34,1.56,.64,1),background-color .2s,opacity .2s,color .2s;
+    -webkit-tap-highlight-color:transparent}
+  .btn:active,.chip:active,.x-tile:active,.icon-btn:active,.seg button:active,.close:active,.linkish:active,.ed-btn:active,
+  .save-fab:active,.stats button:active,nav.tabs a:active{transform:scale(.94);transition-duration:.09s;transition-timing-function:ease-out}
+  .card:active,.board:active,.set-item:not(.static):active,.rp-item:active,.dm-row:active,.cam-roll-opt:active{transform:scale(.97);transition-duration:.09s;transition-timing-function:ease-out}
+  .bitey-fab:active,.x-tools:active{transform:scale(.88);transition-duration:.09s}
+  /* the tab you land on gives a small hop */
+  nav.tabs a[aria-current="page"] svg{animation:xHop .45s cubic-bezier(.34,1.56,.64,1)}
+  /* sheets spring up with a hint of bounce, toasts pop in */
+  .sheet{animation:xSheetSpring .5s cubic-bezier(.22,1.2,.36,1) both}
+  .toast{animation:xToast .4s cubic-bezier(.34,1.56,.64,1) both}
+}
+@keyframes xHop{0%{transform:scale(1)}40%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
+@keyframes xSheetSpring{from{transform:translateY(70px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes xToast{from{opacity:0;transform:translate(-50%,14px) scale(.92)}to{opacity:1;transform:translate(-50%,0)}}
 
 /* Chompo Pro pop-up (every 3rd open) */
 .pn-scrim{position:fixed;inset:0;z-index:118;background:rgba(30,20,13,.55);display:flex;align-items:flex-end;justify-content:center;animation:pnFade .25s ease both}

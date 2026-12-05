@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Press } from '@/components/press';
 
 import { T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
@@ -10,14 +13,18 @@ import { useSocial } from '@/lib/social-store';
 /** A bottom sheet over the screen, like the comments in Watch. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <Modal transparent animationType="slide" visible onRequestClose={onClose}>
+    // The page behind dims softly while the sheet springs up from the bottom.
+    <Modal transparent animationType="fade" visible onRequestClose={onClose} statusBarTranslucent>
+      <Animated.View entering={FadeIn.duration(220)} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(40,22,12,0.28)' }]} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
-        <SafeAreaView edges={['bottom']} style={s.sheet}>
-          <View style={s.grab} />
-          <T style={{ textAlign: 'center', fontWeight: '700' }}>{title}</T>
-          {children}
-        </SafeAreaView>
+        <Animated.View entering={SlideInDown.springify().damping(20).stiffness(220)}>
+          <SafeAreaView edges={['bottom']} style={s.sheet}>
+            <View style={s.grab} />
+            <T style={{ textAlign: 'center', fontWeight: '700' }}>{title}</T>
+            {children}
+          </SafeAreaView>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
@@ -25,9 +32,9 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
 export function Option({ label, onPress, danger }: { label: string; onPress: () => void; danger?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={s.option} accessibilityRole="button">
+    <Press onPress={onPress} feel="select" scale={0.98} style={s.option} accessibilityRole="button">
       <T style={{ fontSize: 15, color: danger ? Colors.warn : Colors.ink }}>{label}</T><T variant="muted">›</T>
-    </Pressable>
+    </Press>
   );
 }
 
