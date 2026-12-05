@@ -16,6 +16,7 @@ import { TextChip } from '@/components/video-texts';
 import { LightColors as Colors } from '@/constants/theme';
 import { openGallery } from '@/lib/gallery';
 import { keepVideo } from '@/lib/photos';
+import { canJoinVideos, joinVideos } from '@/lib/video-join';
 import { tr } from '@/lib/i18n';
 import { cutsToParam, type Filmed, finishFilming } from '@/lib/recorder';
 import { SOUNDS, soundName } from '@/lib/sounds';
@@ -86,6 +87,13 @@ export default function RecordVideo() {
   const [cuts, setCuts] = useState<[number, number][]>([]);
   const fileSecs = useRef(0);
   const discard = useRef(false);
+  // Flipping the camera between takes finishes the current file and the next take starts a new one.
+  // segs holds the finished files and base their total length; they're joined into one video at the end.
+  const segs = useRef<string[]>([]);
+  const base = useRef(0);
+  const flipping = useRef(false);
+  const active = useRef(false);
+  const [joining, setJoining] = useState(false);
   const [showClips, setShowClips] = useState(false);
   const done = useRef(false);
 
@@ -123,22 +131,72 @@ export default function RecordVideo() {
   const canPause = !!ref.current?.getSupportedFeatures().toggleRecordingAsyncAvailable;
   const live = phase === 'recording' || phase === 'paused';
 
-  const start = async () => {
+  // Films one file. Resolves when it stops: paused for a flip, deleted, or finished.
+  const shoot = async () => {
+    if (!ref.current) return;
+    active.current = true;
+    let res: { uri: string } | undefined;
+    try {
+      res = await ref.current.recordAsync({ maxDuration: Math.max(1, limit - base.current), progressUpdateInterval: 0.2 });
+    } catch {
+      res = undefined;
+    }
+    active.current = false;
+    if (discard.current) { discard.current = false; segs.current = []; base.current = 0; setClips([]); setSeconds(0); setPhase('ready'); return; }
+    if (flipping.current) {
+      flipping.current = false;
+      if (res?.uri) { segs.current.push(res.uri); base.current = fileSecs.current; }
+      setFacing((f) => (f === 'back' ? 'front' : 'back'));
+      setTorch(false);
+      return;
+    }
+    const all = [...segs.current, ...(res?.uri ? [res.uri] : [])];
+    if (!all.length) return setPhase('ready');
+    finish(all);
+  };
+  const finish = async (all: string[]) => {
+    segs.current = [];
+    base.current = 0;
+    if (all.length === 1) { setUri(all[0]); setPanel(null); setPhase('review'); return; }
+    setJoining(true);
+    try {
+      const joined = await joinVideos(all);
+      setUri(joined);
+      setPanel(null);
+      setPhase('review');
+    } catch (e) {
+      Alert.alert("Couldn't join your clips", e instanceof Error ? e.message : 'Please try again.');
+      setClips([]);
+      setPhase('ready');
+    } finally {
+      setJoining(false);
+    }
+  };
+  const start = () => {
     if (!ref.current || !ready) return;
     setSeconds(0);
     setPanel(null);
     fileSecs.current = 0;
     discard.current = false;
+    flipping.current = false;
+    segs.current = [];
+    base.current = 0;
     setClips([[0, null]]);
     setCuts([]);
     setPhase('recording');
-    try {
-      const res = await ref.current.recordAsync({ maxDuration: limit, progressUpdateInterval: 0.2 });
-      if (discard.current) { discard.current = false; setClips([]); setSeconds(0); setPhase('ready'); return; }
-      if (res?.uri) { setUri(res.uri); setPanel(null); setPhase('review'); } else setPhase('ready');
-    } catch {
-      setPhase('ready');
-    }
+    shoot();
+  };
+  // ✓ finishes the video. After a flip there's no file being filmed, so the finished ones are joined right away.
+  const finishNow = () => {
+    if (active.current) ref.current?.stopRecording();
+    else if (segs.current.length) finish([...segs.current]);
+  };
+  // Switch front/back camera while paused between takes.
+  const flipMidway = () => {
+    if (phase !== 'paused' || joining) return;
+    if (!active.current) { setFacing((f) => (f === 'back' ? 'front' : 'back')); setTorch(false); return; }
+    flipping.current = true;
+    ref.current?.stopRecording();
   };
 
   // Record button: hold to film and let go to pause, or tap to start and tap to pause. ✓ finishes the video.
@@ -146,7 +204,7 @@ export default function RecordVideo() {
   const pressRef = useRef<{ t: number; was: Phase } | null>(null);
   const pause = async () => {
     if (!canPause) return ref.current?.stopRecording();
-    await ref.current?.toggleRecordingAsync();
+    try { await ref.current?.toggleRecordingAsync(); } catch { /* the new take hadn't started yet */ }
     setClips((c) => c.map((x, i) => (i === c.length - 1 ? [x[0], fileSecs.current] : x)));
     setShowClips(false);
     setPhase('paused');
@@ -155,14 +213,28 @@ export default function RecordVideo() {
   const removeClip = (i: number) => {
     if (phase !== 'paused' || !clips[i]) return;
     const c = clips[i];
-    if (clips.length === 1) { discard.current = true; setShowClips(false); ref.current?.stopRecording(); return; }
+    if (clips.length === 1) {
+      setShowClips(false);
+      if (active.current) { discard.current = true; ref.current?.stopRecording(); }
+      else { segs.current = []; base.current = 0; setClips([]); setSeconds(0); setPhase('ready'); }
+      return;
+    }
     setCuts((x) => [...x, [c[0], c[1] ?? fileSecs.current] as [number, number]].sort((a, b) => a[0] - b[0]));
     setClips(clips.filter((_, j) => j !== i));
   };
   const kept = clips.reduce((n, [a, b]) => n + ((b ?? fileSecs.current) - a), 0);
   const pressIn = async () => {
     pressRef.current = { t: Date.now(), was: phase };
-    if (phase === 'paused') { setShowClips(false); await ref.current?.toggleRecordingAsync(); setClips((c) => [...c, [fileSecs.current, null]]); setPhase('recording'); return; }
+    if (phase === 'paused') {
+      if (joining || flipping.current) return;
+      setShowClips(false);
+      setClips((c) => [...c, [fileSecs.current, null]]);
+      setPhase('recording');
+      // After a flip a new file starts; otherwise the same file carries on.
+      if (!active.current) shoot();
+      else await ref.current?.toggleRecordingAsync();
+      return;
+    }
     if (phase === 'ready') press();
   };
   const pressOut = () => {
@@ -233,7 +305,7 @@ export default function RecordVideo() {
   return (
     <View style={s.black}>
       <CameraView ref={ref} style={StyleSheet.absoluteFill} mode="video" facing={facing} enableTorch={torch} videoQuality="1080p" videoBitrate={8_000_000}
-        mirror={facing === 'front' && mirror} onCameraReady={() => setReady(true)} onRecordingProgress={(e) => { fileSecs.current = e.duration; setSeconds(e.duration); }} />
+        mirror={facing === 'front' && mirror} onCameraReady={() => setReady(true)} onRecordingProgress={(e) => { fileSecs.current = base.current + e.duration; setSeconds(fileSecs.current); }} />
       {FILTER_TINT[filter] && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: FILTER_TINT[filter] }]} />}
       <Shade />
 
@@ -249,7 +321,7 @@ export default function RecordVideo() {
       {/* Tools down the right side, like TikTok. */}
       <SafeAreaView edges={['top']} style={s.side}>
         {phase === 'paused' && clips.length > 0 && <Tool icon="clips" label="Clips" on={showClips} onPress={() => setShowClips(!showClips)} />}
-        {!live && <Tool icon="flip" label="Flip" onPress={() => setFacing(facing === 'back' ? 'front' : 'back')} />}
+        {(!live || (phase === 'paused' && canJoinVideos)) && <Tool icon="flip" label="Flip" onPress={() => (live ? flipMidway() : setFacing(facing === 'back' ? 'front' : 'back'))} />}
         {!live && facing === 'front' && <Tool icon="mirror" label="Mirror" on={mirror} onPress={() => setMirror(!mirror)} />}
         {facing === 'back' && <Tool icon="flash" label="Flash" on={torch} onPress={() => setTorch(!torch)} />}
         {!live && <Tool icon="speed" label={speedName(speed)} on={speed !== 1} onPress={() => setPanel(panel === 'speed' ? null : 'speed')} />}
@@ -258,6 +330,7 @@ export default function RecordVideo() {
       </SafeAreaView>
 
       {phase === 'countdown' && <View style={s.center}><T style={s.count}>{count}</T></View>}
+      {joining && <View style={[s.center, { backgroundColor: 'rgba(29,20,13,0.55)', gap: 12 }]}><ActivityIndicator color={Colors.bg} size="large" /><T style={{ color: '#fff', fontWeight: '700' }}>Putting your clips together…</T></View>}
 
       <SafeAreaView edges={['bottom']} style={s.bottom}>
         {panel === 'speed' && !live && speeds()}
@@ -294,7 +367,7 @@ export default function RecordVideo() {
           </Pressable>
           <View style={s.side3}>
             {live && kept >= 0.5 && (
-              <Pressable onPress={() => ref.current?.stopRecording()} style={{ alignItems: 'center', gap: 4 }} accessibilityRole="button" accessibilityLabel="Done filming">
+              <Pressable onPress={finishNow} disabled={joining} style={{ alignItems: 'center', gap: 4 }} accessibilityRole="button" accessibilityLabel="Done filming">
                 <View style={[s.square, { backgroundColor: Colors.bg }]}><Glyph name="check" color={Colors.ink} size={24} /></View>
                 <T style={s.squareLabel}>Done</T>
               </Pressable>
