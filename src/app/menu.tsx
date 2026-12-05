@@ -14,12 +14,13 @@ import { guessMeal } from '@/lib/dates';
 import { haptic } from '@/lib/haptics';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 
 const FIT = { great: { label: 'Great pick', color: '#5C8A4A' }, ok: { label: 'Fits with care', color: '#C08A2E' }, heavy: { label: 'Heavy', color: '#B5562C' } } as const;
 
 /** Snap a restaurant menu and see which dishes fit your calories. */
 export default function Menu() {
-  const { addEntry, countAiUse } = useStore();
+  const { addEntry, countAiUse } = useStore(useShallow((s) => ({ addEntry: s.addEntry, countAiUse: s.countAiUse })));
   const isPro = usePro((s) => s.isPro);
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [dishes, setDishes] = useState<MenuDish[] | null>(null);

@@ -10,6 +10,7 @@ import { type Lighter, aiConfigured, lightenRecipe } from '@/lib/ai';
 import { usePro } from '@/lib/pro';
 import { useSocial } from '@/lib/social-store';
 import { aiLeft, findRecipe, useStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 
 /** "Make it healthier": smart swaps that lighten any recipe, side by side with the original. */
 export default function MakeLighter() {
@@ -17,7 +18,7 @@ export default function MakeLighter() {
   const feed = useSocial((s) => s.feed);
   const forYou = useSocial((s) => s.forYou);
   const recipe = findRecipe(id, [...feed, ...forYou]);
-  const { addRecipe, countAiUse } = useStore();
+  const { addRecipe, countAiUse } = useStore(useShallow((s) => ({ addRecipe: s.addRecipe, countAiUse: s.countAiUse })));
   const isPro = usePro((s) => s.isPro);
   const [out, setOut] = useState<Lighter | null>(null);
   const [error, setError] = useState('');

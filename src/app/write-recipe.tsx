@@ -18,11 +18,12 @@ import { useSocial } from '@/lib/social-store';
 import { useStore } from '@/lib/store';
 import { MEALS, type Meal } from '@/lib/types';
 import { blockedReason } from '@/lib/moderation';
+import { useShallow } from 'zustand/react/shallow';
 
 /** The post screen after filming: caption next to the video, then the recipe details. */
 export default function WriteRecipe() {
   const params = useLocalSearchParams<{ video?: string; speed?: string; start?: string; end?: string; filter?: Filmed['filter']; cuts?: string; music?: string; mvol?: string; ovol?: string; texts?: string; cover?: string; slides?: string }>();
-  const { addRecipe, setPhoto } = useStore();
+  const { addRecipe, setPhoto } = useStore(useShallow((s) => ({ addRecipe: s.addRecipe, setPhoto: s.setPhoto })));
   const [photo, setPhotoUri] = useState<string | null>(null);
   const [video, setVideo] = useState<Filmed | null>(params.video ? { uri: params.video, speed: Number(params.speed) || 1, trim: params.end ? [Number(params.start) || 0, Number(params.end)] : undefined, filter: params.filter, cuts: cutsFromParam(params.cuts),
     music: params.music || undefined, mvol: params.mvol ? Number(params.mvol) : undefined, ovol: params.ovol ? Number(params.ovol) : undefined, texts: textsFromParam(params.texts), cover: params.cover || undefined } : null);

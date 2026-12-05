@@ -14,6 +14,7 @@ import { type LiveGuess, type MealEstimate, aiConfigured, estimateMeal, liveGues
 import { haptic } from '@/lib/haptics';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
+import { useShallow } from 'zustand/react/shallow';
 
 // How often the preview is checked, and how many checks one session gets (each check is an AI call).
 const EVERY_MS = 3500;
@@ -24,7 +25,7 @@ export default function LiveSnap() {
   const [perm, requestPerm] = useCameraPermissions();
   const cam = useRef<CameraView>(null);
   const isPro = usePro((s) => s.isPro);
-  const { addEntry, countAiUse } = useStore();
+  const { addEntry, countAiUse } = useStore(useShallow((s) => ({ addEntry: s.addEntry, countAiUse: s.countAiUse })));
   const [guess, setGuess] = useState<LiveGuess | null>(null);
   const [live, setLive] = useState(true);
   const [ready, setReady] = useState(false);

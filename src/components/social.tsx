@@ -24,11 +24,11 @@ export function Verified({ on, size = 14, color = Colors.accent }: { on?: boolea
 
 /** The Chompo logo, used as the picture for the official @chompo starter videos. */
 export function ChompoAvatar({ size = 44 }: { size?: number }) {
-  return <Image source={require('../../assets/brand/chompo-icon.png')} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.tile }} contentFit="cover" accessibilityLabel="Chompo" />;
+  return <Image source={require('../../assets/brand/chompo-icon.png')} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.tile }} contentFit="cover" cachePolicy="memory-disk" accessibilityLabel="Chompo" />;
 }
 
 export function Avatar({ p, size = 44 }: { p: { name?: string; handle?: string; photo?: string | null }; size?: number }) {
-  if (p.photo) return <Image source={{ uri: p.photo }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.tile }} contentFit="cover" accessibilityLabel={`${p.name || p.handle} profile picture`} />;
+  if (p.photo) return <Image source={{ uri: p.photo }} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.tile }} contentFit="cover" cachePolicy="memory-disk" accessibilityLabel={`${p.name || p.handle} profile picture`} />;
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' }}>
       <T style={{ color: Colors.accentInk, fontWeight: '800', fontSize: size * 0.42 }}>{(p.name || p.handle || '?').trim().charAt(0).toUpperCase()}</T>
