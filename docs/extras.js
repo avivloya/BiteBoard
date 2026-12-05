@@ -645,10 +645,12 @@ document.addEventListener("submit",async e=>{
 // Same as the phone app's components/pro-nudge.tsx. The website can't take payments (Pro is bought through the App Store
 // or Google Play), so the button sends people to the app. Set PRO_APP_URL once the store page is live.
 const NUDGE_EVERY=3,CLOSE_AFTER=10,AWAY_MS=10*60e3,PRO_APP_URL="";
+// Chompo's owner accounts always have Pro (Aviv 2026-12-05); same list as src/lib/pro.ts and the AI server, which enforces it.
+const OWNER_IDS=new Set(["33217767-61eb-4acd-a939-7a09b9226e0a"]);const isOwner=()=>{try{return OWNER_IDS.has(uidUser)}catch(e){return false}};
 window.ChompoProNudge=window.ChompoProNudge||{hold:false};// the first-time tutorial can set hold while it's showing
 const PN={due:false,open:false,away:0};
-function pnCount(){if(!S.profile||UI.ob)return;let n=0;try{n=(+localStorage.getItem("chompo:opens")||0)+1;localStorage.setItem("chompo:opens",String(n))}catch(e){return}if(n%NUDGE_EVERY===0){PN.due=true;pnTry()}}
-function pnTry(){if(!PN.due||PN.open)return;
+function pnCount(){if(!S.profile||UI.ob||isOwner())return;let n=0;try{n=(+localStorage.getItem("chompo:opens")||0)+1;localStorage.setItem("chompo:opens",String(n))}catch(e){return}if(n%NUDGE_EVERY===0){PN.due=true;pnTry()}}
+function pnTry(){if(!PN.due||PN.open||isOwner())return;
   const busy=window.ChompoProNudge.hold||!S.profile||UI.ob||$("#layer")?.innerHTML||document.body.classList.contains("cam-open")||route()==="more"&&parts()[0]==="pro"||document.hidden;
   if(busy){setTimeout(pnTry,2500);return}
   setTimeout(()=>{if(!PN.open&&!$("#layer")?.innerHTML&&!UI.ob&&!document.body.classList.contains("cam-open")){PN.due=false;pnShow()}else pnTry()},1800)}
