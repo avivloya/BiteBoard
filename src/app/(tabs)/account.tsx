@@ -123,8 +123,8 @@ export default function Account() {
 /** Three-across tiles, like a video profile. The first tile starts a new post. */
 function Posts({ recipes }: { recipes: Recipe[] }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 3, borderRadius: Radius.md, overflow: 'hidden' }}>
-      <Pressable onPress={startPost} accessibilityRole="button" accessibilityLabel="New post" style={[styles.tile, { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface2 }]}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <Pressable onPress={() => startPost()} accessibilityRole="button" accessibilityLabel="New post" style={[styles.tile, { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface2, borderStyle: 'dashed' }]}>
         <T style={{ fontSize: 30, color: Colors.ink }}>+</T>
         <T variant="muted" style={{ fontSize: 12, fontWeight: '600' }}>New post</T>
       </Pressable>
@@ -161,10 +161,11 @@ function Saved() {
         <Chip label="Manage" onPress={() => router.push('/boards')} />
       </ScrollView>
       {showVideos && videos.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 3, borderRadius: Radius.md, overflow: 'hidden' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {videos.map((r, i) => (
             <Pressable key={r.id} onPress={() => watch(i)} style={styles.tile} accessibilityLabel={`${r.title || 'Cooking video'}, video`}>
-              {r.cover || r.slides?.[0] ? <Image source={{ uri: r.cover ?? r.slides![0] }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
+              {/* Chompo's own videos show the recipe photo; their video cover is a text card. */}
+              {!r.official && (r.cover || r.slides?.[0]) ? <Image source={{ uri: r.cover ?? r.slides![0] }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
               <View style={styles.mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>
             </Pressable>
           ))}
@@ -191,7 +192,8 @@ const styles = StyleSheet.create({
   ring: { padding: 3, borderRadius: 52, borderWidth: 2, borderColor: Colors.accent },
   camera: { position: 'absolute', right: 0, bottom: 0, width: 28, height: 28, borderRadius: 14, backgroundColor: Colors.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: Colors.bg },
   badge: { position: 'absolute', top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: '#E0533F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  tile: { width: '32.6%', aspectRatio: 3 / 4, backgroundColor: Colors.tile },
+  // Each post and saved video sits in its own rounded brown frame.
+  tile: { width: '31.6%', aspectRatio: 3 / 4, backgroundColor: Colors.tile, borderRadius: 14, borderWidth: 2.5, borderColor: '#6B4026', overflow: 'hidden' },
   mark: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.45)' },
 });
 

@@ -547,7 +547,7 @@ savedList=function(){const vids=E.savedVideos||[];
   const only=UI.savedBoard==="videos";if(only)UI.savedBoard=null;let h=_saved();if(only)UI.savedBoard="videos";
   h=h.replace('">All</button>',`">All</button><button class="chip" data-act="saved-board" data-id="videos" aria-pressed="${only}">Videos</button>`);
   if(only)h=h.replace('data-id="" aria-pressed="true"','data-id="" aria-pressed="false"');
-  const grid=`<div class="grid3" style="margin:4px 0 14px">${vids.map((r,i)=>`<button data-x="vopen" data-i="${i}" aria-label="${esc(r.title||"Cooking video")}, video">${r.cover?`<img src="${esc(r.cover)}" alt="">`:r.slides?.length?`<img src="${esc(r.slides[0])}" alt="">`:r.video?`<video src="${esc(r.video)}" muted playsinline preload="metadata"></video>`:art(r)}<span class="mark">▶</span></button>`).join("")}</div>`;
+  const grid=`<div class="grid3" style="margin:4px 0 14px">${vids.map((r,i)=>`<button data-x="vopen" data-i="${i}" aria-label="${esc(r.title||"Cooking video")}, video">${r.official&&r.photo?`<img src="${esc(r.photo)}" alt="">`:r.cover?`<img src="${esc(r.cover)}" alt="">`:r.slides?.length?`<img src="${esc(r.slides[0])}" alt="">`:r.video?`<video src="${esc(r.video)}" muted playsinline preload="metadata"></video>`:art(r)}<span class="mark">▶</span></button>`).join("")}</div>`;
   const cut=h.indexOf("</div>")+6; // right after the board chips
   return h.slice(0,cut)+grid+(only?"":h.slice(cut).replace("Tap the bookmark on any recipe to save it here.","Tap the bookmark on any recipe or video to save it here."));
 };

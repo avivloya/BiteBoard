@@ -386,6 +386,11 @@ body.ob nav.tabs,body.ob .today-pill{display:none}
 .grid3 button{position:relative;aspect-ratio:3/4;border:0;padding:0;background:var(--surface-2);cursor:pointer;overflow:hidden}
 .grid3 button>*:first-child{position:absolute;inset:0;width:100%;height:100%}
 .grid3 video,.grid3 img{object-fit:cover}
+/* Posts and saved videos: each tile in its own rounded brown frame (Aviv 2026-12-05). */
+.grid3{gap:8px;border-radius:0;overflow:visible}
+.grid3 button{border:2.5px solid #6B4026;border-radius:14px;box-sizing:border-box;box-shadow:0 2px 8px rgba(74,46,28,.12)}
+.grid3 button>img:first-child,.grid3 button>video:first-child{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+.grid3 .new-tile{border-style:dashed}
 .grid3 .mark{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);padding:2px 7px;border-radius:999px}
 .track-actions{display:flex;gap:8px;margin:0 0 16px}
 .track-actions>*{flex:1;justify-content:center}
