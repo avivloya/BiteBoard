@@ -336,5 +336,17 @@
    "young"
   ],
   "a": "If you're under 18, Chompo doesn't set a calorie cut, because your body is still growing. Your plan keeps you steady and healthy. Talk to a doctor or a parent before trying to lose weight."
+ },
+ {
+  "k": [
+   "support",
+   "contact",
+   "help me",
+   "email",
+   "report a problem",
+   "bug",
+   "not working"
+  ],
+  "a": "Need a person? Email Chompo support at chompoapp@gmail.com, or open Settings › Help and support and tap Contact support or Report a problem. We usually reply within a day."
  }
 ]

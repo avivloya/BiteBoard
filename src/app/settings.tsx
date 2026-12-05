@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import * as Device from 'expo-device';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -137,7 +138,9 @@ export default function Settings() {
   const mailSupport = (subject: string, body = '') => (SUPPORT_EMAIL
     ? Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`).catch(() => Alert.alert('No email app', `Write to us at ${SUPPORT_EMAIL}`))
     : soon('Support email'));
-  const reportProblem = () => mailSupport('Problem in Chompo', `What happened?\n\n\nWhat did you expect?\n\n\n---\nChompo ${versionText} · ${Platform.OS} ${Platform.Version}${userId ? ` · ${userId.slice(0, 8)}` : ''}`);
+  const deviceInfo = `Chompo ${versionText} · ${Device.modelName ?? Platform.OS} · ${Device.osName ?? Platform.OS} ${Device.osVersion ?? Platform.Version}${userId ? ` · ${userId.slice(0, 8)}` : ''}`;
+  const contactSupport = () => mailSupport('Chompo support', `How can we help?\n\n\n---\n${deviceInfo}`);
+  const reportProblem = () => mailSupport('Problem in Chompo', `What happened?\n\n\nWhat did you expect?\n\n\n---\n${deviceInfo}`);
 
   const sw = (value: boolean, onChange: (v: boolean) => void) => (
     <Switch value={value} onValueChange={onChange} trackColor={{ true: Colors.accent, false: Colors.line }} thumbColor={Platform.OS === 'android' ? Colors.surface : undefined} />
@@ -239,7 +242,7 @@ export default function Settings() {
       <Section title="Help and support">
         <Item icon="bubble" tint={TINTS.brown} title="Help center" sub="Ask Bitey anything about Chompo" onPress={() => router.push('/bitey')} />
         <Item icon="help" tint={TINTS.caramel} title="Replay tutorial" sub="A quick tour of Chompo" onPress={replayTour} />
-        <Item icon="mail" tint={TINTS.slate} title="Contact support" value={SUPPORT_EMAIL ? 'Email' : undefined} onPress={() => mailSupport('Chompo help')} />
+        <Item icon="mail" tint={TINTS.slate} title="Contact support" sub={SUPPORT_EMAIL || undefined} onPress={contactSupport} />
         <Item icon="alert" tint={TINTS.terracotta} title="Report a problem" onPress={reportProblem} />
         <Item icon="share" tint={TINTS.olive} title="Share Chompo" last={!SHARE_URL}
           onPress={() => Share.share({ message: `I'm using Chompo to cook healthy and track calories.${SHARE_URL ? ` ${SHARE_URL}` : ''}` })} />
