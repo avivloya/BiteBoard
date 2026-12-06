@@ -5,7 +5,8 @@ import { Alert, Pressable, View } from 'react-native';
 import { Masonry } from '@/components/recipe-card';
 import { confirmBlock, Option, ReportSheet, Sheet } from '@/components/safety';
 import { Row, Screen } from '@/components/screen';
-import { Avatar, FollowCounts, refreshSocial, Verified } from '@/components/social';
+import { FollowCounts, refreshSocial, Verified } from '@/components/social';
+import { StoryAvatar } from '@/components/stories';
 import { Button, T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { highFive } from '@/lib/community';
@@ -43,7 +44,7 @@ export default function Person() {
   return (
     <Screen edges={[]} bg={Colors.surface}>
       <Row style={{ flexWrap: 'nowrap' }}>
-        <Avatar p={p} size={72} />
+        <StoryAvatar id={blocked.includes(id) ? null : id} p={p} size={72} />
         <View style={{ flex: 1 }}>
           <Row style={{ gap: 6 }}><T variant="h2">{p.name}</T><Verified on={p.verified} size={20} /></Row>
           <T variant="muted">@{p.handle}{p.streak ? ` · ${p.streak} day streak` : ''}</T>

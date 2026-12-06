@@ -5,6 +5,8 @@ import { ActivityIndicator, Pressable, ScrollView, type ScrollViewInstance, Styl
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { RecipeArt } from '@/components/plate';
+import { Option, Sheet } from '@/components/safety';
+import { useAddStory } from '@/components/stories';
 import { Row, Screen } from '@/components/screen';
 import { Avatar, FollowCounts, refreshSocial, Verified } from '@/components/social';
 import { TourTarget } from '@/components/tour';
@@ -16,6 +18,7 @@ import { useSocial } from '@/lib/social-store';
 import { findRecipe, useStore } from '@/lib/store';
 import { streakInfo } from '@/lib/streak';
 import { useExtras } from '@/lib/extras';
+import { loadStories, useStoryState } from '@/lib/stories';
 import type { Recipe } from '@/lib/types';
 import { errText } from '@/lib/errors';
 
@@ -29,6 +32,9 @@ export default function Account() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(socialConfigured && !userId);
   const { width } = useWindowDimensions();
+  const story = useStoryState(userId);
+  const addStory = useAddStory();
+  const [storyMenu, setStoryMenu] = useState(false);
   const pager = useRef<ScrollViewInstance>(null);
   const [page, setPage] = useState<Page>(0);
   const [heights, setHeights] = useState<[number, number]>([0, 0]);
@@ -37,6 +43,7 @@ export default function Account() {
     if (!socialConfigured) return Promise.resolve();
     return ensureSession().then(async (id) => {
       await refreshSocial(id);
+      loadStories().catch(() => {});
       const cs = await conversations(id).catch(() => []);
       useSocial.getState().set({ unread: cs.reduce((n, c) => n + c.unread, 0) });
       activityNewCount(id).then((n) => useSocial.getState().set({ activityNew: n })).catch(() => {});
@@ -79,10 +86,19 @@ export default function Account() {
       </Row>
 
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <Pressable onPress={() => router.push('/edit-profile')} accessibilityLabel="Change profile picture">
-          <View style={styles.ring}><Avatar p={me ?? { name, photo: profile?.photo }} size={92} /></View>
-          <View style={styles.camera}><T style={{ color: Colors.bg, fontSize: 13 }}>✎</T></View>
+        {/* Tapping your picture adds to your story (Instagram style). Changing the picture is in Edit profile. */}
+        <Pressable onPress={() => (!me ? router.push('/edit-profile') : story ? setStoryMenu(true) : addStory())}
+          accessibilityRole="button" accessibilityLabel={!me ? 'Change profile picture' : story ? 'Your story' : 'Add to your story'}>
+          <View style={[styles.ring, story && { borderWidth: 4, padding: 4, borderColor: story === 'new' ? Colors.accent : Colors.line }]}><Avatar p={me ?? { name, photo: profile?.photo }} size={92} /></View>
+          <View style={styles.camera}><T style={{ color: Colors.bg, fontSize: me ? 18 : 13, fontWeight: '800', lineHeight: me ? 20 : undefined }}>{me ? '+' : '✎'}</T></View>
         </Pressable>
+        {storyMenu && userId && (
+          <Sheet title="Your story" onClose={() => setStoryMenu(false)}>
+            <Option label="Add to your story" onPress={() => { setStoryMenu(false); addStory(); }} />
+            <Option label="See your story" onPress={() => { setStoryMenu(false); router.push({ pathname: '/story/[id]', params: { id: userId } }); }} />
+            <Option label="Change profile picture" onPress={() => { setStoryMenu(false); router.push('/edit-profile'); }} />
+          </Sheet>
+        )}
         <Row style={{ marginTop: 6, gap: 6 }}><T variant="h2">{name}</T><Verified on={me?.verified} size={22} /></Row>
         {!!(me?.handle || profile?.handle) && <T variant="muted">@{me?.handle ?? profile?.handle}</T>}
         {me && userId && <FollowCounts id={userId} />}

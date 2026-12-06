@@ -6,6 +6,9 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { BiteyAvatar } from '@/components/bitey-avatar';
 import { Press } from '@/components/press';
 import { RecipeCard } from '@/components/recipe-card';
+import { refreshSocial } from '@/components/social';
+import { StoriesRow, useAddStory } from '@/components/stories';
+import { loadStories } from '@/lib/stories';
 import { LIBRARY } from '@/data/recipes';
 import { ensureSession, forYouPosts, socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
@@ -51,10 +54,16 @@ export default function Today() {
 
   // Posts from people you follow (when signed in), then library ideas that fit what's left today.
   const forYou = useSocial((s) => s.forYou);
+  const addStory = useAddStory();
   const load = useCallback(() => {
     if (!socialConfigured) return Promise.resolve();
     return ensureSession()
-      .then(async (id) => useSocial.getState().set({ userId: id, forYou: await forYouPosts(id, 12) }))
+      .then(async (id) => {
+        useSocial.getState().set({ userId: id, forYou: await forYouPosts(id, 12) });
+        // People you follow (for the stories row) and everyone's live stories.
+        if (!useSocial.getState().me) await refreshSocial(id).catch(() => {});
+        await loadStories().catch(() => {});
+      })
       .catch(() => {});
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
@@ -85,6 +94,8 @@ export default function Today() {
           <Button title="›" disabled={day >= dayKey()} onPress={() => setDay(shiftDay(day, 1))} />
         </Row>
       </Row>
+
+      {isToday && <StoriesRow onAdd={addStory} />}
 
       <Panel style={{ alignItems: 'center' }}>
         <Ring value={t.kcal} max={targets.kcal}>

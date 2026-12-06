@@ -27,11 +27,11 @@ export const cutsFromParam = (s?: string): [number, number][] | undefined => {
 let pending: ((v: Filmed | null) => void) | null = null;
 
 /** Opens the camera to film a cooking video. Resolves with the saved video, or null if the person backs out. */
-export function filmVideo(): Promise<Filmed | null> {
+export function filmVideo(opts?: { story?: boolean }): Promise<Filmed | null> {
   pending?.(null);
   return new Promise((resolve) => {
     pending = resolve;
-    router.push('/record-video');
+    router.push(opts?.story ? { pathname: '/record-video', params: { story: '1' } } : '/record-video');
   });
 }
 

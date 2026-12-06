@@ -64,7 +64,7 @@ function Glyph({ name, color = '#fff', size = 22 }: { name: Icon; color?: string
 
 /** Chompo's own video recorder: a record button to start and stop, tools down the side, then an editor for cuts, sound, words and the cover before posting. */
 export default function RecordVideo() {
-  const { post } = useLocalSearchParams<{ post?: string }>();
+  const { post, story } = useLocalSearchParams<{ post?: string; story?: string }>();
   const [cam, requestCam] = useCameraPermissions();
   const [mic, requestMic] = useMicrophonePermissions();
   const ref = useRef<CameraView>(null);
@@ -260,7 +260,7 @@ export default function RecordVideo() {
 
   const renderReview = () => (
     <Editor
-      uri={uri!} speed={speed} filter={filter} cuts={cuts} post={!!post} saving={saving} speeds={speeds}
+      uri={uri!} speed={speed} filter={filter} cuts={cuts} post={!!post} story={!!story} saving={saving} speeds={speeds}
       onRetake={() => { setUri(null); setPhase('ready'); }}
       onUse={async (ed) => {
         if (!uri) return;
@@ -385,7 +385,7 @@ export default function RecordVideo() {
           <>
           <T style={s.hint}>Hold to film, or tap</T>
           <View style={s.seg}>
-            {LIMITS.map((l) => (
+            {(story ? LIMITS.slice(0, 2) : LIMITS).map((l) => (
               <Pressable key={l} onPress={() => setLimit(l)} style={[s.segItem, limit === l && { backgroundColor: Colors.bg }]} accessibilityState={{ selected: limit === l }}>
                 <T style={[s.segText, limit === l && { color: Colors.ink }]}>{l < 60 ? `${l}s` : `${l / 60}m`}</T>
               </Pressable>
@@ -407,8 +407,8 @@ type EdResult = Pick<Filmed, 'cuts' | 'music' | 'mvol' | 'ovol' | 'texts' | 'cov
  * After filming: split the video and delete any part, add a free sound and set it against your voice,
  * put words on the video and pick the cover. Nothing is re-encoded; the post keeps these choices and every player follows them.
  */
-function Editor({ uri, speed, filter, cuts: filmedCuts, post, saving, speeds, onRetake, onUse }: {
-  uri: string; speed: number; filter: VideoFilter; cuts: [number, number][]; post: boolean; saving: boolean; speeds: () => React.ReactNode;
+function Editor({ uri, speed, filter, cuts: filmedCuts, post, story, saving, speeds, onRetake, onUse }: {
+  uri: string; speed: number; filter: VideoFilter; cuts: [number, number][]; post: boolean; story?: boolean; saving: boolean; speeds: () => React.ReactNode;
   onRetake: () => void; onUse: (r: EdResult) => void;
 }) {
   const [tool, setTool] = useState<EdTool | null>(null);
@@ -614,7 +614,7 @@ function Editor({ uri, speed, filter, cuts: filmedCuts, post, saving, speeds, on
           <Pressable onPress={onRetake} style={[s.big, { backgroundColor: GLASS }]}><T style={s.bigText}>Retake</T></Pressable>
           <Pressable onPress={() => onUse({ cuts: edCuts.length ? edCuts : undefined, music, mvol: music ? mvol : undefined, ovol: ovol !== 1 ? ovol : undefined, texts: texts.length ? texts : undefined, cover: cover ?? thumbs[0] })}
             disabled={saving} style={[s.big, { backgroundColor: Colors.bg, flex: 1.5 }]}>
-            {saving ? <ActivityIndicator color={Colors.ink} /> : <T style={[s.bigText, { color: Colors.ink }]}>{post ? 'Next' : 'Use video'}</T>}
+            {saving ? <ActivityIndicator color={Colors.ink} /> : <T style={[s.bigText, { color: Colors.ink }]}>{post ? 'Next' : story ? 'Share to story' : 'Use video'}</T>}
           </Pressable>
         </Row>
       </SafeAreaView>

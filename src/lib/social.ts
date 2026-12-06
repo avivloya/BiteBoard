@@ -188,7 +188,7 @@ const BUCKET = 'recipe-photos';
 const TYPES: Record<string, string> = { png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/x-m4v', webm: 'video/webm' };
 
 /** Uploads a photo or video on this phone into the poster's own folder, so everyone can see it but only they can replace it. */
-async function uploadPhoto(userId: string, name: string, localUri: string) {
+export async function uploadPhoto(userId: string, name: string, localUri: string) {
   const ext = (localUri.split('.').pop()?.split('?')[0] || 'jpg').toLowerCase();
   const type = TYPES[ext] ?? 'image/jpeg';
   const body = await new File(localUri).arrayBuffer();

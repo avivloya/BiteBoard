@@ -2131,7 +2131,7 @@ function edRender(el){if(!CAM.ed)edInit();const E=CAM.ed;
     <div class="cam-top"><button class="cam-x" data-cam="retake" aria-label="Retake">${camSvg("back")}</button><span class="cam-brand">${camSvg("trim",18)} <span id="edLen">${mmss(edKeptLen())}</span></span><span class="cam-spacer"></span></div>
     <div class="cam-side">${tool("cut","trim","Edit",edCuts().length)}${tool("sound","music",E.music?SOUNDS.find(s=>s.id===E.music)?.name.split(" ")[0]:"Sound",!!E.music)}${tool("volume","volume","Volume",E.ovol!==1||(E.music&&E.mvol!==.8))}${tool("text","text","Text",E.texts.length)}${tool("cover","cover","Cover",!!E.cover)}${tool("speed","speed",speedName(CAM.speed),CAM.speed!==1)}</div>
     <div class="cam-bottom"><div id="edPanel" class="ed-panel"></div>
-      <div class="cam-review"><button data-cam="retake">Retake</button><button class="go" data-cam="use">${CAM.post?"Next":"Use video"}</button></div></div>`;
+      <div class="cam-review"><button data-cam="retake">Retake</button><button class="go" data-cam="use">${CAM.post?"Next":CAM.story?"Share to story":"Use video"}</button></div></div>`;
   const v=$("#camPlay");v.playbackRate=CAM.speed;v.volume=E.ovol;if(E.music){v.dataset.music=E.music;v.dataset.mvol=E.mvol}
   v.onloadedmetadata=()=>{v.classList.toggle("fit",v.videoWidth>v.videoHeight);if(isFinite(v.duration)&&v.duration>0&&Math.abs(v.duration-(CAM.dur||0))>0.3){CAM.dur=Math.round(v.duration*10)/10;edPanel()}};
   v.ontimeupdate=()=>{const p=$("#edHead");if(p&&CAM.dur)p.style.left=(v.currentTime/CAM.dur*100)+"%"};
@@ -2189,8 +2189,8 @@ document.addEventListener("pointerdown",e=>{const el=e.target.closest("[data-edt
 // What the editor hands to the post.
 const edResult=()=>{const E=CAM.ed||{};const cuts=CAM.ed?edCuts():CAM.cuts;return {cuts:cuts?.length?cuts:null,music:E.music||null,mvol:E.music?E.mvol:undefined,ovol:E.ovol!==undefined&&E.ovol!==1?E.ovol:undefined,texts:E.texts?.length?E.texts.map(({text,x,y,color,style,size})=>({text,x:Math.round(x*10)/10,y:Math.round(y*10)/10,color,style,size})):null,cover:E.cover||null}};
 
-async function openCamera(then,{post=false}={}){
-  Object.assign(CAM,{then,post,roll:false,facing:"environment",mirror:(()=>{try{return !!localStorage.getItem("biteboard:mirror")}catch(e){return false}})(),speed:1,filter:"none",limit:60,timer:false,torch:false,chunks:[],rec:null,stream:null,blob:null,secs:0,t:null,phase:"starting",trim:null,dur:0,edit:null,clips:[],cuts:[],acc:0,t0:0});
+async function openCamera(then,{post=false,story=false}={}){
+  Object.assign(CAM,{then,post,story,roll:false,facing:"environment",mirror:(()=>{try{return !!localStorage.getItem("biteboard:mirror")}catch(e){return false}})(),speed:1,filter:"none",limit:60,timer:false,torch:false,chunks:[],rec:null,stream:null,blob:null,secs:0,t:null,phase:"starting",trim:null,dur:0,edit:null,clips:[],cuts:[],acc:0,t0:0});
   const el=document.createElement("div");el.id="cam";el.className="cam";document.body.appendChild(el);document.body.classList.add("cam-open");
   camRender();await camStart();
 }
@@ -2291,7 +2291,7 @@ function camRender(){
         <span>${live&&CAM.secs>=0.5?`<button class="cam-round done" data-cam="done" aria-label="Done filming">${camSvg("check",24)}<small>Done</small></button>`:!live&&CAM.post?`<button class="cam-round" data-cam="novideo" aria-label="Skip video"><b>Skip</b><small>No video</small></button>`:""}</span>
       </div>
       ${live?`<div class="cam-hint">${CAM.phase==="paused"?"Hold or tap to keep filming. Tap ✓ when you're done.":"Let go or tap to pause"}</div>`
-        :`<div class="cam-hint">Hold to film, or tap</div><div class="cam-limits">${[15,60,180].map(l=>`<button data-cam="limit" data-v="${l}" aria-pressed="${CAM.limit===l}">${l<60?l+"s":l/60+"m"}</button>`).join("")}</div>`}
+        :`<div class="cam-hint">Hold to film, or tap</div><div class="cam-limits">${(CAM.story?[15,60]:[15,60,180]).map(l=>`<button data-cam="limit" data-v="${l}" aria-pressed="${CAM.limit===l}">${l<60?l+"s":l/60+"m"}</button>`).join("")}</div>`}
     </div>${CAM.roll&&!live?camRollHtml(brand):""}`;
   if(CAM.stream&&lv.srcObject!==CAM.stream){lv.srcObject=CAM.stream;lv.play().catch(()=>{})}
 }
@@ -2705,4 +2705,5 @@ setTimeout(markReady,4000);
 })();
 </script>
 <script src="extras.js"></script>
+<script src="stories.js"></script>
 <script src="tour.js"></script>
