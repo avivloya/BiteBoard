@@ -4,16 +4,15 @@
 (function(){
 const SEEN="chompo:tour-seen";
 const STEPS=[
-  {hash:"#home",title:"Welcome to Chompo",body:"Take a quick tour of the app. It takes less than a minute."},
-  {hash:"#home",sel:'.home-actions a[href="#snap"]',title:"Snap a meal",body:"Take a photo of your plate and Chompo counts the calories and macros for you."},
-  {hash:"#home",sel:'nav.tabs a[data-tab="home"]',title:"Home",body:"See how many calories you have left today, and meal ideas that fit."},
-  {hash:"#explore",sel:'nav.tabs a[data-tab="explore"]',title:"Watch",body:"Short cooking videos and healthy recipes from the community. Save the ones you love."},
-  {hash:"#today",sel:'nav.tabs a[data-tab="today"]',title:"Tracker",body:"Your food log for the day, with calories, macros, water and your streak."},
+  {hash:"#today",title:"Welcome to Chompo",body:"Snap your food, see your calories, hit your goal. Here's a quick tour."},
+  {hash:"#today",sel:".snap-big",title:"Snap a meal",body:"Take a photo of your plate and Chompo counts the calories and macros for you."},
+  {hash:"#today",sel:'nav.tabs a[data-tab="today"]',title:"Today",body:"Calories left, your food log and your streak, all on one page."},
   {hash:"#today",sel:".x-tools",title:"Logging tools",body:"Tap the screwdriver for every way to log a meal: photo, barcode, voice and more."},
-  {hash:"#account",sel:'nav.tabs a[data-tab="account"]',title:"Account",body:"Your profile, posts, boards and friends live here."},
+  {hash:"#explore",sel:'nav.tabs a[data-tab="explore"]',title:"Recipes",body:"Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love."},
+  {hash:"#account",sel:'nav.tabs a[data-tab="account"]',title:"Account",body:"Your profile, friends, boards and messages live here."},
   {hash:"#account",sel:".acct-top .gear",title:"Settings",body:"Change your goals, units and language. You can replay this tour from Help and support."},
   {hash:"#account",sel:".bitey-fab",title:"Meet Bitey",body:"Ask Bitey anything about food, recipes or how to use Chompo."},
-  {hash:"#home",title:"You're all set!",body:"Start by snapping your next meal. Every day you log keeps your streak going."},
+  {hash:"#today",title:"You're all set!",body:"Start by snapping your next meal. Every day you log keeps your streak going."},
 ];
 const BITEY=`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="tourbm"><rect width="64" height="64" fill="#fff"/><circle cx="51" cy="12" r="11"/><circle cx="61" cy="27" r="8.5"/><circle cx="38" cy="3" r="8"/></mask></defs><g mask="url(#tourbm)"><circle cx="32" cy="32" r="28" fill="#e2ceb1"/><circle cx="24" cy="30" r="3.5" fill="#6b4026"/><circle cx="38" cy="30" r="3.5" fill="#6b4026"/><path d="M23 40q8 7 16 0" stroke="#6b4026" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>`;
 
@@ -59,7 +58,7 @@ function show(){
     root=document.createElement("div");root.className="tour";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");
     root.innerHTML=`<div class="tour-catch"></div><div class="tour-hole none"></div><div class="tour-card-wrap"></div>`;
     root.addEventListener("click",e=>{const b=e.target.closest("[data-tour]");if(!b)return;const a=b.dataset.tour;
-      if(a==="next")go(step+1);if(a==="back")go(step-1);if(a==="skip"){stop();location.hash="#home"}});
+      if(a==="next")go(step+1);if(a==="back")go(step-1);if(a==="skip"){stop();location.hash="#today"}});
     document.body.appendChild(root);addEventListener("resize",place);
   }
   const s=STEPS[step];

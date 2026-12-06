@@ -341,7 +341,7 @@ PAGES.import=()=>{const x=XS.imp||(XS.imp={src:""});return `<div class="x-page">
 // Make a recipe lighter.
 PAGES.lighter=id=>{const r=recipeById(id),x=XS.light&&XS.light.id===id?XS.light:(XS.light={id});
   if(!r)return `<div class="x-page">${head("Make it lighter","")}<p>That recipe wasn't found.</p></div>`;
-  return `<div class="x-page">${head("Make it lighter",`Smart swaps for <b>${esc(r.title)}</b> (${r0(r.kcal)} kcal a serving).`,"#explore","Explore")}
+  return `<div class="x-page">${head("Make it lighter",`Smart swaps for <b>${esc(r.title)}</b> (${r0(r.kcal)} kcal a serving).`,"#explore","Recipes")}
   ${x.out?"":`<div class="row"><button class="btn primary" data-x="lighten" ${x.busy?"disabled":""}>${x.busy?"Finding swaps…":"Find healthier swaps"}</button>${signInHint()}</div>`}${x.err?`<p class="x-err">${esc(x.err)}</p>`:""}
   ${x.out?`<div class="x-card"><div class="row" style="justify-content:space-between"><h3>${esc(x.out.title)}</h3><span class="x-pill great num">${r0(x.out.kcal)} kcal${r.kcal>x.out.kcal?` · ${r0(r.kcal-x.out.kcal)} less`:""}</span></div>
     <div class="label">Swaps</div><ul style="margin:0;padding-left:20px">${(x.out.swaps||[]).map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
@@ -480,7 +480,7 @@ const _home=viewHome;
 viewHome=function(){return _home()}; // Home has no tools strip; logging tools live behind the screwdriver on the Tracker.
 const _today=viewToday;
 viewToday=function(){
-  let h=_today().replace("<h1>Tracker</h1>",`<div class="x-titlebar"><h1>Tracker</h1>${TOOLS_BTN}</div>`);if(UI.day!==todayKey())return h;
+  let h=_today().replace(/<h1 class="t-title">(.*?)<\/h1>/,(m,x)=>`<div class="x-titlebar"><h1 class="t-title">${x}</h1>${TOOLS_BTN}</div>`);if(UI.day!==todayKey())return h;
   const l=meLeft(),x=myXp(),gd=goalDate();
   const wp=weightProg(),open=`<span class="x-fold-go">Open ›</span>`;
   const cards=`<div class="x-grid x-folds" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px">
@@ -641,19 +641,25 @@ document.addEventListener("submit",async e=>{
 });
 
 
-// ---------- Chompo Pro pop-up (Aviv 2026-12-05): every 3rd open, never during sign-up, X after a 10 second countdown ----------
+// ---------- Chompo Pro pop-up: shown once right after sign-up (after the tutorial), and when the free AI limit is hit ----------
+// (2026-12-06, simplify pass: no longer every 3rd open; the X unlocks after a short countdown.)
 // Same as the phone app's components/pro-nudge.tsx. The website can't take payments (Pro is bought through the App Store
 // or Google Play), so the button sends people to the app. Set PRO_APP_URL once the store page is live.
-const NUDGE_EVERY=3,CLOSE_AFTER=10,AWAY_MS=10*60e3,PRO_APP_URL="";
+const CLOSE_AFTER=3,PRO_APP_URL="";
 // Chompo's owner accounts always have Pro (Aviv 2026-12-05); same list as src/lib/pro.ts and the AI server, which enforces it.
 const OWNER_IDS=new Set(["33217767-61eb-4acd-a939-7a09b9226e0a"]);const isOwner=()=>{try{return OWNER_IDS.has(uidUser)}catch(e){return false}};
 window.ChompoProNudge=window.ChompoProNudge||{hold:false};// the first-time tutorial can set hold while it's showing
 const PN={due:false,open:false,away:0};
-function pnCount(){if(!S.profile||UI.ob||isOwner())return;let n=0;try{n=(+localStorage.getItem("chompo:opens")||0)+1;localStorage.setItem("chompo:opens",String(n))}catch(e){return}if(n%NUDGE_EVERY===0){PN.due=true;pnTry()}}
+function pnDue(){if(isOwner())return;PN.due=true;pnTry()}
+// After sign-up (once). The tutorial holds it, so it shows when the tour ends.
+addEventListener("chompo:signed-up",()=>{try{if(localStorage.getItem("chompo:pro-intro"))return;localStorage.setItem("chompo:pro-intro","1")}catch(e){}setTimeout(pnDue,1500)});
+// The AI server says the free weekly limit is used up (at most once an hour).
+addEventListener("chompo:ai-limit",()=>{let last=0;try{last=+localStorage.getItem("chompo:pro-limit")||0;localStorage.setItem("chompo:pro-limit",String(Date.now()))}catch(e){}if(Date.now()-last>36e5)setTimeout(pnDue,600)});
 function pnTry(){if(!PN.due||PN.open||isOwner())return;
-  const busy=window.ChompoProNudge.hold||!S.profile||UI.ob||$("#layer")?.innerHTML||document.body.classList.contains("cam-open")||route()==="more"&&parts()[0]==="pro"||document.hidden;
+  let tourDue=false;try{tourDue=!localStorage.getItem("chompo:tour-seen")}catch(e){}
+  const busy=window.ChompoProNudge.hold||tourDue||!S.profile||UI.ob||$("#layer")?.innerHTML||document.body.classList.contains("cam-open")||route()==="more"&&parts()[0]==="pro"||document.hidden;
   if(busy){setTimeout(pnTry,2500);return}
-  setTimeout(()=>{if(!PN.open&&!$("#layer")?.innerHTML&&!UI.ob&&!document.body.classList.contains("cam-open")){PN.due=false;pnShow()}else pnTry()},1800)}
+  setTimeout(()=>{if(!PN.open&&!window.ChompoProNudge.hold&&!$("#layer")?.innerHTML&&!UI.ob&&!document.body.classList.contains("cam-open")){PN.due=false;pnShow()}else pnTry()},1800)}
 function pnShow(){PN.open=true;const C=2*Math.PI*15.5;
   const el=document.createElement("div");el.className="pn-scrim";el.id="pn";
   el.innerHTML=`<div class="pn-sheet" role="dialog" aria-modal="true" aria-labelledby="pnT">
@@ -676,8 +682,7 @@ function pnShow(){PN.open=true;const C=2*Math.PI*15.5;
     if(b.dataset.pn==="plan"){el.querySelectorAll(".pn-plan").forEach(p=>p.setAttribute("aria-checked",String(p===b)));buzz()}
     if(b.dataset.pn==="go"){buzz();if(PRO_APP_URL)window.open(PRO_APP_URL,"_blank","noopener");else toast("Chompo Pro is coming soon to the App Store and Google Play.")}});
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden)PN.away=Date.now();else{if(PN.away&&Date.now()-PN.away>AWAY_MS)pnCount();PN.away=0}});
-(function pnLaunch(tries=0){if(S.ready||S.profile||tries>20){pnCount();return}setTimeout(()=>pnLaunch(tries+1),500)})();
+
 
 
 render();

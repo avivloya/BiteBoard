@@ -58,7 +58,8 @@
     try { j = await r.json(); } catch (e) {}
     if (!r.ok) {
       const x = new Error((j && j.error) || "AI error " + r.status);
-      x.code = r.status === 429 ? "rate_limited" : r.status === 400 && body.mode === "meal" ? "image_rejected" : "failed";
+      if (r.status === 402) { try { dispatchEvent(new Event("chompo:ai-limit")); } catch (e) {} }
+      x.code = r.status === 402 ? "limit" : r.status === 429 ? "rate_limited" : r.status === 400 && body.mode === "meal" ? "image_rejected" : "failed";
       if (j && j.error && r.status !== 429 && r.status < 500) x.userMessage = j.error; // e.g. "You've used your 3 free scans this week."
       throw x;
     }
