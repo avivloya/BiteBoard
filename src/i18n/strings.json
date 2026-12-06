@@ -836,7 +836,13 @@
   "Snap your food, see your calories, hit your goal. Here's a quick tour.": "מצלמים את האוכל, רואים את הקלוריות ומגיעים ליעד. הנה סיור קצר.",
   "Calories left, your food log and your streak, all on one page.": "הקלוריות שנשארו, יומן האוכל והרצף שלך, הכול בעמוד אחד.",
   "Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love.": "ארוחות בריאות שמתאימות לקלוריות שלך, עם סרטוני בישול למעלה. שמרו את אלה שאתם אוהבים.",
-  "Your profile, friends, boards and messages live here.": "הפרופיל, החברים, הלוחות וההודעות שלך נמצאים כאן."
+  "Your profile, friends, boards and messages live here.": "הפרופיל, החברים, הלוחות וההודעות שלך נמצאים כאן.",
+  "Dessert": "קינוח",
+  "Spinach feta egg muffins": "מאפינס ביצים עם תרד ופטה",
+  "Avocado egg toast": "טוסט אבוקדו וביצה",
+  "Banana peanut butter protein smoothie": "שייק חלבון בננה וחמאת בוטנים",
+  "Turkey sausage breakfast burrito": "בוריטו בוקר עם נקניקיית הודו",
+  "Lighter chicken Caesar salad": "סלט קיסר עוף קליל"
  },
  "zh": {
   "${n}/month": "${n}/月",
@@ -1675,7 +1681,13 @@
   "Snap your food, see your calories, hit your goal. Here's a quick tour.": "拍下食物，看到卡路里，达成目标。快速了解一下吧。",
   "Calories left, your food log and your streak, all on one page.": "剩余卡路里、饮食记录和连续天数，都在一个页面。",
   "Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love.": "符合你卡路里的健康餐食，顶部有烹饪视频。收藏你喜欢的。",
-  "Your profile, friends, boards and messages live here.": "你的主页、好友、收藏板和消息都在这里。"
+  "Your profile, friends, boards and messages live here.": "你的主页、好友、收藏板和消息都在这里。",
+  "Dessert": "甜点",
+  "Spinach feta egg muffins": "菠菜羊奶酪鸡蛋松饼",
+  "Avocado egg toast": "牛油果鸡蛋吐司",
+  "Banana peanut butter protein smoothie": "香蕉花生酱蛋白奶昔",
+  "Turkey sausage breakfast burrito": "火鸡香肠早餐卷饼",
+  "Lighter chicken Caesar salad": "轻盈鸡肉凯撒沙拉"
  },
  "es": {
   "${n}/month": "${n} al mes",
@@ -2514,7 +2526,13 @@
   "Snap your food, see your calories, hit your goal. Here's a quick tour.": "Fotografía tu comida, mira tus calorías y alcanza tu meta. Aquí tienes un recorrido rápido.",
   "Calories left, your food log and your streak, all on one page.": "Calorías restantes, tu registro de comidas y tu racha, todo en una página.",
   "Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love.": "Comidas saludables que encajan con tus calorías, con videos de cocina arriba. Guarda las que te encanten.",
-  "Your profile, friends, boards and messages live here.": "Tu perfil, amigos, tableros y mensajes están aquí."
+  "Your profile, friends, boards and messages live here.": "Tu perfil, amigos, tableros y mensajes están aquí.",
+  "Dessert": "Postre",
+  "Spinach feta egg muffins": "Muffins de huevo con espinaca y feta",
+  "Avocado egg toast": "Tostada de aguacate y huevo",
+  "Banana peanut butter protein smoothie": "Batido proteico de plátano y mantequilla de cacahuete",
+  "Turkey sausage breakfast burrito": "Burrito de desayuno con salchicha de pavo",
+  "Lighter chicken Caesar salad": "Ensalada César de pollo ligera"
  },
  "ru": {
   "${n}/month": "${n} в месяц",
@@ -3353,6 +3371,12 @@
   "Snap your food, see your calories, hit your goal. Here's a quick tour.": "Снимайте еду, смотрите калории, достигайте цели. Вот короткий тур.",
   "Calories left, your food log and your streak, all on one page.": "Оставшиеся калории, дневник питания и серия — всё на одной странице.",
   "Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love.": "Полезные блюда под ваши калории, а сверху видео с рецептами. Сохраняйте любимые.",
-  "Your profile, friends, boards and messages live here.": "Здесь ваш профиль, друзья, доски и сообщения."
+  "Your profile, friends, boards and messages live here.": "Здесь ваш профиль, друзья, доски и сообщения.",
+  "Dessert": "Десерт",
+  "Spinach feta egg muffins": "Яичные маффины со шпинатом и фетой",
+  "Avocado egg toast": "Тост с авокадо и яйцом",
+  "Banana peanut butter protein smoothie": "Протеиновый смузи с бананом и арахисовой пастой",
+  "Turkey sausage breakfast burrito": "Завтрак-буррито с колбасками из индейки",
+  "Lighter chicken Caesar salad": "Лёгкий салат Цезарь с курицей"
  }
 }
