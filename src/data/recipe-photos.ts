@@ -16,4 +16,9 @@ export const BUILT_IN_PHOTOS: Record<string, number> = {
   r8: require('../../assets/recipes/r8.jpg'),
   r16: require('../../assets/recipes/r16.jpg'),
   r9: require('../../assets/recipes/r9.jpg'),
+  r17: require('../../assets/recipes/r17.jpg'),
+  r18: require('../../assets/recipes/r18.jpg'),
+  r19: require('../../assets/recipes/r19.jpg'),
+  r20: require('../../assets/recipes/r20.jpg'),
+  r29: require('../../assets/recipes/r29.jpg'),
 };

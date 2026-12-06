@@ -48,7 +48,22 @@ export const LIBRARY: Recipe[] = [
   steps:["Toss beef in cornstarch; sear in batches.","Steam broccoli 3 min.","Simmer sauce, add beef and broccoli.","Serve over rice."]},
  {id:"r16",title:"Mango chili chia pudding",cat:"Snack",min:5,serv:2,kcal:230,p:7,c:30,f:10,tags:["Vegan","Meal prep","Under 400"],
   ing:["4 tbsp chia seeds","300 ml light coconut milk","1 mango, diced","Pinch of chili and lime zest"],
-  steps:["Stir chia into coconut milk; chill 3 hours.","Top with mango, chili and lime zest."]}
+  steps:["Stir chia into coconut milk; chill 3 hours.","Top with mango, chili and lime zest."]},
+ {id:"r17",title:"Spinach feta egg muffins",cat:"Breakfast",min:25,serv:3,kcal:185,p:14,c:3,f:13,tags:["Vegetarian", "Low carb", "Meal prep", "Under 400"],
+  ing:["6 eggs", "1 cup chopped spinach", "¼ cup crumbled feta", "½ red bell pepper, diced", "Salt, pepper, pinch of garlic powder"],
+  steps:["Heat oven to 375°F and grease a 6-cup muffin tin.", "Whisk eggs with seasoning; stir in spinach, pepper and feta.", "Pour into cups and bake 18–20 min until set.", "Keeps 4 days in the fridge; serving is 2 muffins."]},
+ {id:"r18",title:"Avocado egg toast",cat:"Breakfast",min:10,serv:1,kcal:380,p:19,c:27,f:22,tags:["Vegetarian", "Under 400"],
+  ing:["1 slice whole-grain sourdough", "½ ripe avocado", "2 eggs", "Chili flakes, lemon, flaky salt"],
+  steps:["Toast the bread.", "Mash avocado with lemon and salt; spread on toast.", "Fry or poach the eggs and set on top.", "Finish with chili flakes."]},
+ {id:"r19",title:"Banana peanut butter protein smoothie",cat:"Breakfast",min:5,serv:1,kcal:360,p:30,c:34,f:12,tags:["High protein", "Vegetarian", "No cook", "Under 400"],
+  ing:["1 frozen banana", "1 scoop vanilla whey protein", "1 cup unsweetened almond milk", "1 tbsp peanut butter", "Handful of ice, pinch of cinnamon"],
+  steps:["Add everything to a blender.", "Blend until smooth and thick.", "Pour and drink right away."]},
+ {id:"r20",title:"Turkey sausage breakfast burrito",cat:"Breakfast",min:15,serv:1,kcal:440,p:32,c:35,f:19,tags:["High protein", "Meal prep"],
+  ing:["1 large whole-wheat tortilla", "1 egg + 2 egg whites", "2 turkey sausage links, sliced", "2 tbsp shredded light cheddar", "¼ cup salsa", "Handful of spinach"],
+  steps:["Brown the sausage in a nonstick pan.", "Add spinach, then the eggs; scramble until just set.", "Fill the warm tortilla with eggs, cheese and salsa.", "Roll tightly; toast seam-side down 1 min."]},
+ {id:"r29",title:"Lighter chicken Caesar salad",cat:"Lunch",min:20,serv:2,kcal:365,p:48,c:16,f:12,tags:["High protein", "Low carb", "Under 400"],
+  ing:["12 oz chicken breast", "1 large head romaine, chopped", "⅓ cup 0% Greek yogurt", "2 tbsp grated parmesan", "1 tbsp olive oil, lemon, garlic, Dijon", "1 cup whole-grain croutons"],
+  steps:["Season and grill the chicken 6 min per side; slice.", "Whisk yogurt, parmesan, oil, lemon, garlic and Dijon into a dressing.", "Toss romaine with the dressing.", "Top with chicken and croutons."]}
 ];
 
-export const FILTERS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack', 'High protein', 'Vegetarian'];
+export const FILTERS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack', 'Dessert', 'High protein', 'Vegetarian'];
