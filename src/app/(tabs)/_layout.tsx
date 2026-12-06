@@ -12,7 +12,7 @@ import { haptic } from '@/lib/haptics';
 import { useStore } from '@/lib/store';
 import { Press } from '@/components/press';
 
-/** Four tabs: home, Watch (videos, or recipes), track calories, your account. */
+/** Three tabs (simplify pass 2026-12-06): Today (calories left + snap + food log), Recipes (with cooking videos), Account. */
 export default function TabsLayout() {
   const profile = useStore((s) => s.profile);
   const t = useTr();
@@ -30,16 +30,12 @@ export default function TabsLayout() {
     <View style={{ flex: 1 }}>
       <NativeTabs backgroundColor={Colors.surface} indicatorColor={Colors.surface2} labelStyle={{ selected: { color: Colors.ink } }} tintColor={Colors.accent}>
         <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Label>{t('Home')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+          <NativeTabs.Trigger.Label>{t('Today')}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={{ default: 'chart.pie', selected: 'chart.pie.fill' }} md="donut_large" />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="explore">
-          <NativeTabs.Trigger.Label>{t('Watch')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'play.rectangle', selected: 'play.rectangle.fill' }} md="smart_display" />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="today">
-          <NativeTabs.Trigger.Label>{t('Tracker')}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: 'flame', selected: 'flame.fill' }} md="local_fire_department" />
+          <NativeTabs.Trigger.Label>{t('Recipes')}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={{ default: 'fork.knife', selected: 'fork.knife' }} md="restaurant" />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="account">
           <NativeTabs.Trigger.Label>{t('Account')}</NativeTabs.Trigger.Label>
@@ -78,7 +74,7 @@ function BiteyBubble({ label }: { label: string }) {
       hitSlop={6}
       style={{
         position: 'absolute',
-        end: width / 8 - size / 2,
+        end: width / 6 - size / 2,
         bottom: insets.bottom + bar + 8,
         width: size,
         height: size,

@@ -23,19 +23,20 @@ type Where = { tab: number } | { target: string } | { bitey: true } | null;
 type Step = { route?: string; where: Where; title: string; body: string };
 
 const STEPS: Step[] = [
-  { route: '/', where: null, title: 'Welcome to Chompo', body: 'Take a quick tour of the app. It takes less than a minute.' },
+  { route: '/', where: null, title: 'Welcome to Chompo', body: "Snap your food, see your calories, hit your goal. Here's a quick tour." },
   { route: '/', where: { target: 'snap' }, title: 'Snap a meal', body: 'Take a photo of your plate and Chompo counts the calories and macros for you.' },
-  { route: '/', where: { tab: 0 }, title: 'Home', body: 'See how many calories you have left today, and meal ideas that fit.' },
-  { route: '/explore', where: { tab: 1 }, title: 'Watch', body: 'Short cooking videos and healthy recipes from the community. Save the ones you love.' },
-  { route: '/today', where: { tab: 2 }, title: 'Tracker', body: 'Your food log for the day, with calories, macros, water and your streak.' },
-  { route: '/today', where: { target: 'tools' }, title: 'Logging tools', body: 'Tap the screwdriver for every way to log a meal: photo, barcode, voice and more.' },
-  { route: '/account', where: { tab: 3 }, title: 'Account', body: 'Your profile, posts, boards and friends live here.' },
+  { route: '/', where: { tab: 0 }, title: 'Today', body: 'Calories left, your food log and your streak, all on one page.' },
+  { route: '/', where: { target: 'tools' }, title: 'Logging tools', body: 'Tap the screwdriver for every way to log a meal: photo, barcode, voice and more.' },
+  { route: '/explore', where: { tab: 1 }, title: 'Recipes', body: 'Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love.' },
+  { route: '/account', where: { tab: 2 }, title: 'Account', body: 'Your profile, friends, boards and messages live here.' },
   { route: '/account', where: { target: 'settings' }, title: 'Settings', body: 'Change your goals, units and language. You can replay this tour from Help and support.' },
   { route: '/account', where: { bitey: true }, title: 'Meet Bitey', body: 'Ask Bitey anything about food, recipes or how to use Chompo.' },
   { route: '/', where: null, title: "You're all set!", body: 'Start by snapping your next meal. Every day you log keeps your streak going.' },
 ];
 
 const SEEN = 'chompo:tour-seen';
+/** Today, Recipes, Account. */
+const TAB_COUNT = 3;
 
 type TourState = { step: number | null; rects: Record<string, () => Promise<Rect | null>>; start: () => void; stop: () => void };
 export const useTour = create<TourState>()((set) => ({
@@ -52,7 +53,8 @@ export const useTour = create<TourState>()((set) => ({
 /** Show the tutorial if this phone hasn't seen it yet. */
 export async function maybeStartTour() {
   try {
-    if (await AsyncStorage.getItem(SEEN)) return;
+    // Already seen: let a waiting Pro pop-up show (sign-up sets hold until the tour has run).
+    if (await AsyncStorage.getItem(SEEN)) { useProNudge.setState({ hold: false }); return; }
   } catch {}
   if (useTour.getState().step === null) useTour.getState().start();
 }
@@ -97,14 +99,14 @@ export function Tour() {
   // The tab bar is drawn by the phone, so its buttons are worked out from the screen size.
   const bar = Platform.OS === 'ios' ? 49 : 80;
   const tabRect = (i: number): Rect => {
-    const w = W / 4;
-    const idx = I18nManager.isRTL ? 3 - i : i;
+    const w = W / TAB_COUNT;
+    const idx = I18nManager.isRTL ? TAB_COUNT - 1 - i : i;
     return { x: idx * w + 4, y: H - insets.bottom - bar + 2, w: w - 8, h: bar - 4 };
   };
   const biteyRect = (): Rect => {
     const size = 40;
     const rtl = I18nManager.isRTL;
-    const right = W / 8 - size / 2;
+    const right = W / (TAB_COUNT * 2) - size / 2;
     return { x: rtl ? right : W - right - size, y: H - insets.bottom - bar - 8 - size, w: size, h: size };
   };
 

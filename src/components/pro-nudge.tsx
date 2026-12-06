@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useSegments } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, SlideInDown, useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
@@ -17,23 +17,23 @@ import { buy, proConfigured, restore, usePro } from '@/lib/pro';
 import { FREE_LIMITS, useStore } from '@/lib/store';
 import { errText } from '@/lib/errors';
 
-// The Chompo Pro pop-up (Aviv 2026-12-05): shows on every 3rd time the app is opened, never to Pro members,
-// never during sign-up. The close X appears after a short countdown.
-/** Show the pop-up on every Nth open. */
-export const NUDGE_EVERY = 3;
-/** Seconds before the close X can be tapped. If App Review objects, lower this (3 to 5 is common). */
-export const CLOSE_AFTER = 10;
-/** Coming back to the app after this long away counts as a new open. */
-const AWAY_MS = 10 * 60_000;
-const KEY = 'chompo:opens';
+// The Chompo Pro pop-up. Since 2026-12-06 (simplify pass) it shows once, right after sign-up (after the tutorial),
+// never to Pro members. Running out of free AI opens the full Pro page instead (snap.tsx, ai-recipe.tsx).
+// It no longer shows every 3rd open. The close X appears after a short countdown.
+/** Seconds before the close X can be tapped. */
+export const CLOSE_AFTER = 3;
+const KEY = 'chompo:pro-intro';
 
 /** Other screens (like the first-time tutorial) can set `hold: true` while they're up, and the pop-up waits. */
 export const useProNudge = create<{ due: boolean; hold: boolean }>()(() => ({ due: false, hold: false }));
 
-async function countOpen() {
-  const n = (Number(await AsyncStorage.getItem(KEY)) || 0) + 1;
-  await AsyncStorage.setItem(KEY, String(n));
-  if (n % NUDGE_EVERY === 0) useProNudge.setState({ due: true });
+/** Call once sign-up finishes. Shows the pop-up a single time, after the tutorial (which holds it while it's up). */
+export async function proAfterSignup() {
+  try {
+    if (await AsyncStorage.getItem(KEY)) return;
+    await AsyncStorage.setItem(KEY, '1');
+  } catch { return; }
+  useProNudge.setState({ due: true, hold: true });
 }
 
 const PERKS = [
@@ -52,25 +52,6 @@ export function ProNudge() {
   const signedUp = useStore((s) => !!s.profile);
   const onTabs = useSegments()[0] === '(tabs)';
   const [open, setOpen] = useState(false);
-
-  // Count this launch, but not the one where someone is still signing up (their first opens are for getting started).
-  const counted = useRef(false);
-  useEffect(() => {
-    if (counted.current) return;
-    counted.current = true;
-    if (useStore.getState().profile) countOpen().catch(() => {});
-  }, []);
-
-  // Coming back after a while counts as opening the app again.
-  useEffect(() => {
-    let away = 0;
-    const sub = AppState.addEventListener('change', (st) => {
-      if (st === 'background') away = Date.now();
-      if (st === 'active' && away && Date.now() - away > AWAY_MS && useStore.getState().profile) countOpen().catch(() => {});
-      if (st === 'active') away = 0;
-    });
-    return () => sub.remove();
-  }, []);
 
   // Pro members never see it. Wait until we know whether they're Pro and they're on a main tab.
   const waitForPro = proConfigured && !ready;

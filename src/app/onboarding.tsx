@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { proAfterSignup } from '@/components/pro-nudge';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -221,6 +222,7 @@ export default function Onboarding() {
           }
         }
         finish(profile);
+        if (!editing) proAfterSignup();
         router.replace('/');
       })}
     </Screen>
