@@ -124,7 +124,8 @@ export async function followerIds(userId: string) {
 export async function setFriend(userId: string, friendId: string, on: boolean) {
   const t = db().from('friendships');
   const { error } = on
-    ? await t.insert({ user_id: userId, friend_id: friendId })
+    // Upsert, so tapping Follow on someone you already follow (say, from another phone) isn't an error.
+    ? await t.upsert({ user_id: userId, friend_id: friendId }, { onConflict: 'user_id,friend_id', ignoreDuplicates: true })
     : await t.delete().eq('user_id', userId).eq('friend_id', friendId);
   if (error) throw new Error(error.message);
 }

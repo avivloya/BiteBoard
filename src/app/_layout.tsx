@@ -64,7 +64,8 @@ export default function RootLayout() {
         <Stack.Screen name="recipe/[id]" options={sheet} />
         <Stack.Screen name="write-recipe" options={sheet} />
         <Stack.Screen name="ai-recipe" options={sheet} />
-        <Stack.Screen name="person/[id]" options={sheet} />
+        {/* Someone's profile opens as a full page you're on, not a pop-up sheet (Aviv 2026-12-10). */}
+        <Stack.Screen name="person/[id]" />
         <Stack.Screen name="scan" options={sheet} />
         <Stack.Screen name="snap" options={sheet} />
         <Stack.Screen name="people" options={sheet} />

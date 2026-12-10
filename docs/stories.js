@@ -58,9 +58,9 @@ viewAccount=function(){let h=_acct();if(!on())return h;
     (m,av)=>`<button class="pic ${hasStory(uidUser)?"st-has "+(allSeen(uidUser)?"seen":""):""}" data-story="me" aria-label="${hasStory(uidUser)?"Your story":"Add to your story"}">${av}<i class="pic-edit">${PLUS}</i></button>`)};
 
 // ---------- someone's profile: ring on their picture ----------
-const _person=personSheet;
-personSheet=function(id){_person(id);if(!on()||!hasStory(id))return;const av=$("#layer .sheet .inner .row>.avatar");
-  if(av){const w=document.createElement("div");w.innerHTML=ring(id,"",72);const b=w.firstChild;av.replaceWith(b);b.appendChild(av)}};
+const _person=personPage;
+personPage=function(id){_person(id);if(!on()||!hasStory(id))return;const av=$("#pp .pp-pic>.avatar");
+  if(av){const w=document.createElement("div");w.innerHTML=ring(id,"",96);const b=w.firstChild;av.replaceWith(b);b.appendChild(av)}};
 
 // ---------- adding ----------
 function addStory(){
