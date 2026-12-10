@@ -580,7 +580,7 @@ document.addEventListener("click",async e=>{
   if(a==="theme"){try{localStorage.setItem("snapspoon:theme",el.dataset.v)}catch(err){}applyTheme();settingsSheet();return}
   if(a==="weight"){weightSheet();return}
   if(a==="tools"){toolsSheet();return}
-  if(a==="pro"){closeSheet();if(!isProUser())window.ChompoPro.show();return}
+  if(a==="pro"){closeSheet();if(isProUser())proStatusSheet();else window.ChompoPro.show();return}
   if(a==="tool"){const go=el.dataset.go;closeSheet();if(el.dataset.pro&&!isProUser()){window.ChompoPro.show();return}if(go==="manual")manualSheet();else if(location.hash===go)render();else location.hash=go;return}
   if(a==="vsave"){const r=PL.list[+el.dataset.i];if(!r)return;const on=toggleVideo(r);el.setAttribute("aria-pressed",on);el.innerHTML=`<span class="pl-ic">${BM(on)}</span><small>${on?"Saved":"Save"}</small>`;return}
   if(a==="vsave-reel"){const r=(UI.watchList||[]).find(x=>x.id===el.dataset.id);if(!r)return;const on=toggleVideo(r);el.textContent=on?"✓ Saved":"Save";return}
@@ -657,6 +657,13 @@ window.ChompoPro={is:isProUser,show:()=>{if(!PN.open)pnShow()}};
 const longDate=iso=>new Date(iso).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
 function freeProText(f){return f.kind==="first50"?{eyebrow:"EARLY MEMBER GIFT",title:"You're one of Chompo's first 50!",body:`As a thank-you, Chompo Pro is free for you for 3 months, until ${longDate(f.until)}.`}
   :{eyebrow:"GRAND OPENING",title:"Chompo Grand Opening 🎉",body:`To celebrate our launch, Chompo Pro is free for your first month, until ${longDate(f.until)}.`}}
+// Pro members tapping Pro in Settings see their status (2026-12-10: before this, nothing opened for them).
+function proStatusSheet(){const f=window.SnapCloud?.free,t=f?freeProText(f):null;
+  const why=isOwner()?"Your account has Chompo Pro for free as the Chompo owner.":t?`${t.body} No card needed and nothing is charged when it ends.`:"You bought Chompo Pro in the Chompo app. Manage or cancel it in your App Store or Google Play account settings.";
+  openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button>
+    <div class="pn-hero" style="margin-bottom:14px"><span class="pn-eyebrow">CHOMPO PRO</span><h2>You're Pro. Thank you!</h2><p>${esc(why)}</p></div>
+    <div class="pn-perks">${[["📸","Unlimited photo scans","No weekly limit"],["✨","Unlimited AI recipes","No weekly limit"],["🪛","Every logging tool","AI coach, live camera, voice, menu scan and more"],["🍳","Chat with Bitey","Your AI helper"]].map(([i,a,b])=>`<div class="pn-perk"><span class="pn-ic">${i}</span><div><b>${a}</b><small>${b}</small></div></div>`).join("")}</div>
+    <button class="btn primary" data-act="close" style="width:100%;justify-content:center;margin-top:16px">Done</button></div>`)}
 window.ChompoPro.freeText=()=>window.SnapCloud?.free?freeProText(window.SnapCloud.free):null;
 // Once Pro status arrives: redraw (tools lose their PRO tags, Bitey opens) and say hello to new free Pro members once.
 addEventListener("chompo:pro",()=>{render();const f=window.SnapCloud?.free;if(!f)return;const key="chompo:free-pro-seen:"+f.kind;

@@ -15,7 +15,7 @@
 <meta name="description" content="Healthy recipes, AI photo calorie estimates and a daily calorie tracker.">
 <script src="vendor/supabase-2.118.0.js"></script>
 <script src="config.js"></script>
-<script src="cloud.js"></script>
+<script src="cloud.js?v=20261210c"></script>
 <script>["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -777,7 +777,7 @@ body.in-chat main .wrap{padding-bottom:0}body.in-chat main{padding-bottom:0}body
 .vid-row .srch-vid{border-radius:14px;border:2px solid #6B4026}
 .vid-row .srch-vid img{width:100%;height:100%;object-fit:cover}
 </style>
-<link rel="stylesheet" href="extras.css">
+<link rel="stylesheet" href="extras.css?v=20261210c">
 <div id="intro" aria-hidden="true"><div class="intro-in"><svg width="96" height="96" viewBox="157 150 720 720"><defs><mask id="biteIntro" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><rect x="-2000" y="-2000" width="5000" height="5000" fill="#fff"/><circle cx="650" cy="250" r="72"/><circle cx="660" cy="345" r="60"/><circle cx="615" cy="168" r="58"/></mask></defs><g transform="rotate(35 512 512)"><g mask="url(#biteIntro)"><ellipse cx="512" cy="330" rx="165" ry="215" fill="#6b4026"/><ellipse cx="482" cy="305" rx="78" ry="118" fill="#e2ceb1" opacity=".14"/><path d="M484 520 Q512 556 540 520 L556 880 Q556 922 512 922 Q468 922 468 880 Z" fill="#6b4026"/></g></g></svg><b data-notr>Chompo</b></div></div>
 <script>/* Opening screen: the logo with the name under it, then the app fades in. */setTimeout(()=>{const i=document.getElementById("intro");if(!i)return;i.classList.add("out");setTimeout(()=>i.remove(),450)},matchMedia("(prefers-reduced-motion: reduce)").matches?500:1400)</script>
 <script src="ptr.js"></script>
@@ -1884,7 +1884,7 @@ function settingsSheet(){
     <button class="set-profile" data-act="edit-profile">${avatar(me||{name,photo:p.photo},60)}<span class="set-tx"><b>${esc(name)} ${me&&isVerified(uidUser)?vb(uidUser,null,16):""}</b><small class="note">${[handle?"@"+esc(handle):"",signed?"Synced with Google":"Saved in this browser"].filter(Boolean).join(" · ")}</small><span class="set-link">Edit profile</span></span><span class="chev">›</span></button>
     ${(()=>{const pro=!!window.ChompoPro?.is();/* Aviv 2026-12-10: buying Pro is right at the top of Settings. The pop-up shows the prices and renewal terms. */
       return (pro?"":`<button class="set-pro" data-x="pro"><small>CHOMPO PRO</small><b>Get Chompo Pro</b><span>Unlimited photo scans and AI recipes, Bitey and every logging tool. See plans and prices ›</span></button>`)
-      +setGroup("Subscription",pro?setRow("star",TINT.caramel,"Chompo Pro","",{sub:window.ChompoPro.freeText()?`${window.ChompoPro.freeText().body} Nothing is charged when it ends.`:"Unlimited scans, AI recipes, Bitey and every logging tool. Manage or cancel it in the App Store or Google Play."})
+      +setGroup("Subscription",pro?setRow("star",TINT.caramel,"Chompo Pro","",{x:"pro",sub:window.ChompoPro.freeText()?`${window.ChompoPro.freeText().body} Nothing is charged when it ends.`:"Unlimited scans, AI recipes, Bitey and every logging tool. Manage or cancel it in the App Store or Google Play."})
         :setRow("star",TINT.caramel,"Free plan","",{x:"pro",sub:"Chompo Pro is bought in the phone app, and works here once you sign in with the same account.",action:"Upgrade"}))})()}
     ${setGroup("Account",
       (cloudOn?(signed?setRow("login",TINT.brown,"Sign-in","",{value:"Google"}):setRow("login",TINT.brown,"Sign in with Google","cloud-signin",{sub:"Save your food log, boards and posts, and use AI"})):"")
@@ -2764,7 +2764,7 @@ setTimeout(markReady,4000);
   }catch(e){markReady()}
 })();
 </script>
-<script src="extras.js"></script>
+<script src="extras.js?v=20261210c"></script>
 <script src="stories.js"></script>
-<script src="tour.js"></script>
+<script src="tour.js?v=20261210c"></script>
 <script src="legal.js"></script>

@@ -183,7 +183,7 @@ export default function Settings() {
 
       <Section title="Subscription">
         <Item icon="star" tint={TINTS.caramel} title={isPro ? 'Chompo Pro' : 'Free plan'} sub={freePro ? `${freeProText(freePro).body} Nothing is charged when it ends.` : isPro ? 'Unlimited scans, AI recipes, Bitey and every logging tool' : `${aiLeft('scans')} photo scans and ${aiLeft('recipes')} AI recipes left this week`}
-          onPress={isPro ? undefined : () => router.push('/pro')} action={isPro ? undefined : 'Upgrade'} />
+          onPress={() => router.push('/pro')} action={isPro ? undefined : 'Upgrade'} />
         {isPro && !freePro && <Item icon="card" tint={TINTS.slate} title="Manage subscription" sub={Platform.OS === 'ios' ? 'Change or cancel in the App Store' : 'Change or cancel in Google Play'} onPress={() => Linking.openURL(SUBSCRIPTIONS_URL)} />}
         {proConfigured && <Item icon="restore" tint={TINTS.olive} title="Restore purchases" onPress={async () => {
           const ok = await restore().catch(() => false);
