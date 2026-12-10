@@ -1179,7 +1179,8 @@ function addComment(r,text,parent){const items=SOC.comments[ME()]||[];SOC.commen
 function delComment(id){SOC.comments[ME()]=(SOC.comments[ME()]||[]).filter(c=>c.id!==id);socSave("comments")}
 const postCard=r=>({key:pkey(r),id:r.id,byId:r.byId||uidUser||"",by:r.by||S.people[uidUser]?.handle||"",title:r.title||"",caption:r.caption||"",video:r.video||"",speed:r.speed||1,trim:r.trim||null,cuts:r.cuts||null,filter:r.filter||null,mirror:!!r.mirror,music:r.music||null,mvol:r.mvol,ovol:r.ovol,texts:r.texts||null,slides:r.slides||null});
 function sendMsg(to,text,post){if(!uidUser)return;const items=SOC.msgs[uidUser]||[];
-  SOC.msgs[uidUser]=[...items,{id:uid(),to,text:maskSwears((text||"").slice(0,1000)),post:post?postCard(post):undefined,at:Date.now()}].slice(-500);socSave("messages");socRefresh()}
+  // Keep the last 500 per conversation (not 500 in all), so a busy account like @chompo never drops older chats.
+  SOC.msgs[uidUser]=[...items.filter(m=>m.to!==to),...[...items.filter(m=>m.to===to),{id:uid(),to,text:maskSwears((text||"").slice(0,1000)),post:post?postCard(post):undefined,at:Date.now()}].slice(-500)];socSave("messages");socRefresh()}
 // A conversation is what I sent them plus what they sent me.
 const convo=other=>[...(SOC.msgs[uidUser]||[]).filter(m=>m.to===other).map(m=>({...m,from:uidUser})),...(SOC.msgs[other]||[]).filter(m=>m.to===uidUser).map(m=>({...m,from:other}))].sort((a,b)=>a.at-b.at);
 function convos(){if(!uidUser)return [];const ids=new Set([...(SOC.msgs[uidUser]||[]).map(m=>m.to),...Object.entries(SOC.msgs).filter(([u,items])=>u!==uidUser&&items.some(m=>m.to===uidUser)).map(([u])=>u)]);

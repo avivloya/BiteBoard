@@ -4,7 +4,7 @@ files = sorted(glob.glob(os.path.join(repo, 'supabase/migrations/*.sql')))
 out = ["""-- ============================================================================
 -- CHOMPO: full database setup, all in one.
 -- Paste this whole file into Supabase > SQL Editor > New query, then tap Run.
--- It runs migrations 0001 to 0019 in order. Safe to run again: running it a
+-- It runs every migration (0001 onward) in order. Safe to run again: running it a
 -- second time changes nothing and gives no errors.
 -- Made from supabase/migrations by tools/combine-migrations.py (don't edit by hand).
 -- ============================================================================
@@ -35,7 +35,7 @@ for f in files:
         s, n = t.split('.')
         return (f"do $$ begin\n  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' "
                 f"and schemaname = '{s}' and tablename = '{n}') then\n    alter publication supabase_realtime add table {t};\n  end if;\nend $$;")
-    sql = re.sub(r'alter publication supabase_realtime add table ([\w.]+);', pub, sql)
+    sql = re.sub(r'(?m)^alter publication supabase_realtime add table ([\w.]+);', pub, sql)  # skip ones already inside a check
     # starter challenges: only add once
     sql = sql.replace("""  ('10k steps a day', 'Walk 10,000 steps a day for a month.', 30, null)
 on conflict do nothing;""", """  ('10k steps a day', 'Walk 10,000 steps a day for a month.', 30, null)

@@ -42,13 +42,14 @@
 <script>
   const btn = document.getElementById('copy'), pre = document.getElementById('sql');
   const f = new URLSearchParams(location.search).get('f');
-  const ai = f === 'ai', push = f === 'push', official = f === 'official', stories = f === 'stories';
+  const ai = f === 'ai', push = f === 'push', official = f === 'official', stories = f === 'stories', welcome = f === 'welcome';
   if (stories) { document.querySelector('#sqlhelp h1').textContent = 'Chompo stories'; document.querySelector('#sqlhelp li:last-child').innerHTML = 'Tap <b>Run</b>. You should see <b>Chompo stories are on</b>.'; }
+  if (welcome) { document.querySelector('#sqlhelp h1').textContent = 'Chompo welcome message'; document.querySelector('#sqlhelp li:last-child').innerHTML = 'Tap <b>Run</b>. You should see <b>Chompo welcome message is on</b>.'; }
   if (official) { document.querySelector('#sqlhelp h1').textContent = 'Official @chompo account'; document.querySelector('#sqlhelp li:last-child').innerHTML = 'Tap <b>Run</b>. You should see <b>Official @chompo account is set</b>.'; }
   if (push) { document.querySelector('#sqlhelp h1').textContent = 'Chompo notifications'; document.querySelector('#sqlhelp li:last-child').innerHTML = 'Tap <b>Run</b>. You should see <b>Chompo notifications are on</b>.'; }
   if (ai) { document.getElementById('sqlhelp').hidden = true; document.getElementById('aihelp').hidden = false; document.title = 'Chompo AI function'; }
   const RAW = 'https://raw.githubusercontent.com/avivloya/BiteBoard/claude/expo-app/supabase/';
-  fetch(RAW + (ai ? 'functions/ai/one-file.ts' : push ? 'migrations/0020_push_webhooks.sql' : official ? 'migrations/0021_official_account.sql' : stories ? 'migrations/0022_stories.sql' : 'setup_all.sql'), { cache: 'no-store' })
+  fetch(RAW + (ai ? 'functions/ai/one-file.ts' : push ? 'migrations/0020_push_webhooks.sql' : official ? 'migrations/0021_official_account.sql' : stories ? 'migrations/0022_stories.sql' : welcome ? 'migrations/0023_welcome_dm.sql' : 'setup_all.sql'), { cache: 'no-store' })
     .then(r => r.text()).then(t => { pre.textContent = t; btn.disabled = false; btn.textContent = ai ? 'Copy AI function' : 'Copy setup SQL'; })
     .catch(() => { btn.textContent = 'Could not load. Refresh the page.'; });
   btn.onclick = async () => {
