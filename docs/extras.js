@@ -245,7 +245,7 @@ const SHOW_WRAPPED=false;
 const GROUPS=[
   ["Log faster",[["📷","Live camera","Calories as you point","live"],["🎙️","Say it","Log by voice","voice"],["🍽️","Menu scan","What fits when eating out","menu"],["🥣","Portion guide","See what a portion looks like","portions"]]],
   ["Plan and cook",[["🤖","What to eat","AI coach ideas","coach"],["🗓️","Meal plan","A week + grocery list","plan"],["🧊","Fridge scan","Recipes from what you have","fridge"],["🔗","Import recipe","From a link or TikTok","import"]]],
-  ["Progress",[["🏅","Badges and XP","Levels and streak freezes","badges"],...(SHOW_WRAPPED?[["🎁","Wrapped","Your year in food","wrapped"]]:[]),["💧","Weight progress","Watch your goal glass empty","goal"],["📊","Share stats","A card for your story","share"],["⚖️","Weight","Weigh-ins and goal date","weight"]]],
+  ["Progress",[["🏅","Badges and XP","Levels and streak freezes","badges"],...(SHOW_WRAPPED?[["🎁","Wrapped","Your year in food","wrapped"]]:[]),["⚖️","Weight progress","Watch your goal glass empty","goal"],["📊","Share stats","A card for your story","share"],["⚖️","Weight","Weigh-ins and goal date","weight"]]],
   ["Together",[["🏁","Challenges","Leaderboards with friends","challenges"],["🔴","Live classes","Cook along with chefs","classes"],["👩‍🍳","Healthy chefs","Verified creators","chefs"]]],
 ];
 const tile=([e,n,s,p])=>p==="weight"?`<button class="x-tile" data-x="weight"><span class="e">${e}</span><b>${n}</b><small>${s}</small></button>`:`<a class="x-tile" href="#more/${p}"><span class="e">${e}</span><b>${n}</b><small>${s}</small></a>`;
@@ -473,7 +473,7 @@ const SCREWDRIVER='<g transform="rotate(45 12 12)"><rect x="9.2" y="1" width="5.
 const TOOLS_BTN=`<button class="x-tools" data-x="tools" aria-label="Logging tools" title="Logging tools">${icon(SCREWDRIVER,24)}</button>`;
 // Since 2026-12-10 (Aviv) the extra tools (5th item true) are Chompo Pro, same as the app's components/log-tools.tsx.
 // Snap and Quick add stay free so everyone can log a meal. Free users see a PRO tag; tapping one opens the Pro pop-up.
-const LOG_TOOLS=[["📸","Snap a meal","Photo, then AI counts it","#snap"],["📷","Live camera","Point at food and see calories","#more/live",1],["🎙️","Say it","Tell Chompo what you ate","#more/voice",1],["✍️","Quick add","Type the food or calories","manual"],["🍽️","Menu scan","What fits when eating out","#more/menu",1],["🥣","Portion guide","See what a portion looks like","#more/portions",1],["✨","All tools","Everything else Chompo can do","#more",1]];
+const LOG_TOOLS=[["📸","Snap a meal","Photo, then AI counts it","#snap"],["📷","Live camera","Point at food and see calories","#more/live",1],["🎙️","Say it","Tell Chompo what you ate","#more/voice",1],["✍️","Quick add","Type the food or calories","manual"],["🤖","AI coach","Meal ideas for the calories you have left","#more/coach",1],["🍽️","Menu scan","What fits when eating out","#more/menu",1],["🥣","Portion guide","See what a portion looks like","#more/portions",1],["✨","All tools","Everything else Chompo can do","#more",1]];
 function toolsSheet(){openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Log a meal</h2><p class="note" style="margin:0 0 12px">Pick how you want to log it${UI.day!==todayKey()?` for ${esc(fmtDay(UI.day))}`:""}.</p>
   <div class="x-list">${LOG_TOOLS.map(([e,n,s,go,pro])=>{const lock=pro&&!isProUser();return`<button class="x-row x-toolrow" data-x="tool" data-go="${go}"${lock?' data-pro="1"':""} aria-label="${n}. ${s}${lock?". Chompo Pro":""}"><span class="x-toolemoji">${e}</span><div class="grow"><span class="x-name"><b>${n}</b>${lock?'<span class="x-pro">PRO</span>':""}</span><small class="note" style="display:block">${s}</small></div><span aria-hidden="true">›</span></button>`}).join("")}</div></div>`)}
 const _snapV=viewSnap;
@@ -486,8 +486,7 @@ viewToday=function(){
   const l=meLeft(),x=myXp(),gd=goalDate();
   const wp=weightProg(),open=`<span class="x-fold-go">Open ›</span>`;
   const cards=`<div class="x-grid x-folds" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px">
-    ${fold("coach","AI coach",l.kcal>0?`${r0(l.kcal)} kcal left`:"Goal hit",`<a class="x-fold-link" href="#more/coach"><b>${l.kcal>0?`${r0(l.kcal)} kcal left. See what fits.`:"You've hit today's calories. See light snack ideas."}</b>${open}</a>`)}
-    ${fold("weight","💧 Weight progress",wp&&wp.done>0?`${wNum(wp.done)} ${wUnit()} ${wp.losing?"lost":"gained"}`:"",`<a class="x-fold-link" href="#more/goal"><b>${gd?gd.reached?"You've reached your goal weight! 🎉":`At this pace, you'll reach your goal by ${niceDate(gd.date)}.`:"Log your weight 3 times to see when you'll reach your goal."}</b>${open}</a>`)}
+    ${fold("weight","Weight progress",wp&&wp.done>0?`${wNum(wp.done)} ${wUnit()} ${wp.losing?"lost":"gained"}`:"",`<a class="x-fold-link" href="#more/goal"><b>${gd?gd.reached?"You've reached your goal weight! 🎉":`At this pace, you'll reach your goal by ${niceDate(gd.date)}.`:"Log your weight 3 times to see when you'll reach your goal."}</b>${open}</a>`)}
     ${fold("level",`Level ${x.level}`,`${x.xp} XP · ${E.freezes} 🧊`,`<a class="x-fold-link" href="#more/badges"><div class="x-bar"><i style="width:${x.into/x.size*100}%"></i></div><small class="note num">${x.xp} XP · ${x.badges.filter(b=>b.done).length} badges</small>${open}</a>`)}</div>`;
   return h.replace('<div id="goalsBox"></div>',cards+'<div id="goalsBox"></div>');
 };

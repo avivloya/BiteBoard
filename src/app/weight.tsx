@@ -27,7 +27,7 @@ export default function WeightScreen() {
     <Screen edges={[]} bg={Colors.surface}>
       <Row style={{ justifyContent: 'space-between' }}>
         <T variant="h2">Weight</T>
-        <Press onPress={() => router.push('/weight-progress')} hitSlop={10} accessibilityRole="button"><T variant="muted">💧 See progress ›</T></Press>
+        <Press onPress={() => router.push('/weight-progress')} hitSlop={10} accessibilityRole="button"><T variant="muted">See progress ›</T></Press>
       </Row>
       <Row style={{ flexWrap: 'nowrap' }}>
         {[['Now', latest], ['Change', latest != null && start != null ? Math.round((latest - start) * 10) / 10 : undefined], ['To goal', latest != null ? Math.round((latest - goal) * 10) / 10 : undefined]].map(([l, v]) => (

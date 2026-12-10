@@ -23,7 +23,7 @@ export function ScrewdriverIcon({ size = 24, color = Colors.accentInk }: { size?
   );
 }
 
-// Since 2026-12-10 (Aviv) the extra tools are Chompo Pro. Snap, Barcode and Quick add stay free so everyone can log a meal.
+// Since 2026-12-10 (Aviv) the extra tools are Chompo Pro. The AI coach moved here from Today the same day. Snap, Barcode and Quick add stay free so everyone can log a meal.
 // Free users still see the Pro tools, with a PRO tag; tapping one opens the Pro page. Owner accounts count as Pro (lib/pro).
 type Tool = { emoji: string; name: string; sub: string; href?: Href; quickAdd?: true; pro?: true };
 const TOOLS: Tool[] = [
@@ -32,6 +32,7 @@ const TOOLS: Tool[] = [
   { emoji: '🎙️', name: 'Say it', sub: 'Tell Chompo what you ate', href: '/voice-log', pro: true },
   { emoji: '🏷️', name: 'Barcode', sub: 'Scan a packet', href: '/scan' },
   { emoji: '✍️', name: 'Quick add', sub: 'Type the food or calories', quickAdd: true },
+  { emoji: '🤖', name: 'AI coach', sub: 'Meal ideas for the calories you have left', href: '/coach', pro: true },
   { emoji: '🍽️', name: 'Menu scan', sub: 'What fits when eating out', href: '/menu', pro: true },
   { emoji: '🥣', name: 'Portion guide', sub: 'See what a portion looks like', href: '/portions', pro: true },
   { emoji: '✨', name: 'All tools', sub: 'Everything else Chompo can do', href: '/more', pro: true },

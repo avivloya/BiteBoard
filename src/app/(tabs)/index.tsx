@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import { BiteyAvatar } from '@/components/bitey-avatar';
 import { Press } from '@/components/press';
 import { RecipeCard } from '@/components/recipe-card';
 import { refreshSocial } from '@/components/social';
@@ -152,18 +151,6 @@ export default function Today() {
         </View>
       )}
 
-      {isToday && (
-        <Fold id="coach" title="AI coach" meta={`${Math.round(Math.max(0, targets.kcal - t.kcal))} kcal left`}>
-          <Pressable onPress={() => router.push('/coach')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <BiteyAvatar size={40} />
-            <View style={{ flex: 1 }}>
-              <T style={{ fontWeight: '700' }}>What should I eat next?</T>
-              <T variant="muted">Ideas that fit your {Math.round(Math.max(0, targets.kcal - t.kcal))} kcal left</T>
-            </View>
-            <T variant="muted">›</T>
-          </Pressable>
-        </Fold>
-      )}
 
       <WaterPanel glasses={water?.[day] ?? 0} onAdd={(n) => addWater(n, day)} />
 
