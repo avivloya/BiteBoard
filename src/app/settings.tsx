@@ -15,6 +15,7 @@ import { Segmented, T } from '@/components/ui';
 import { DELETE_URL, INSTAGRAM_URL, isImperial, LEGAL_URL, PRIVACY_URL, REFUND_URL, SHARE_URL, SUPPORT_EMAIL, TERMS_URL, TIKTOK_URL } from '@/constants/app';
 import { Colors, Radius, themePref } from '@/constants/theme';
 import { type SignedIn, signedIn, signOut } from '@/lib/auth';
+import { ensureAiConsent, revokeAiConsent } from '@/lib/ai';
 import { dayKey } from '@/lib/dates';
 import { useExtras } from '@/lib/extras';
 import { connectHealth, disconnectHealth, healthName, healthSupported, openHealthSettings, useHealth } from '@/lib/health';
@@ -260,6 +261,11 @@ export default function Settings() {
       </Section>
 
       <Section title="Your data">
+        <Item icon="shield" tint={TINTS.slate} title="Chompo AI" sub="Photos and text you choose go to Anthropic's Claude AI" onPress={() => Alert.alert('Chompo AI', 'When you snap a meal, describe food, ask Bitey or make an AI recipe, Chompo sends that photo or text to Anthropic (the maker of Claude) to get the answer. It is not used to train AI.', [
+          { text: 'Close', style: 'cancel' },
+          { text: 'Turn off', style: 'destructive', onPress: () => { revokeAiConsent(); } },
+          { text: 'Turn on', onPress: () => { ensureAiConsent(); } },
+        ])} />
         <Item icon="download" tint={TINTS.olive} title="Export my data" sub="Your food log, weight, recipes and boards" onPress={exportData} />
         <Item icon="erase" tint={TINTS.terracotta} title="Clear data on this phone" onPress={clearPhone} danger />
         <Item icon="trash" tint={TINTS.red} title="Delete account" sub={DELETE_URL ? 'You can also do this on our website' : undefined} onPress={removeAccount} danger last />

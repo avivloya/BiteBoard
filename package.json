@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo/ui": "~58.0.24",
+    "@expo/ui": "~58.0.29",
     "@kingstinct/react-native-healthkit": "^16.2.0",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-healthkit/core": "16.2.0",

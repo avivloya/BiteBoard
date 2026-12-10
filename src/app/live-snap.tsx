@@ -10,7 +10,7 @@ import { MealResult } from '@/components/meal-result';
 import { Screen } from '@/components/screen';
 import { Button, T } from '@/components/ui';
 import { Colors, LightColors } from '@/constants/theme';
-import { type LiveGuess, type MealEstimate, aiConfigured, estimateMeal, liveGuess } from '@/lib/ai';
+import { type LiveGuess, type MealEstimate, AiConsentError, aiConfigured, estimateMeal, liveGuess } from '@/lib/ai';
 import { haptic } from '@/lib/haptics';
 import { usePro } from '@/lib/pro';
 import { aiLeft, useStore } from '@/lib/store';
@@ -49,7 +49,10 @@ export default function LiveSnap() {
           const g = await liveGuess(pic.base64);
           setGuess((old) => { if (g.name && (!old || old.name !== g.name)) haptic.select(); return g.name ? g : null; });
         }
-      } catch {}
+      } catch (e) {
+        // Said no to Chompo AI: stop the live guesses instead of asking again every second.
+        if (e instanceof AiConsentError) setLive(false);
+      }
       working.current = false;
     }, EVERY_MS);
     return () => clearInterval(timer);

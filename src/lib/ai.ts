@@ -1,3 +1,8 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+
+import { PRIVACY_URL } from '@/constants/app';
 import { ensureSession, supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from './social';
 import type { Meal } from './types';
 
@@ -25,8 +30,49 @@ async function authHeaders(): Promise<Record<string, string>> {
   return token ? { Authorization: `Bearer ${token}`, apikey: SUPABASE_ANON_KEY } : {};
 }
 
+/** The person said no to sending things to the AI. */
+export class AiConsentError extends Error {}
+
+// App Store rule 5.1.2(i): say plainly that photos and text go to a third-party AI (Anthropic's Claude)
+// and get a clear yes before the first time. Asked once; the answer is kept on the phone.
+const AI_OK_KEY = 'chompo:ai-ok';
+let aiOk: boolean | null = null;
+let asking: Promise<boolean> | null = null;
+function askAiConsent(): Promise<boolean> {
+  return new Promise((resolve) => {
+    const show = () => Alert.alert(
+      'Use Chompo AI?',
+      'To estimate calories and write recipes, Chompo sends the photo or text you choose to Anthropic (the maker of the Claude AI) through our server. It is used only to answer you and is not used to train AI. Your name, email and weight are not sent.',
+      [
+        { text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
+        { text: 'Privacy policy', onPress: () => { WebBrowser.openBrowserAsync(PRIVACY_URL).catch(() => {}).finally(show); } },
+        { text: 'Allow', onPress: () => resolve(true) },
+      ],
+      { cancelable: false },
+    );
+    show();
+  });
+}
+export async function ensureAiConsent(): Promise<boolean> {
+  if (aiOk) return true;
+  if (aiOk === null) aiOk = (await AsyncStorage.getItem(AI_OK_KEY).catch(() => null)) === '1';
+  if (aiOk) return true;
+  asking ??= askAiConsent().then(async (yes) => {
+    asking = null;
+    if (yes) { aiOk = true; await AsyncStorage.setItem(AI_OK_KEY, '1').catch(() => {}); }
+    return yes;
+  });
+  return asking;
+}
+/** Settings can turn the AI off again. */
+export async function revokeAiConsent() {
+  aiOk = false;
+  await AsyncStorage.removeItem(AI_OK_KEY).catch(() => {});
+}
+
 async function call<T>(body: object): Promise<T> {
   if (!API_URL) throw new Error('The AI backend is not set up yet. Add EXPO_PUBLIC_AI_URL to your .env file.');
+  if (!(await ensureAiConsent())) throw new AiConsentError('Chompo AI is off. Tap Allow when asked to turn it on.');
   const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
   if (res.status === 402 && data?.limit) throw new AiLimitError(data.error ?? 'You used your free AI this week.');

@@ -18,6 +18,10 @@ const PERKS = [
   ['Support an indie app', 'Helps keep Chompo growing'],
 ];
 
+/** How often it renews, shown next to every price (Apple 3.1.2: price and length must be clear). */
+const PER: Record<string, string> = { ANNUAL: ' a year', SIX_MONTH: ' every 6 months', THREE_MONTH: ' every 3 months', TWO_MONTH: ' every 2 months', MONTHLY: ' a month', WEEKLY: ' a week', LIFETIME: ' once' };
+const per = (p: { packageType: string }) => PER[p.packageType] ?? '';
+
 export default function Pro() {
   const { isPro, packages, ready } = usePro();
   const [selected, setSelected] = useState(0);
@@ -51,7 +55,7 @@ export default function Pro() {
       </View>
 
       {!proConfigured ? (
-        <T variant="muted">Subscriptions aren't set up yet. Add the RevenueCat keys from the README.</T>
+        <T variant="muted">Chompo Pro isn't available on this phone yet. Your free photo scans and AI recipes come back every week.</T>
       ) : !ready ? (
         <ActivityIndicator color={Colors.accent} />
       ) : isPro ? null : packages.length === 0 ? (
@@ -62,10 +66,10 @@ export default function Pro() {
             <Pressable key={p.identifier} onPress={() => setSelected(i)} accessibilityRole="radio" accessibilityState={{ selected: i === selected }} accessibilityLabel={`${p.product.title || p.packageType}, ${p.product.priceString}`}
               style={{ borderWidth: 1.5, borderColor: i === selected ? Colors.accent : Colors.line, borderRadius: Radius.md, padding: 14, backgroundColor: Colors.bg }}>
               <T style={{ fontWeight: '700' }}>{p.product.title || p.packageType}</T>
-              <T variant="muted">{p.product.priceString}{p.packageType === 'ANNUAL' ? ' a year' : p.packageType === 'MONTHLY' ? ' a month' : ''}</T>
+              <T variant="muted">{p.product.priceString}{per(p)}</T>
             </Pressable>
           ))}
-          <Button title={busy ? 'Processing…' : packages[selected] ? `Subscribe · ${packages[selected].product.priceString}${packages[selected].packageType === 'ANNUAL' ? ' a year' : packages[selected].packageType === 'MONTHLY' ? ' a month' : ''}` : 'Subscribe'} kind="primary" disabled={busy} onPress={purchase} />
+          <Button title={busy ? 'Processing…' : packages[selected] ? `Subscribe · ${packages[selected].product.priceString}${per(packages[selected])}` : 'Subscribe'} kind="primary" disabled={busy} onPress={purchase} />
         </View>
       )}
       {proConfigured && (
@@ -73,7 +77,7 @@ export default function Pro() {
           try { Alert.alert((await restore()) ? 'Pro restored' : 'No Pro subscription found on this account'); } catch (e) { Alert.alert('Restore failed', errText(e, '')); }
         }} />
       )}
-      <T variant="muted" style={{ fontSize: 11 }}>You pay the price shown, charged to your App Store or Google Play account. It renews automatically at the same price unless you cancel at least 24 hours before the period ends. Cancel any time in your store account settings. No hidden fees. Refunds are handled by Apple or Google, see our refund policy.</T>
+      {proConfigured && <T variant="muted" style={{ fontSize: 11 }}>You pay the price shown, charged to your App Store or Google Play account. It renews automatically at the same price unless you cancel at least 24 hours before the period ends. Cancel any time in your store account settings. No hidden fees. Refunds are handled by Apple or Google, see our refund policy.</T>}
       <PolicyLinks />
     </Screen>
   );
