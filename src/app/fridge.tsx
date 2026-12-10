@@ -50,7 +50,7 @@ export default function Fridge() {
     <Screen edges={[]} bg={Colors.surface}>
       <T variant="h2">Cook from your fridge</T>
       <T variant="muted">Take a photo of your open fridge, pantry or the food on your counter.</T>
-      {photo && <Image source={{ uri: photo.uri }} style={{ height: 200, borderRadius: Radius.lg }} contentFit="cover" />}
+      {photo && <Image accessibilityLabel="Your fridge photo" source={{ uri: photo.uri }} style={{ height: 200, borderRadius: Radius.lg }} contentFit="cover" />}
       <Row style={{ flexWrap: 'nowrap' }}>
         <Button title={photo ? 'Retake' : 'Camera'} kind={photo ? 'secondary' : 'primary'} style={{ flex: 1 }} onPress={() => pick(true)} />
         <Button title="Library" style={{ flex: 1 }} onPress={() => pick(false)} />

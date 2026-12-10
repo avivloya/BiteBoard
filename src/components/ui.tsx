@@ -65,6 +65,19 @@ export function Chip({ label, selected, onPress, feel = 'select', style }: { lab
   );
 }
 
+/** A tick box for consents. Never pre-ticked: the person has to tap it themselves. `children` is the label (can hold links). */
+export function Check({ on, onChange, children, label }: { on: boolean; onChange: (v: boolean) => void; children: ReactNode; label: string }) {
+  return (
+    <Press onPress={() => onChange(!on)} feel="select" scale={0.98} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label}
+      style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+      <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: on ? Colors.accent : Colors.muted, backgroundColor: on ? Colors.accent : 'transparent', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+        {on && <Text style={{ color: Colors.accentInk, fontSize: 14, fontWeight: '800', lineHeight: 16 }}>✓</Text>}
+      </View>
+      <View style={{ flex: 1 }}>{children}</View>
+    </Press>
+  );
+}
+
 export function Panel({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   // On iOS 26 panels are real Liquid Glass; elsewhere a soft see-through cream.
   if (hasLiquidGlass) return <Glass strong style={[styles.panel, { backgroundColor: 'transparent' }, style ?? {}]}>{children}</Glass>;

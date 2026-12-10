@@ -12,7 +12,7 @@ import { type IconName, SettingsIcon, TINTS } from '@/components/settings-icon';
 import { Avatar, refreshSocial, Verified } from '@/components/social';
 import { replayTour } from '@/components/tour';
 import { Segmented, T } from '@/components/ui';
-import { DELETE_URL, INSTAGRAM_URL, isImperial, PRIVACY_URL, SHARE_URL, SUPPORT_EMAIL, TERMS_URL, TIKTOK_URL } from '@/constants/app';
+import { DELETE_URL, INSTAGRAM_URL, isImperial, LEGAL_URL, PRIVACY_URL, REFUND_URL, SHARE_URL, SUPPORT_EMAIL, TERMS_URL, TIKTOK_URL } from '@/constants/app';
 import { Colors, Radius, themePref } from '@/constants/theme';
 import { type SignedIn, signedIn, signOut } from '@/lib/auth';
 import { dayKey } from '@/lib/dates';
@@ -120,7 +120,7 @@ export default function Settings() {
     } },
   ]);
 
-  const removeAccount = () => Alert.alert('Delete your account?', 'This removes your recipe page, posts, videos, followers and everything on this phone. It cannot be undone.', [
+  const removeAccount = () => Alert.alert('Delete your account?', 'This permanently deletes your account, recipe page, posts, videos, comments, messages, food log and weigh-ins from Chompo and this phone. It cannot be undone. A Pro subscription is not cancelled by this: cancel it in your App Store or Google Play settings.', [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete account', style: 'destructive', onPress: async () => {
       try {
@@ -254,7 +254,9 @@ export default function Settings() {
 
       <Section title="Legal">
         <Item icon="doc" tint={TINTS.brown} title="Terms of use" onPress={() => openUrl(TERMS_URL, 'The terms of use')} />
-        <Item icon="shield" tint={TINTS.slate} title="Privacy policy" onPress={() => openUrl(PRIVACY_URL, 'The privacy policy')} last />
+        <Item icon="shield" tint={TINTS.slate} title="Privacy policy" onPress={() => openUrl(PRIVACY_URL, 'The privacy policy')} />
+        <Item icon="doc" tint={TINTS.caramel} title="Refund policy" onPress={() => openUrl(REFUND_URL, 'The refund policy')} />
+        <Item icon="doc" tint={TINTS.olive} title="Business details and licenses" onPress={() => openUrl(LEGAL_URL, 'This page')} last />
       </Section>
 
       <Section title="Your data">

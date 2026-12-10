@@ -17,7 +17,7 @@ import { aiLeft, useStore } from '@/lib/store';
 import { useShallow } from 'zustand/react/shallow';
 import { errText } from '@/lib/errors';
 
-const FIT = { great: { label: 'Great pick', color: '#5C8A4A' }, ok: { label: 'Fits with care', color: '#C08A2E' }, heavy: { label: 'Heavy', color: '#B5562C' } } as const;
+const FIT = { great: { label: 'Great pick', color: '#5C8A4A' }, ok: { label: 'Fits with care', color: '#C08A2E' }, heavy: { label: 'Heavy', color: '#8a3e1c' } } as const;
 
 /** Snap a restaurant menu and see which dishes fit your calories. */
 export default function Menu() {
@@ -54,7 +54,7 @@ export default function Menu() {
     <Screen edges={[]} bg={Colors.surface}>
       <T variant="h2">Eating out?</T>
       <T variant="muted">Snap the menu and see what fits your {Math.round(left.kcal)} kcal left.</T>
-      {photo && <Image source={{ uri: photo.uri }} style={{ height: 160, borderRadius: Radius.lg }} contentFit="cover" />}
+      {photo && <Image accessibilityLabel="Your menu photo" source={{ uri: photo.uri }} style={{ height: 160, borderRadius: Radius.lg }} contentFit="cover" />}
       <Row style={{ flexWrap: 'nowrap' }}>
         <Button title="Snap menu" kind="primary" style={{ flex: 1 }} disabled={busy || !aiConfigured} onPress={() => pick(true)} />
         <Button title="Library" style={{ flex: 1 }} disabled={busy || !aiConfigured} onPress={() => pick(false)} />

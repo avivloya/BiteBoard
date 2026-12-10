@@ -93,6 +93,29 @@
   // extras.js (the newer tools) calls the other AI modes directly, and reads the classes and chefs tables.
   Object.assign(cloud, { ai, photo64, sb, userId: () => me });
 
+  // ---------- Delete account (App Store, Google Play and privacy laws require it) ----------
+  // Removes your uploaded photos and videos, then the sign-in itself. Everything else you saved
+  // (profile, posts, comments, likes, messages, food log backup) goes with it (on delete cascade).
+  async function listAll(prefix) {
+    const out = [];
+    const { data } = await sb.storage.from("recipe-photos").list(prefix, { limit: 1000 });
+    for (const f of data || []) {
+      if (f.id === null || f.metadata == null) out.push(...(await listAll(prefix + "/" + f.name)));
+      else out.push(prefix + "/" + f.name);
+    }
+    return out;
+  }
+  cloud.deleteAccount = async () => {
+    await ready;
+    if (!me) throw new Error("Sign in first.");
+    try { const files = await listAll(me); if (files.length) await sb.storage.from("recipe-photos").remove(files); } catch (e) {}
+    const { error } = await sb.rpc("delete_my_account");
+    if (error) throw error;
+    me = null;
+    await sb.auth.signOut().catch(() => {});
+    try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+  };
+
   // ---------- Photos and videos: your own folder in the recipe-photos bucket ----------
   const assets = {
     async upload(blob) {

@@ -14,7 +14,7 @@ export const CaloriesWidget = createWidget<CaloriesProps>('ChompoToday', (p, env
   const bg = dark ? '#1E140D' : '#E2CEB1';
   const track = dark ? '#3A2A1E' : '#F3E7D6';
   const over = p.goal > 0 && p.eaten > p.goal;
-  const accent = over ? '#B5562C' : dark ? '#D9AE7E' : '#6B4026';
+  const accent = over ? '#8a3e1c' : dark ? '#D9AE7E' : '#6B4026';
   const left = Math.round(Math.abs(p.goal - p.eaten));
   const pct = p.goal > 0 ? Math.min(1, p.eaten / p.goal) : 0;
   return (
@@ -72,7 +72,7 @@ export const StreakWidget = createWidget<StreakProps>('ChompoStreak', (p, env) =
   const dark = env.colorScheme === 'dark';
   const ink = dark ? '#F3E4CE' : '#4A2E1C';
   const bg = dark ? '#1E140D' : '#E2CEB1';
-  const accent = dark ? '#E9A56B' : '#B5562C';
+  const accent = dark ? '#E9A56B' : '#8a3e1c';
   const track = dark ? '#3A2A1E' : '#F3E7D6';
   const days = p.current === 1 ? 'day' : 'days';
   const nudge = p.today ? 'Logged today ✓' : p.current > 0 ? 'Log a meal to keep it' : 'Log a meal to start';

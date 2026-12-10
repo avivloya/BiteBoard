@@ -19,9 +19,10 @@ import { errText } from '@/lib/errors';
 
 // The Chompo Pro pop-up. Since 2026-12-06 (simplify pass) it shows once, right after sign-up (after the tutorial),
 // never to Pro members. Running out of free AI opens the full Pro page instead (snap.tsx, ai-recipe.tsx).
-// It no longer shows every 3rd open. The close X appears after a short countdown.
-/** Seconds before the close X can be tapped. */
-export const CLOSE_AFTER = 3;
+// It no longer shows every 3rd open. Since 2026-12-10 (compliance pass) the close X works right away (no countdown,
+// which app stores and consumer law treat as a dark pattern), and there is a plain "Not now" button too.
+/** Seconds before the close X can be tapped. Keep at 0. */
+export const CLOSE_AFTER = 0;
 const KEY = 'chompo:pro-intro';
 
 /** Other screens (like the first-time tutorial) can set `hold: true` while they're up, and the pop-up waits. */
@@ -84,9 +85,9 @@ function ProSheet({ onClose }: { onClose: () => void }) {
     const t = setInterval(() => setLeft((s) => (s <= 1 ? (clearInterval(t), 0) : s - 1)), 1000);
     return () => clearInterval(t);
   }, []);
-  // Android's back button closes it too, once the X is there.
+  // Android's back button closes it too.
   useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (left === 0) onClose(); return true; });
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { onClose(); return true; });
     return () => sub.remove();
   }, [left, onClose]);
 
@@ -111,7 +112,7 @@ function ProSheet({ onClose }: { onClose: () => void }) {
         <View style={s.hero}>
           <View style={s.close}><CloseTimer left={left} onPress={onClose} /></View>
           <T style={s.eyebrow}>CHOMPO PRO</T>
-          <T style={s.title}>Reach your goal faster</T>
+          <T style={s.title}>Get more from Chompo</T>
           <T style={s.heroSub}>Snap every meal, get every recipe, no weekly limits.</T>
         </View>
 
@@ -144,10 +145,11 @@ function ProSheet({ onClose }: { onClose: () => void }) {
           </View>
         )}
 
-        <Button title={busy ? 'Processing…' : pkg ? `Start Pro · ${pkg.product.priceString}` : 'See Chompo Pro'} kind="primary" disabled={busy} onPress={purchase} />
+        <Button title={busy ? 'Processing…' : pkg ? `Subscribe · ${pkg.product.priceString} ${per(pkg)}` : 'See Chompo Pro'} kind="primary" disabled={busy} onPress={purchase} />
+        <Button title="Not now" kind="ghost" onPress={onClose} />
         {pkg ? (
           <>
-            <T variant="muted" style={{ fontSize: 11, textAlign: 'center' }}>Renews automatically until cancelled. Cancel any time in your App Store or Google Play settings.</T>
+            <T variant="muted" style={{ fontSize: 11, textAlign: 'center' }}>{`${pkg.product.priceString} ${per(pkg)}, charged to your App Store or Google Play account. Renews automatically at the same price unless you cancel at least 24 hours before the period ends. Cancel any time in your store settings. No other fees.`}</T>
             <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 18 }}>
               <Pressable hitSlop={8} accessibilityRole="button" onPress={async () => {
                 try { const ok = await restore(); Alert.alert(ok ? 'Pro restored' : 'No Pro subscription found on this account'); if (ok) onClose(); } catch (e) { Alert.alert('Restore failed', errText(e, '')); }

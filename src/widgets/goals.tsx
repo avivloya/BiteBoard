@@ -81,7 +81,7 @@ export const StreakWidget = createWidget<StreakProps>('ChompoStreak', (p, env) =
   const dark = env.colorScheme === 'dark';
   const ink = dark ? '#F3E4CE' : '#4A2E1C';
   const bg = dark ? '#1E140D' : '#E2CEB1';
-  const accent = dark ? '#E9A56B' : '#B5562C';
+  const accent = dark ? '#E9A56B' : '#8a3e1c';
   const days = p.current === 1 ? 'day' : 'days';
   const nudge = p.today ? 'Logged today ✓' : p.current > 0 ? 'Log a meal to keep it' : 'Log a meal to start';
   const url = widgetURL('chompo://today');

@@ -52,7 +52,7 @@ export type IconName = keyof typeof ICONS;
 
 /** Tile colors for each group, warm so they sit well on cream and on dark brown. */
 export const TINTS = {
-  brown: '#6B4026', terracotta: '#B5562C', caramel: '#B8864F', olive: '#6F7D4E',
+  brown: '#6B4026', terracotta: '#8a3e1c', caramel: '#B8864F', olive: '#6F7D4E',
   slate: '#5A6E85', rose: '#A0605A', plum: '#7A5A78', red: '#B23A2E',
 } as const;
 

@@ -32,6 +32,7 @@ export function Press({ scale = 0.96, feel = 'tap', style, onPressIn, onPressOut
   return (
     <AnimatedPressable
       disabled={disabled}
+      accessibilityRole="button"
       {...rest}
       onPressIn={(e: GestureResponderEvent) => {
         setPressed(true);

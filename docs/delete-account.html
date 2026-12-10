@@ -5,14 +5,18 @@
 <title>Delete your account · Chompo</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%236B4026'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#e2ceb1;--ink:#4a2e1c;--muted:#75563f;--surface:#f8efe2;--line:#cfb592}
+:root{--bg:#e2ceb1;--ink:#4a2e1c;--muted:#6a4c37;--surface:#f8efe2;--line:#cfb592}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:720px;margin:0 auto;padding:28px 18px 60px}
 a{color:var(--ink)}h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;margin:18px 0 4px}h2{font-size:20px;margin:30px 0 6px}
 .note{color:var(--muted);font-size:14px}.card{background:var(--surface);border-radius:16px;padding:14px 18px;margin:16px 0}
 ul{padding-left:20px}li{margin:4px 0}.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;text-decoration:none}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-size:13px}
+footer{max-width:720px;margin:0 auto;padding:0 18px 40px;font-size:14px;color:var(--muted)}footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px}footer a{color:var(--ink)}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--surface);padding:8px 12px;border-radius:10px}
 </style>
-<main>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
 <a class="brand" href="./"><svg width="26" height="26" viewBox="157 150 720 720" aria-hidden="true"><defs><mask id="b" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><rect x="-2000" y="-2000" width="5000" height="5000" fill="#fff"/><circle cx="650" cy="250" r="72"/><circle cx="660" cy="345" r="60"/><circle cx="615" cy="168" r="58"/></mask></defs><g transform="rotate(35 512 512)"><g mask="url(#b)"><ellipse cx="512" cy="330" rx="165" ry="215" fill="#6b4026"/><ellipse cx="482" cy="305" rx="78" ry="118" fill="#e2ceb1" opacity=".14"/><path d="M484 520 Q512 556 540 520 L556 880 Q556 922 512 922 Q468 922 468 880 Z" fill="#6b4026"/></g></g></svg>Chompo</a>
 <h1>Delete your Chompo account</h1>
 <p class="note">Google Play and the App Store let you delete your account from inside the app or from this page.</p>
@@ -24,6 +28,9 @@ ul{padding-left:20px}li{margin:4px 0}.brand{display:flex;align-items:center;gap:
 <li>Under <b>Your data</b>, tap <b>Delete account</b> and confirm.</li>
 </ol>
 <p>Your account is deleted right away.</p>
+
+<h2>On the website</h2>
+<p>Sign in at <a href="./">the Chompo website</a>, open Account › Settings, and under Your data tap <b>Delete account</b>. It's deleted right away.</p>
 
 <h2>Without the app</h2>
 <p id="ask">Email us from the address you signed in with (or tell us your @username) and ask us to delete your account. We'll do it within 7 days and reply when it's done.</p>
@@ -39,6 +46,10 @@ ul{padding-left:20px}li{margin:4px 0}.brand{display:flex;align-items:center;gap:
 <p>Crash reports stay, with your account removed from them. Purchase records are kept by Apple or Google as the law requires. To stop a subscription, cancel it in your App Store or Google Play settings; deleting your account doesn't cancel it.</p>
 <p class="note">See also the <a href="privacy.html">privacy policy</a>.</p>
 </main>
+<footer>
+<nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refunds.html">Refunds</a><a href="cookies.html">Cookies</a><a href="delete-account.html">Delete your account</a><a href="legal.html">Business details, services and licenses</a></nav>
+<p>Chompo · Contact: <a href="mailto:chompoapp@gmail.com">chompoapp@gmail.com</a></p>
+</footer>
 <script>
 // Fill in the support email (the same one as SUPPORT_EMAIL in src/constants/app.ts).
 const SUPPORT_EMAIL = 'chompoapp@gmail.com';

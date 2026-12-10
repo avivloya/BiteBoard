@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
 
 import { Screen } from '@/components/screen';
 import { Button, T } from '@/components/ui';
-import { PRIVACY_URL, TERMS_URL } from '@/constants/app';
+import { PRIVACY_URL, REFUND_URL, TERMS_URL } from '@/constants/app';
 import { Colors, Radius } from '@/constants/theme';
 import { buy, proConfigured, restore, usePro } from '@/lib/pro';
 import { FREE_LIMITS } from '@/lib/store';
@@ -39,7 +39,7 @@ export default function Pro() {
     <Screen edges={[]} bg={Colors.surface}>
       <View style={{ backgroundColor: Colors.accent, borderRadius: 24, padding: 24, gap: 6 }}>
         <T style={{ color: Colors.accentInk, fontSize: 13, fontWeight: '700', letterSpacing: 1 }}>CHOMPO PRO</T>
-        <T style={{ color: Colors.accentInk, fontSize: 30, fontWeight: '800', letterSpacing: -1 }}>{isPro ? "You're Pro. Thank you!" : 'Reach your goal faster'}</T>
+        <T style={{ color: Colors.accentInk, fontSize: 30, fontWeight: '800', letterSpacing: -1 }}>{isPro ? "You're Pro. Thank you!" : 'Get more from Chompo'}</T>
       </View>
       <View style={{ gap: 12 }}>
         {PERKS.map(([title, sub]) => (
@@ -59,13 +59,13 @@ export default function Pro() {
       ) : (
         <View style={{ gap: 10 }}>
           {packages.map((p, i) => (
-            <Pressable key={p.identifier} onPress={() => setSelected(i)} accessibilityState={{ selected: i === selected }}
+            <Pressable key={p.identifier} onPress={() => setSelected(i)} accessibilityRole="radio" accessibilityState={{ selected: i === selected }} accessibilityLabel={`${p.product.title || p.packageType}, ${p.product.priceString}`}
               style={{ borderWidth: 1.5, borderColor: i === selected ? Colors.accent : Colors.line, borderRadius: Radius.md, padding: 14, backgroundColor: Colors.bg }}>
               <T style={{ fontWeight: '700' }}>{p.product.title || p.packageType}</T>
               <T variant="muted">{p.product.priceString}{p.packageType === 'ANNUAL' ? ' a year' : p.packageType === 'MONTHLY' ? ' a month' : ''}</T>
             </Pressable>
           ))}
-          <Button title={busy ? 'Processing…' : 'Start Pro'} kind="primary" disabled={busy} onPress={purchase} />
+          <Button title={busy ? 'Processing…' : packages[selected] ? `Subscribe · ${packages[selected].product.priceString}${packages[selected].packageType === 'ANNUAL' ? ' a year' : packages[selected].packageType === 'MONTHLY' ? ' a month' : ''}` : 'Subscribe'} kind="primary" disabled={busy} onPress={purchase} />
         </View>
       )}
       {proConfigured && (
@@ -73,7 +73,7 @@ export default function Pro() {
           try { Alert.alert((await restore()) ? 'Pro restored' : 'No Pro subscription found on this account'); } catch (e) { Alert.alert('Restore failed', errText(e, '')); }
         }} />
       )}
-      <T variant="muted" style={{ fontSize: 11 }}>Subscriptions renew automatically until cancelled. Cancel any time in your App Store or Google Play account settings.</T>
+      <T variant="muted" style={{ fontSize: 11 }}>You pay the price shown, charged to your App Store or Google Play account. It renews automatically at the same price unless you cancel at least 24 hours before the period ends. Cancel any time in your store account settings. No hidden fees. Refunds are handled by Apple or Google, see our refund policy.</T>
       <PolicyLinks />
     </Screen>
   );
@@ -88,6 +88,9 @@ export function PolicyLinks() {
       </Pressable>
       <Pressable onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)} accessibilityRole="link" hitSlop={8}>
         <T variant="muted" style={{ fontSize: 12, textDecorationLine: 'underline' }}>Privacy policy</T>
+      </Pressable>
+      <Pressable onPress={() => WebBrowser.openBrowserAsync(REFUND_URL)} accessibilityRole="link" hitSlop={8}>
+        <T variant="muted" style={{ fontSize: 12, textDecorationLine: 'underline' }}>Refunds</T>
       </Pressable>
     </View>
   );

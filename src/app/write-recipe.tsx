@@ -101,7 +101,7 @@ export default function WriteRecipe() {
         ) : (
           <Pressable onPress={choosePhoto} accessibilityLabel={photo ? 'Change photo' : 'Add a photo'}
             style={{ width: 112, height: 190, borderRadius: Radius.md, overflow: 'hidden', backgroundColor: Colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-            {photo ? <Image source={{ uri: photo }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <T variant="muted" style={{ textAlign: 'center' }}>+ Cover photo</T>}
+            {photo ? <Image accessibilityLabel="Recipe photo" source={{ uri: photo }} style={{ width: '100%', height: '100%' }} contentFit="cover" /> : <T variant="muted" style={{ textAlign: 'center' }}>+ Cover photo</T>}
           </Pressable>
         )}
       </Row>

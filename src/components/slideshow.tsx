@@ -60,7 +60,7 @@ export function Slideshow({ slides, style, autoPlay = false, active = true, mute
           onMomentumScrollEnd={(e) => { touching.current = false; at.current = Math.round(e.nativeEvent.contentOffset.x / w); setI(at.current); }}
           renderItem={({ item }) => (
             <Pressable onPress={onPress} disabled={!onPress} style={{ width: w, height: '100%' }} accessibilityLabel="Photo">
-              <Image source={{ uri: item }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+              <Image accessibilityLabel="Photo" source={{ uri: item }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
             </Pressable>
           )} />
       )}

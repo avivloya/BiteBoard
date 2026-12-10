@@ -6,9 +6,10 @@ import { Pressable, View } from 'react-native';
 import { LangPicker } from '@/components/lang-picker';
 import { Logo } from '@/components/logo';
 import { Row, Screen } from '@/components/screen';
-import { Button, Field, Panel, Segmented, T } from '@/components/ui';
+import { Button, Check, Field, Panel, Segmented, T } from '@/components/ui';
+import * as WebBrowser from 'expo-web-browser';
 import { Colors, Radius } from '@/constants/theme';
-import { DEFAULT_UNITS } from '@/constants/app';
+import { DEFAULT_UNITS, PRIVACY_URL, TERMS_URL } from '@/constants/app';
 import { ACTIVITY, PACE, calcPlan, kgToLb, lbToKg, minHealthyKg } from '@/lib/plan';
 import { ensureSession, handleProblem, saveProfile, socialConfigured, typedHandle } from '@/lib/social';
 import { useHandleCheck } from '@/lib/use-handle-check';
@@ -31,6 +32,9 @@ export default function Onboarding() {
   const me = useSocial((s) => s.me);
   useEffect(() => { if (me && !editing) setD((x) => ({ ...x, name: x.name || me.name, handle: me.handle })); }, [me?.id]);
   const [error, setError] = useState('');
+  // Consents (never pre-ticked). Editing an existing plan already agreed to them.
+  const [agree, setAgree] = useState(editing);
+  const [healthOk, setHealthOk] = useState(editing);
   const [checking, setChecking] = useState(false);
   const imp = d.units === 'imperial';
   const handleCheck = useHandleCheck(d.handle ?? '', me?.id, me?.handle);
@@ -85,7 +89,16 @@ export default function Onboarding() {
         <T variant="muted" style={{ fontSize: 12, marginTop: -14, ...(handleCheck && { color: handleCheck.tone === 'bad' ? Colors.warn : handleCheck.tone === 'ok' ? Colors.accent : Colors.muted, fontWeight: handleCheck.tone === 'wait' ? '400' : '600' }) }}>
           {handleCheck?.text ?? '3 to 20 lowercase letters, numbers, dots or underscores. No one else can have it.'}
         </T>
-        <Field label="Email" value={d.email ?? ''} onChangeText={(email) => setD({ ...d, email })} autoComplete="email" keyboardType="email-address" autoCapitalize="none" placeholder="you@example.com" />
+        <Field label="Email (optional)" value={d.email ?? ''} onChangeText={(email) => setD({ ...d, email })} autoComplete="email" keyboardType="email-address" autoCapitalize="none" placeholder="you@example.com" />
+        <Check on={agree} onChange={setAgree} label="I'm 13 or older and agree to the Terms of use and Privacy policy">
+          <T style={{ fontSize: 14 }}>
+            {"I'm 13 or older and agree to the "}
+            <T style={{ fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' }} onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)}>Terms of use</T>
+            {' and '}
+            <T style={{ fontSize: 14, fontWeight: '700', textDecorationLine: 'underline' }} onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)}>Privacy policy</T>
+            {'.'}
+          </T>
+        </Check>
         {err}
         {socialConfigured && !editing && !me && <Button title="Already have an account? Sign in" kind="ghost" onPress={() => router.push('/sign-in')} />}
         {nav(checking ? 'Checking…' : 'Continue', async () => {
@@ -94,7 +107,8 @@ export default function Onboarding() {
           const bad = await handleProblem(d.handle ?? '', me?.id).catch(() => '');
           setChecking(false);
           if (bad) return setError(bad);
-          if (!/^\S+@\S+\.\S+$/.test(d.email ?? '')) return setError('Enter a valid email address.');
+          if (d.email?.trim() && !/^\S+@\S+\.\S+$/.test(d.email)) return setError('Enter a valid email address, or leave it empty.');
+          if (!agree) return setError('Tick the box to confirm you are 13 or older and agree to the terms.');
           next();
         })}
       </Screen>
@@ -129,15 +143,22 @@ export default function Onboarding() {
           <Field label="Height (cm)" value={cm} onChangeText={setCm} keyboardType="number-pad" placeholder="170" />
         )}
         <Field label={`Current weight (${imp ? 'lb' : 'kg'})`} value={w} onChangeText={setW} keyboardType="decimal-pad" placeholder={imp ? '180' : '82'} />
+        {!editing && (
+          <Check on={healthOk} onChange={setHealthOk} label="Chompo can use my age, gender, height, weight and food log to make my plan">
+            <T style={{ fontSize: 14 }}>Chompo can use my age, gender, height, weight and food log to make my calorie plan. They stay private to me, and I can delete them any time in Settings.</T>
+          </Check>
+        )}
         {err}
         {nav('Continue', () => {
           const a = Number(age);
           const h = imp ? (Number(ft) * 12 + (Number(inch) || 0)) * 2.54 : Number(cm);
           const kg = imp ? lbToKg(Number(w)) : Number(w);
           if (!d.sex) return setError('Choose a gender.');
+          if (a > 0 && a < 13) return setError('Sorry, Chompo is only for people 13 and older.');
           if (!(a >= 13 && a <= 100)) return setError('Enter an age between 13 and 100.');
           if (!(h >= 120 && h <= 230)) return setError('Enter your height.');
           if (!(kg >= 30 && kg <= 300)) return setError('Enter your current weight.');
+          if (!healthOk) return setError('Tick the box so Chompo can use these to make your plan.');
           setD({ ...d, age: a, heightCm: h, weightKg: kg });
           next();
         })}

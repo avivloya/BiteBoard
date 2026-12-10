@@ -19,8 +19,7 @@
 <script>["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 #intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#e2ceb1;transition:opacity .4s ease}
 #intro.out{opacity:0;pointer-events:none}
@@ -37,8 +36,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-sel
 @media (prefers-reduced-motion: reduce){.intro-in,.intro-in b{animation:none}}
 /* Layout: an app shell. Sticky header with tabs on wide screens, fixed bottom tab bar on phones. Masonry recipe feed, sheet-style detail panel. */
 :root{
-  --bg:#e2ceb1; --surface:#f8efe2; --surface-2:#eedfc9; --ink:#4a2e1c; --muted:#75563f; --line:#cfb592;
-  --accent:#6b4026; --accent-ink:#fff8ee; --leaf:#7d8a4a; --warn:#b5562c;
+  --bg:#e2ceb1; --surface:#f8efe2; --surface-2:#eedfc9; --ink:#4a2e1c; --muted:#6a4c37; --line:#cfb592;
+  --accent:#6b4026; --accent-ink:#fff8ee; --leaf:#7d8a4a; --warn:#8a3e1c;
   --protein:#6b4026; --carbs:#c9a27c; --fat:#a8735a; --fiber:#7f8a5a;
   --tile:#efe2cf; --tile-2:#dcc4a3; --plate:#fffaf2; --blob-s:34%; --blob-l:46%;
   --shadow:0 1px 2px rgba(42,29,21,.05),0 10px 30px rgba(42,29,21,.06);
@@ -333,6 +332,7 @@ table.items tfoot td{font-weight:700;border-top:2px solid var(--ink)}
 /* onboarding */
 body.ob nav.tabs,body.ob .today-pill{display:none}
 .ob-wrap{max-width:520px;margin:0 auto;display:grid;gap:22px;padding-block:8px 24px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;cursor:pointer}.consent input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}.consent a{color:var(--ink);font-weight:700}
 .ob-steps{display:flex;gap:6px}
 .ob-steps i{flex:1;height:4px;border-radius:99px;background:var(--line)}
 .ob-steps i.on{background:var(--accent)}
@@ -719,7 +719,7 @@ body.in-chat main .wrap{padding-bottom:0}body.in-chat main{padding-bottom:0}body
 .vr{display:grid;gap:10px}.vr .label{margin-top:8px}.vr-list{margin:0;padding-left:20px;display:grid;gap:6px}.vr-you{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:12px;background:var(--surface,rgba(255,255,255,.5))}
 .pl-c.reply{margin-left:40px}.pl-c-acts{display:flex;gap:14px;margin-top:2px}.pl-c-acts .linkish{font-size:12.5px;padding:0}
 .pl-replying{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;margin:0 0 6px;border-radius:10px;background:var(--surface-2);font-size:13px;color:var(--muted)}.pl-replying button{border:0;background:none;color:inherit;cursor:pointer;font-size:14px}
-.rp-list{display:grid;gap:4px}.rp-item{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}.rp-item.danger,.danger-btn{color:#b5562c}.rp-item span{color:var(--muted)}
+.rp-list{display:grid;gap:4px}.rp-item{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}.rp-item.danger,.danger-btn{color:#8a3e1c}.rp-item span{color:var(--muted)}
 .more-btn{margin-left:2px}
 .act-list{display:grid;gap:2px}.act-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 6px;border:0;border-radius:14px;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.act-row.new{background:rgba(255,255,255,.45)}.act-row>span:not(.avatar){flex:1;min-width:0;line-height:1.35}.act-row>.avatar{flex:none}.act-row q{color:var(--muted)}.act-row q::before,.act-row q::after{content:""}.act-row .btn{font-style:normal;flex:none}.act-thumb{width:42px;height:56px;border-radius:8px;object-fit:cover;flex:none}
 .notify-card{display:grid;gap:6px;margin:6px 0 14px}.notify-card .btn{justify-self:start}
@@ -1662,13 +1662,13 @@ const ACT=[["1.2","Mostly sitting","Desk job, little exercise"],["1.375","Lightl
 const PACE=[["0.25","Gentle","0.25 kg a week","About 0.5 lb a week"],["0.5","Steady","0.5 kg a week, recommended","About 1 lb a week, recommended"],["0.75","Fast","0.75 kg a week","About 1.5 lb a week"]];
 function calcPlan(d){
   const bmr=10*d.weightKg+6.25*d.heightCm-5*d.age+(d.sex==="male"?5:d.sex==="female"?-161:-78);
-  const tdee=bmr*(+d.activity);const losing=d.goalKg<d.weightKg;
+  const tdee=bmr*(+d.activity);const teen=d.age<18,losing=!teen&&d.goalKg<d.weightKg;
   const floor=d.sex==="male"?1500:d.sex==="female"?1200:1350;
   const kcal=Math.round((losing?Math.max(floor,tdee-(+d.pace)*7700/7):tdee)/10)*10;
   const p=Math.round(1.6*Math.min(d.weightKg,d.goalKg+10)),f=Math.round(kcal*.28/9),c=Math.max(50,Math.round((kcal-p*4-f*9)/4));
   const weeks=losing?Math.ceil((d.weightKg-d.goalKg)/(+d.pace)):0;
   const bmi=d.weightKg/((d.heightCm/100)**2);
-  return {kcal,p,c,f,tdee:Math.round(tdee),weeks,bmi,losing};
+  return {kcal,p,c,f,tdee:Math.round(tdee),weeks,bmi,losing,teen};
 }
 const kgToLb=k=>k*2.20462, lbToKg=l=>l/2.20462;
 function viewOnboard(){
@@ -1681,11 +1681,13 @@ function viewOnboard(){
       <label class="field">First name<input id="ob_name" autocomplete="given-name" required value="${esc(d.name||"")}" placeholder="John"></label>
       <label class="field">Username<span class="handle-in"><span>@</span><input id="ob_handle" required autocapitalize="none" autocomplete="username" spellcheck="false" pattern="[a-z0-9_.]{3,20}" value="${esc(d.handle||"")}" placeholder="john.doe"></span><small class="note" id="ob_handle_msg">3 to 20 lowercase letters, numbers, dots or underscores. No one else can have it.</small></label>
       ${window.SnapCloud?.configured?`<label class="field">Email<input id="ob_email" type="email" autocomplete="email" value="${esc(d.email||SnapCloud.email||"")}" placeholder="you@example.com"></label>
+      <label class="consent"><input type="checkbox" id="ob_agree" required ${UI.obAgree||d.agree?"checked":""}><span>I'm 13 or older and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</span></label>
       ${SnapCloud.signedIn?`<p class="note" style="margin:0">Signed in with Google${SnapCloud.email?` as ${esc(SnapCloud.email)}`:""}. Your data saves to your Chompo account.</p>`:`<div class="provider"><button type="button" class="btn" style="justify-content:center" data-act="cloud-signin">Continue with Google</button></div><div class="or">or</div>`}
       <div class="ob-actions"><button class="btn primary">${SnapCloud.signedIn?"Next":"Continue without an account"}</button></div>
       ${SnapCloud.signedIn?"":`<p class="note" style="text-align:center;margin:0">Without an account, your data stays in this browser only. You can sign in with Google later in Settings.</p>`}`
       :`<label class="field">Email<input id="ob_email" type="email" autocomplete="email" required value="${esc(d.email||"")}" placeholder="you@example.com"></label>
       <label class="field">Password<input id="ob_pw" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"><ul class="pw-rules" id="ob_pw_rules" aria-live="polite">${pwRulesHtml()}</ul></label>
+      <label class="consent"><input type="checkbox" id="ob_agree" required ${UI.obAgree||d.agree?"checked":""}><span>I'm 13 or older and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</span></label>
       <div class="ob-actions"><button class="btn primary">Create account</button></div>
       <div class="or">or</div>
       <div class="provider"><button type="button" class="btn" style="justify-content:center" data-act="ob-provider">Continue with Apple</button><button type="button" class="btn" style="justify-content:center" data-act="ob-provider">Continue with Google</button></div>
@@ -1697,11 +1699,12 @@ function viewOnboard(){
     <div><h1>About you</h1><p class="lead">This sets how many calories your body burns each day.</p></div>
     <form class="ob-form" data-form="ob-1">
       <div class="field">Gender<div class="seg" role="radiogroup">${[["female","Female"],["male","Male"],["other","Other"]].map(([v,l])=>`<label><input type="radio" name="sex" value="${v}" ${d.sex===v?"checked":""} required>${l}</label>`).join("")}</div></div>
-      <label class="field">Age<input id="ob_age" type="number" inputmode="numeric" min="16" max="100" required value="${d.age||""}" placeholder="28"></label>
+      <label class="field">Age<input id="ob_age" type="number" inputmode="numeric" min="13" max="100" required value="${d.age||""}" placeholder="28"></label>
       <div class="unit"><span class="field">Height and weight</span><div class="seg">${[["imperial","lb / ft"],["metric","kg / cm"]].map(([v,l])=>`<label><input type="radio" name="units" value="${v}" ${d.units===v?"checked":""} data-units>${l}</label>`).join("")}</div></div>
       ${imp?`<div class="two"><label class="field">Height (ft)<input id="ob_ft" type="number" min="3" max="8" required value="${ft}" placeholder="5"></label><label class="field">Height (in)<input id="ob_in" type="number" min="0" max="11" required value="${inch}" placeholder="7"></label></div>`
            :`<label class="field">Height (cm)<input id="ob_cm" type="number" min="120" max="230" required value="${d.heightCm?Math.round(d.heightCm):""}" placeholder="170"></label>`}
       <label class="field">Current weight (${imp?"lb":"kg"})<input id="ob_w" type="number" step="0.1" min="${imp?66:30}" max="${imp?660:300}" required value="${d.weightKg?(imp?kgToLb(d.weightKg):d.weightKg).toFixed(1).replace(/\.0$/,""):""}" placeholder="${imp?"180":"82"}"></label>
+      ${o.editing?"":`<label class="consent"><input type="checkbox" id="ob_health" required ${d.healthOk?"checked":""}><span>Chompo can use my age, gender, height, weight and food log to make my calorie plan. They stay private to me, and I can delete them any time in Settings.</span></label>`}
       <div class="ob-actions">${back}<button class="btn primary">Continue</button></div>
     </form></div>`;
   }
@@ -1716,7 +1719,7 @@ function viewOnboard(){
   const pl=calcPlan(d),u=v=>imp?`${r0(kgToLb(v))} lb`:`${Math.round(v*10)/10} kg`;
   const when=pl.weeks?new Date(Date.now()+pl.weeks*7*864e5).toLocaleDateString(undefined,{month:"long",year:"numeric"}):"";
   return `<div class="ob-wrap">${steps}
-    <div><h1>${esc(d.name||"Your")}${d.name?", here's":""} your plan</h1><p class="lead">${pl.losing?`From ${u(d.weightKg)} to ${u(d.goalKg)}, reaching your goal around <b>${when}</b> (${pl.weeks} weeks).`:"Your goal is at or above your current weight, so this plan keeps you steady."}</p></div>
+    <div><h1>${esc(d.name||"Your")}${d.name?", here's":""} your plan</h1><p class="lead">${pl.teen?"Because you're under 18 and still growing, Chompo won't set a calorie cut. This plan keeps you steady and healthy. Talk to a doctor or your parents before trying to lose weight.":pl.losing?`From ${u(d.weightKg)} to ${u(d.goalKg)}, reaching your goal around <b>${when}</b> (${pl.weeks} weeks).`:"Your goal is at or above your current weight, so this plan keeps you steady."}</p></div>
     <div class="plan-hero"><small>Daily calorie target</small><b class="num">${pl.kcal}</b><small>You burn about ${pl.tdee} kcal a day${pl.losing?`, so this is a ${pl.tdee-pl.kcal} kcal daily deficit`:""}.</small></div>
     <div class="plan-grid"><div><b>${pl.p}g</b><small>Protein</small></div><div><b>${pl.c}g</b><small>Carbs</small></div><div><b>${pl.f}g</b><small>Fat</small></div></div>
     <p class="note" style="margin:0">BMI ${pl.bmi.toFixed(1)}. Estimates use the Mifflin-St Jeor formula. You can change your targets any time in Settings. This isn't medical advice, so check with a doctor before a big change in diet.</p>
@@ -1844,7 +1847,7 @@ const SET_ICONS={
   download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
   erase:'<circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>',
   trash:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>'};
-const TINT={brown:"#6B4026",terracotta:"#B5562C",caramel:"#B8864F",olive:"#6F7D4E",slate:"#5A6E85",rose:"#A0605A",plum:"#7A5A78",red:"#B23A2E"};
+const TINT={brown:"#6B4026",terracotta:"#8a3e1c",caramel:"#B8864F",olive:"#6F7D4E",slate:"#5A6E85",rose:"#A0605A",plum:"#7A5A78",red:"#B23A2E"};
 const setIc=(n,t)=>`<i class="set-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SET_ICONS[n]}</svg></i>`;
 // One row. act: the data-act to run (or "" for no tap). opts: {sub, value, right, danger, x (use data-x instead), attrs}
 const setRow=(icon,tint,title,act,o={})=>{const tap=act||o.x,tag=tap?"button":"div",
@@ -1889,7 +1892,7 @@ function settingsSheet(){
       +setRow("mail",TINT.slate,"Contact support","contact-support",{sub:SUPPORT_EMAIL})
       +setRow("alert",TINT.terracotta,"Report a problem","report-problem")
       +setRow("share",TINT.olive,"Share Chompo","share-app"))}
-    ${setGroup("Legal",setRow("doc",TINT.brown,"Terms of use","open-terms")+setRow("shield",TINT.slate,"Privacy policy","open-privacy"))}
+    ${setGroup("Legal",setRow("doc",TINT.brown,"Terms of use","open-terms")+setRow("shield",TINT.slate,"Privacy policy","open-privacy")+setRow("doc",TINT.caramel,"Refund policy","open-refunds")+setRow("doc",TINT.olive,"Cookie policy","open-cookies")+setRow("doc",TINT.plum,"Business details and licenses","open-legal"))}
     ${setGroup("Your data",setRow("download",TINT.olive,"Export my data","export-data",{sub:"Your food log, weight, recipes and boards"})
       +setRow("erase",TINT.terracotta,"Clear my data","clear-data",{sub:"Food log, weight, boards and recipes",danger:true})
       +(me?setRow("trash",TINT.red,"Delete account","delete-account",{sub:"Removes your recipe page and posts too",danger:true}):""))}
@@ -2550,11 +2553,11 @@ document.addEventListener("click",e=>{
   if(a==="saved-board"){UI.savedBoard=el.dataset.id||null;const sec=$("#acctSlider section:nth-child(2)");if(sec)sec.innerHTML=savedList()}
   if(a==="units"){S.profile={...S.profile,units:el.dataset.u};saveProfile();settingsSheet();render()}
   if(a==="verify-rules"){verifySheet();return}
-  if(a==="open-privacy"||a==="open-terms"){window.open("https://avivloya.github.io/BiteBoard/"+(a==="open-privacy"?"privacy":"terms")+".html","_blank","noopener");return}
+  if(/^open-(privacy|terms|refunds|cookies|legal)$/.test(a)){window.open("https://avivloya.github.io/BiteBoard/"+a.slice(5)+".html","_blank","noopener");return}
   if(a==="notify-on"){if("Notification" in window)Notification.requestPermission().then(()=>{socSet("notify",true);render();if($("#layer").innerHTML)settingsSheet()});return}
   if(a==="blocked-list"){openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:22px">Blocked accounts</h2>${S.blocked.length?S.blocked.map(id=>`<div class="person"><span class="person-main">${avatar(S.people[id]||{})}<span><b>@${esc(S.people[id]?.handle||"someone")}</b></span></span><button class="btn sm" data-unblock-list="${esc(id)}">Unblock</button></div>`).join(""):`<p class="note">You haven't blocked anyone.</p>`}</div>`);return}
   if(a==="notify-off"){socSet("notify",!socGet("notify",true));settingsSheet();return}
-  if(a==="cloud-signin"){toast("Opening Google…");if(UI.ob){const d=UI.ob.d;for(const k of ["name","handle","email"]){const v=$("#ob_"+k)?.value?.trim();if(v)d[k]=k==="handle"?v.replace(/^@/,""):v}try{sessionStorage.setItem("chompo:ob",JSON.stringify(d))}catch(e){}}window.SnapCloud?.signIn();return}
+  if(a==="cloud-signin"){if(UI.ob&&$("#ob_agree")&&!$("#ob_agree").checked){toast("Tick the box to confirm you're 13 or older and agree to the terms first.");$("#ob_agree").focus();return}if(UI.ob)UI.ob.d.agree=true;toast("Opening Google…");if(UI.ob){const d=UI.ob.d;for(const k of ["name","handle","email"]){const v=$("#ob_"+k)?.value?.trim();if(v)d[k]=k==="handle"?v.replace(/^@/,""):v}try{sessionStorage.setItem("chompo:ob",JSON.stringify(d))}catch(e){}}window.SnapCloud?.signIn();return}
   if(a==="cloud-signout"){window.SnapCloud?.signOut();return}
   if(a==="open-tiktok"){window.open("https://www.tiktok.com/@chompoapp","_blank","noopener");return}
   if(a==="open-instagram"){window.open("https://www.instagram.com/chompoapp","_blank","noopener");return}
@@ -2567,8 +2570,8 @@ document.addEventListener("click",e=>{
   if(a==="share-app"){const t="I'm using Chompo to cook healthy and track calories.";if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard?.writeText(t);toast("Copied to share")}}
   if(a==="clear-data")openSheet(`<div class="inner"><h2 style="font-size:22px">Clear your data?</h2><p class="note">Your food log, weight, boards and recipes are erased. This can't be undone.</p><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="clear-data-yes">Clear</button></div></div>`);
   if(a==="clear-data-yes"){Object.keys(S.days).forEach(k=>{S.days[k]=[];saveDay(k)});S.mine=[];saveMine();S.boards=[];saveBoards();S.photos={};savePhotos();S.weights={};if(typeof saveWeights==="function")saveWeights();closeSheet();render();toast("Your data was cleared")}
-  if(a==="delete-account")openSheet(`<div class="inner"><h2 style="font-size:22px">Delete your account?</h2><p class="note">This removes your recipe page, posts and videos, and clears your data. It can't be undone.</p><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="delete-account-yes">Delete account</button></div></div>`);
-  if(a==="delete-account-yes"){S.mine=[];saveMine();try{db?.doc("profiles/"+uidUser).delete?.()?.catch?.(()=>{})}catch(e){}delete S.people[uidUser];closeSheet();render();toast("Your account was deleted")}
+  if(a==="delete-account")openSheet(`<div class="inner"><h2 style="font-size:22px">Delete your account?</h2><p class="note">This permanently deletes your account, recipe page, posts, videos, comments, likes, messages, food log and weigh-ins from Chompo's servers. It can't be undone. A Pro subscription isn't cancelled by this: cancel it in your App Store or Google Play settings.</p><div class="row"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="delete-account-yes">Delete account</button></div></div>`);
+  if(a==="delete-account-yes"){if(window.SnapCloud?.deleteAccount&&SnapCloud.signedIn){toast("Deleting your account…");SnapCloud.deleteAccount().then(()=>{closeSheet();toast("Your Chompo account and everything in it were deleted.");setTimeout(()=>location.href=location.pathname,1800)}).catch(err=>toast("Couldn't delete your account. Try again, or email "+SUPPORT_EMAIL+"."));return}S.mine=[];saveMine();try{db?.doc("profiles/"+uidUser).delete?.()?.catch?.(()=>{})}catch(e){}delete S.people[uidUser];closeSheet();render();toast("Your account was deleted")}
   if(a==="add-menu")openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Add a recipe</h2>
     <button class="btn primary" data-act="film-post">Film a post</button><button class="btn" data-act="write-recipe">Write a recipe</button><button class="btn" data-act="ai-recipe">Create one with AI</button></div>`);
   if(a==="go-board"){UI.board=el.dataset.id;location.hash="#account";render();return}
@@ -2578,7 +2581,7 @@ document.addEventListener("click",e=>{
   if(a==="toggle-share"){const r=S.mine.find(x=>x.id===el.dataset.id);if(r){r.shared=!r.shared;if(r.shared)r.posted=Date.now();S.mine=[...S.mine];saveMine();publishProfile();recipeSheet(r.id);render();toast(r.shared?"Posted to For you":"Taken down from For you")}}
   if(a==="ob-back"){UI.ob.step--;render();scrollTo(0,0)}
   if(a==="ob-cancel"){UI.ob=null;render()}
-  if(a==="ob-provider"){const d=UI.ob.d;d.name=d.name||$("#ob_name").value.trim();UI.ob.step=1;render();scrollTo(0,0)}
+  if(a==="ob-provider"){if($("#ob_agree")&&!$("#ob_agree").checked){toast("Tick the box to confirm you're 13 or older and agree to the terms first.");$("#ob_agree").focus();return}const d=UI.ob.d;d.name=d.name||$("#ob_name").value.trim();UI.ob.step=1;render();scrollTo(0,0)}
   if(a==="ob-finish"){const d=UI.ob.d,pl=calcPlan(d);S.profile={...d,updated:Date.now()};S.settings={kcal:pl.kcal,p:pl.p,c:pl.c,f:pl.f};saveProfile();saveSettings();
     // Signed in: the username becomes your public recipe page right away.
     if(S.mode==="db"&&!S.people[uidUser]&&d.handle&&!handleProblem(d.handle)){S.people[uidUser]={handle:d.handle,name:d.name||d.handle,bio:"",photo:null};followOfficial();publishProfile()}
@@ -2666,8 +2669,8 @@ document.addEventListener("submit",e=>{
       finish()};
     if((file&&assets)||vid||slides?.some(x=>typeof x!=="string")){toast(vid?"Saving video…":slides?"Uploading photos…":"Uploading photo…");up()}else finish();return}
   if(f==="ob-0"){const h=$("#ob_handle").value.trim().replace(/^@/,"").toLowerCase();const bad=handleProblem(h);if(bad){$("#ob_handle_msg").textContent=bad;$("#ob_handle_msg").classList.add("bad");$("#ob_handle").focus();return}
-    const pw=$("#ob_pw");if(pw&&pwProblem(pw.value)){toast(pwProblem(pw.value));pw.focus();return}UI.ob.d.handle=h;UI.ob.d.name=$("#ob_name").value.trim();UI.ob.d.email=$("#ob_email").value.trim();UI.ob.step=1;render();scrollTo(0,0);return}
-  if(f==="ob-1"){readOb1(true);UI.ob.step=2;render();scrollTo(0,0);return}
+    const pw=$("#ob_pw");if(pw&&pwProblem(pw.value)){toast(pwProblem(pw.value));pw.focus();return}UI.ob.d.handle=h;UI.ob.d.name=$("#ob_name").value.trim();UI.ob.d.email=$("#ob_email").value.trim();UI.obAgree=true;UI.ob.step=1;render();scrollTo(0,0);return}
+  if(f==="ob-1"){const ag=+$("#ob_age")?.value;if(ag&&ag<13){toast("Sorry, Chompo is only for people 13 and older.");return}if($("#ob_health"))UI.ob.d.healthOk=$("#ob_health").checked;readOb1(true);UI.ob.step=2;render();scrollTo(0,0);return}
   if(f==="ob-2"){readOb2(true);UI.ob.step=3;render();scrollTo(0,0);return}
   if(f==="new-board"||f==="new-board-save"){const name=$("#nbName").value.trim();if(!name)return;const b={id:"b"+uid(),name,ids:f==="new-board-save"?[e.target.dataset.id]:[]};S.boards=[...S.boards,b];saveBoards();
     if(f==="new-board-save"){saveSheet(e.target.dataset.id);toast(`Saved to ${name}`)}else{closeSheet();UI.board=b.id;location.hash="#account"}render()}
@@ -2722,3 +2725,4 @@ setTimeout(markReady,4000);
 <script src="extras.js"></script>
 <script src="stories.js"></script>
 <script src="tour.js"></script>
+<script src="legal.js"></script>

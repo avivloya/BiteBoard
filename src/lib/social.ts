@@ -235,8 +235,18 @@ export async function setShared(userId: string, recipe: Recipe, on: boolean, loc
 /** Deletes your profile, posts, follows, uploaded photos and videos, and the sign-in itself. */
 export async function deleteAccount(userId: string) {
   const client = db();
-  const { data: files } = await client.storage.from(BUCKET).list(userId, { limit: 1000 });
-  if (files?.length) await client.storage.from(BUCKET).remove(files.map((f) => `${userId}/${f.name}`));
+  // Your folder, plus anything the website put in a subfolder (like {id}/web/).
+  const listAll = async (prefix: string): Promise<string[]> => {
+    const { data } = await client.storage.from(BUCKET).list(prefix, { limit: 1000 });
+    const out: string[] = [];
+    for (const f of data ?? []) {
+      if (f.id === null || f.metadata == null) out.push(...(await listAll(`${prefix}/${f.name}`)));
+      else out.push(`${prefix}/${f.name}`);
+    }
+    return out;
+  };
+  const files = await listAll(userId).catch(() => [] as string[]);
+  if (files.length) await client.storage.from(BUCKET).remove(files);
   // Deleting the profile also removes its posts and follows (on delete cascade).
   const { error } = await client.from('profiles').delete().eq('id', userId);
   if (error) throw new Error(error.message);

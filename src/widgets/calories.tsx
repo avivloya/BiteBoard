@@ -13,7 +13,7 @@ export const CaloriesWidget = createWidget<CaloriesProps>('ChompoToday', (p, env
   const over = p.goal > 0 && p.eaten > p.goal;
   const ink = env.colorScheme === 'dark' ? '#F3E4CE' : '#4A2E1C';
   const bg = env.colorScheme === 'dark' ? '#1E140D' : '#E2CEB1';
-  const accent = over ? '#B5562C' : env.colorScheme === 'dark' ? '#D9AE7E' : '#6B4026';
+  const accent = over ? '#8a3e1c' : env.colorScheme === 'dark' ? '#D9AE7E' : '#6B4026';
   const left = Math.round(Math.abs(p.goal - p.eaten));
   const fam = env.widgetFamily;
 
@@ -82,13 +82,13 @@ export const CaloriesActivity = createLiveActivity<CaloriesProps>('ChompoLive', 
   return {
     banner: (
       <HStack modifiers={[padding({ all: 14 })]}>
-        <Image systemName="flame.fill" color={over ? '#B5562C' : '#6B4026'} />
+        <Image systemName="flame.fill" color={over ? '#8a3e1c' : '#6B4026'} />
         <VStack alignment="leading">
           <Text modifiers={[font({ weight: 'bold', size: 20, design: 'rounded' })]}>{label}</Text>
           <Text modifiers={[font({ size: 13 })]}>{`${Math.round(p.eaten)} of ${Math.round(p.goal)} kcal · 🔥 ${p.streak} day streak`}</Text>
         </VStack>
         <Spacer />
-        <Gauge value={Math.min(p.eaten, p.goal || 1)} min={0} max={p.goal || 1} modifiers={[gaugeStyle('circularCapacity'), tint(over ? '#B5562C' : '#6B4026')]} />
+        <Gauge value={Math.min(p.eaten, p.goal || 1)} min={0} max={p.goal || 1} modifiers={[gaugeStyle('circularCapacity'), tint(over ? '#8a3e1c' : '#6B4026')]} />
       </HStack>
     ),
     bannerSmall: <Text modifiers={[font({ weight: 'bold', size: 14 })]}>{label}</Text>,

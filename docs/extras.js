@@ -215,7 +215,7 @@ async function shareCard(kind){
   const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   try{await document.fonts?.ready}catch(e){}
   g.fillStyle="#E2CEB1";g.fillRect(0,0,W,H);g.fillStyle="#F8EFE2";g.beginPath();g.roundRect?g.roundRect(70,230,W-140,H-400,48):g.rect(70,230,W-140,H-400);g.fill();
-  const ink="#4A2E1C",muted="#75563F",acc="#6B4026",font=(w,s)=>`${w} ${s}px Urbanist, Manrope, system-ui, sans-serif`;
+  const ink="#4A2E1C",muted="#6a4c37",acc="#6B4026",font=(w,s)=>`${w} ${s}px Urbanist, Manrope, system-ui, sans-serif`;
   g.fillStyle=ink;g.font=font(800,64);g.fillText("Chompo",90,150);
   const st=streakInfo(),xp=myXp(),wk=recapSince(shiftDay(todayKey(),-6)),yr=kind==="wrapped"?recapSince(`${new Date().getFullYear()}-01-01`):null;
   const rows=yr?[["Days logged",yr.days],["Meals",yr.meals],["Days on target",yr.onTarget],["Best streak",`${st.best} days`]]
@@ -642,10 +642,10 @@ document.addEventListener("submit",async e=>{
 
 
 // ---------- Chompo Pro pop-up: shown once right after sign-up (after the tutorial), and when the free AI limit is hit ----------
-// (2026-12-06, simplify pass: no longer every 3rd open; the X unlocks after a short countdown.)
+// (2026-12-06, simplify pass: no longer every 3rd open. 2026-12-10 compliance pass: the X works right away, no countdown, plus a Not now button.)
 // Same as the phone app's components/pro-nudge.tsx. The website can't take payments (Pro is bought through the App Store
 // or Google Play), so the button sends people to the app. Set PRO_APP_URL once the store page is live.
-const CLOSE_AFTER=3,PRO_APP_URL="";
+const PRO_APP_URL="";
 // Chompo's owner accounts always have Pro (Aviv 2026-12-05); same list as src/lib/pro.ts and the AI server, which enforces it.
 const OWNER_IDS=new Set(["33217767-61eb-4acd-a939-7a09b9226e0a"]);const isOwner=()=>{try{return OWNER_IDS.has(uidUser)}catch(e){return false}};
 window.ChompoProNudge=window.ChompoProNudge||{hold:false};// the first-time tutorial can set hold while it's showing
@@ -660,25 +660,24 @@ function pnTry(){if(!PN.due||PN.open||isOwner())return;
   const busy=window.ChompoProNudge.hold||tourDue||!S.profile||UI.ob||$("#layer")?.innerHTML||document.body.classList.contains("cam-open")||route()==="more"&&parts()[0]==="pro"||document.hidden;
   if(busy){setTimeout(pnTry,2500);return}
   setTimeout(()=>{if(!PN.open&&!window.ChompoProNudge.hold&&!$("#layer")?.innerHTML&&!UI.ob&&!document.body.classList.contains("cam-open")){PN.due=false;pnShow()}else pnTry()},1800)}
-function pnShow(){PN.open=true;const C=2*Math.PI*15.5;
+function pnShow(){PN.open=true;
   const el=document.createElement("div");el.className="pn-scrim";el.id="pn";
   el.innerHTML=`<div class="pn-sheet" role="dialog" aria-modal="true" aria-labelledby="pnT">
-    <div class="pn-hero"><button class="pn-x" type="button" disabled aria-label="You can close this in ${CLOSE_AFTER} seconds"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" class="pn-track"/><circle cx="17" cy="17" r="15.5" class="pn-arc" style="stroke-dasharray:${C};animation-duration:${CLOSE_AFTER}s;--c:${C}"/></svg><span class="pn-n">${CLOSE_AFTER}</span></button>
-      <span class="pn-eyebrow">CHOMPO PRO</span><h2 id="pnT">Reach your goal faster</h2><p>Snap every meal, get every recipe, no weekly limits.</p></div>
+    <div class="pn-hero"><button class="pn-x ready" type="button" aria-label="Close"><span class="pn-n">✕</span></button>
+      <span class="pn-eyebrow">CHOMPO PRO</span><h2 id="pnT">Get more from Chompo</h2><p>Snap every meal, get every recipe, no weekly limits.</p></div>
     <div class="pn-perks">${[["📸","Unlimited photo scans","Free plan: 3 a week"],["✨","Unlimited AI recipes","Free plan: 3 a week"],["📈","Full weight trends","Your whole history and goal chart"],["💛","Support an indie app","Helps keep Chompo growing"]].map(([i,t,s])=>`<div class="pn-perk"><span class="pn-ic">${i}</span><div><b>${t}</b><small>${s}</small></div></div>`).join("")}</div>
     <div class="pn-plans" role="radiogroup"><button type="button" class="pn-plan" role="radio" aria-checked="true" data-pn="plan"><span class="pn-badge">Save 50%</span><b>Yearly</b><strong>$29.99</strong><small>a year</small></button><button type="button" class="pn-plan" role="radio" aria-checked="false" data-pn="plan"><b>Monthly</b><strong>$4.99</strong><small>a month</small></button></div>
-    <button type="button" class="btn primary pn-go" data-pn="go">Get Chompo Pro</button>
-    <p class="pn-fine">Chompo Pro is bought in the Chompo app on iPhone or Android, and works here once you sign in with the same account. Renews automatically until cancelled.</p>
-    <div class="pn-links"><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
+    <button type="button" class="btn primary pn-go" data-pn="go">Get Chompo Pro</button><button type="button" class="btn pn-later" data-pn="later" style="justify-content:center;background:none;border:0;box-shadow:none">Not now</button>
+    <p class="pn-fine">Prices in US dollars; your App Store or Google Play price may differ by country and include local tax. Chompo Pro is bought in the Chompo app on iPhone or Android and works here once you sign in with the same account. It renews automatically at the same price unless you cancel at least 24 hours before the period ends. No other fees.</p>
+    <div class="pn-links"><a href="terms.html" target="_blank" rel="noopener">Terms of use</a><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a><a href="refunds.html" target="_blank" rel="noopener">Refunds</a></div>
   </div>`;
   document.body.appendChild(el);document.body.classList.add("pn-on");
-  let left=CLOSE_AFTER;const x=el.querySelector(".pn-x"),num=el.querySelector(".pn-n");
-  const t=setInterval(()=>{left--;if(left>0){num.textContent=left;x.setAttribute("aria-label",`You can close this in ${left} seconds`);return}
-    clearInterval(t);x.disabled=false;x.classList.add("ready");x.setAttribute("aria-label","Close");num.textContent="✕";x.focus()},1000);
-  const close=()=>{if(x.disabled)return;el.classList.add("out");document.body.classList.remove("pn-on");setTimeout(()=>{el.remove();PN.open=false},220)};
+  const x=el.querySelector(".pn-x");setTimeout(()=>x.focus(),50);
+  const close=()=>{el.classList.add("out");document.body.classList.remove("pn-on");setTimeout(()=>{el.remove();PN.open=false},220)};
   x.addEventListener("click",close);
   el.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
   el.addEventListener("click",e=>{const b=e.target.closest("[data-pn]");if(!b)return;
+    if(b.dataset.pn==="later"){close();return}
     if(b.dataset.pn==="plan"){el.querySelectorAll(".pn-plan").forEach(p=>p.setAttribute("aria-checked",String(p===b)));buzz()}
     if(b.dataset.pn==="go"){buzz();if(PRO_APP_URL)window.open(PRO_APP_URL,"_blank","noopener");else toast("Chompo Pro is coming soon to the App Store and Google Play.")}});
 }
