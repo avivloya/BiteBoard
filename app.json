@@ -213,6 +213,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "chompoapp",
+    "extra": {
+      "eas": {
+        "projectId": "fbedc987-9eb2-4998-88a6-48dd9866fdd0"
+      }
     }
   }
 }
