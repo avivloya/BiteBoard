@@ -129,6 +129,14 @@
     }
     return out;
   }
+  // @chompo only: send one update to everyone's Inbox (database function chompo_broadcast, migration 0026).
+  cloud.broadcast = async (text) => {
+    await ready;
+    if (!me) throw new Error("Sign in first.");
+    const { data, error } = await sb.rpc("chompo_broadcast", { msg: text });
+    if (error) throw new Error(error.message);
+    return data;
+  };
   cloud.deleteAccount = async () => {
     await ready;
     if (!me) throw new Error("Sign in first.");

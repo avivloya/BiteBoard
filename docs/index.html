@@ -15,7 +15,7 @@
 <meta name="description" content="Healthy recipes, AI photo calorie estimates and a daily calorie tracker.">
 <script src="vendor/supabase-2.118.0.js"></script>
 <script src="config.js"></script>
-<script src="cloud.js?v=20261210d"></script>
+<script src="cloud.js?v=20261210e"></script>
 <script>["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1358,6 +1358,15 @@ document.addEventListener("submit",e=>{const f=e.target.closest("[data-pl-form],
 },true);
 
 // ---------- inbox ----------
+const CHOMPO_ID="33217767-61eb-4acd-a939-7a09b9226e0a";
+// @chompo only: write an update that goes to everyone's Inbox (no phone buzz; one a day, checked by the database).
+document.addEventListener("click",e=>{
+  if(e.target.closest('[data-act="chompo-update"]')){openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h3>Send an update to everyone</h3><p class="note">It shows up in everyone's Inbox from @chompo, starting with 📣. It doesn't buzz phones. You can send one a day. Keep it friendly, and no weight-loss promises.</p><textarea id="updText" maxlength="900" rows="5" style="width:100%;box-sizing:border-box" placeholder="New in Chompo: …"></textarea><button class="btn primary" data-act="chompo-update-send" style="width:100%;margin-top:10px">Send to everyone</button></div>`);return}
+  const b=e.target.closest('[data-act="chompo-update-send"]');if(!b)return;
+  const t=($("#updText")?.value||"").trim();if(t.length<5){toast("Write the update first.");return}
+  b.disabled=true;b.textContent="Sending…";
+  window.SnapCloud.broadcast(t).then(r=>{closeSheet();toast(r||"Update sent.")}).catch(err=>{b.disabled=false;b.textContent="Send to everyone";toast(err.message||"That didn't send. Try again.")});
+});
 function viewInbox(){
   const back=`<a class="btn ghost sm back" href="#account">← Account</a>`;
   const biteyRow=`<button class="dm-row bitey-row" data-chat="bitey">${BITEY_AVATAR}<span><b>Bitey</b><small>${esc(biteyChat().slice(-1)[0]?.text||"Your Chompo helper. Ask me anything about the app.")}</small></span></button>`;
@@ -1366,11 +1375,13 @@ function viewInbox(){
   if(UI.chat&&S.people[UI.chat]){const id=UI.chat,p=S.people[id],c=convo(id);markRead(id);
     return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm back" data-act="chat-back">←</button><button class="person-main" data-person="${esc(id)}">${avatar(p,36)}<span><b>${esc(p.name||p.handle)}${vb(id,p.handle)}</b><small>@${esc(p.handle)}</small></span></button></div>
       <div class="chat-list" id="chatList">${c.length?c.map(m=>`<div class="bubble ${m.from===uidUser?"me":""}">${m.post?`<button class="dm-post" data-dm-post="${esc(m.id)}" data-from="${esc(m.from)}">${m.post.video?`<video src="${esc(m.post.video)}" muted playsinline preload="metadata" ${vFilter(m.post.filter,m.post.mirror)}></video>`:m.post.slides?.length?`<img src="${esc(m.post.slides[0])}" alt="">`:""}<span><b>@${esc(m.post.by)}</b>${esc(m.post.title||m.post.caption||"Cooking video")}</span></button>`:""}${m.text?`<p>${esc(m.text)}</p>`:""}<small>${ago(m.at)}</small></div>`).join(""):`<p class="note" style="text-align:center">Say hi to @${esc(p.handle)}.</p>`}</div>
+      ${id===CHOMPO_ID?`<p class="note" style="text-align:center;font-size:12px;margin:0 0 6px">Bitey, Chompo's AI helper, answers messages here, so what you write is sent to our AI provider to reply. The Chompo team reads these chats too.</p>`:""}
       <form class="pl-say" data-dm-form="${esc(id)}"><input id="dmSay" maxlength="1000" placeholder="Message…" autocomplete="off"><button class="btn primary sm">Send</button></form>
       <p class="note" style="text-align:center;font-size:12px">In this preview, messages aren't private. In the Chompo app only you and @${esc(p.handle)} can read them.</p></div>`}
   // People you follow get a row right away, before anyone sends a message, newest follow or message first.
   const cs=convos(),fa=socGet("follow-at",{}),rows=[...cs.map(c=>({...c,t:c.last.at})),...S.friends.filter(id=>S.people[id]&&!isBlocked(id)&&!cs.some(c=>c.id===id)).map(id=>({id,last:null,t:fa[id]||0}))].sort((a,b)=>b.t-a.t);
-  return `<div class="inbox">${back}<h1>Inbox</h1><div class="dm-list">${biteyRow}</div>
+  const updRow=uidUser===CHOMPO_ID?`<button class="dm-row" data-act="chompo-update"><span style="font-size:30px;width:48px;text-align:center">📣</span><span><b>Send an update to everyone</b><small>One message to every Chompo Inbox, up to once a day</small></span></button>`:"";
+  return `<div class="inbox">${back}<h1>Inbox</h1><div class="dm-list">${biteyRow}${updRow}</div>
     ${rows.length?`<div class="dm-list">${rows.map(({id,last})=>{const p=S.people[id],n=last?unread(id):0;return `<button class="dm-row ${n?"new":""}" data-chat="${esc(id)}">${avatar(p,48)}<span><b>${esc(p.name||p.handle)}${vb(id,p.handle)}</b><small>${last?`${last.from===uidUser?"You: ":""}${esc(last.text||"Sent a video")} · ${ago(last.at)}`:"Say hi 👋"}</small></span>${n?`<i class="dm-dot">${n}</i>`:""}</button>`}).join("")}</div>`:`<div class="empty"><h3>No messages yet</h3>Follow people and they show up here, so you can message them.</div>`}</div>`;
 }
 document.addEventListener("click",e=>{const c=e.target.closest("[data-chat]");if(c){UI.chat=c.dataset.chat;if(route()!=="inbox")location.hash="#inbox";else render();if(UI.chat==="bitey")setTimeout(()=>{const l=$("#chatList");if(l)l.scrollTop=l.scrollHeight},0);return}

@@ -16,6 +16,9 @@ import { useSocial } from '@/lib/social-store';
 import type { Recipe } from '@/lib/types';
 import { errText } from '@/lib/errors';
 
+/** The official @chompo account. Bitey (AI) answers messages sent to it (supabase/functions/chompo-dm). */
+const CHOMPO_ID = '33217767-61eb-4acd-a939-7a09b9226e0a';
+
 /** A private chat with one person. Videos they send show up as small cards you can tap to watch. */
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -79,6 +82,11 @@ export default function Chat() {
               </View>
             );
           }} />
+        {id === CHOMPO_ID && (
+          <T variant="muted" style={{ fontSize: 12, textAlign: 'center', paddingHorizontal: 24, paddingBottom: 6 }}>
+            {tr("Bitey, Chompo's AI helper, answers messages here, so what you write is sent to our AI provider to reply. The Chompo team reads these chats too.")}
+          </T>
+        )}
         <Row style={{ paddingHorizontal: 16, paddingBottom: 8, flexWrap: 'nowrap' }}>
           <TextInput value={text} onChangeText={setText} placeholder={tr("Message…")} placeholderTextColor={Colors.muted} maxLength={1000} onSubmitEditing={send} returnKeyType="send" style={s.input} />
           <Button title="Send" kind="primary" disabled={!text.trim()} onPress={send} />

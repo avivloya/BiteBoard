@@ -33,6 +33,9 @@ jobs:
         run: supabase functions deploy ai --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
       - name: Deploy notify
         run: supabase functions deploy notify --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
+      # chompo-dm (Bitey answering @chompo's DMs) checks the database's webhook secret itself.
+      - name: Deploy chompo-dm
+        run: supabase functions deploy chompo-dm --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
       # revenuecat checks the REVENUECAT_WEBHOOK_SECRET in the Authorization header itself.
       - name: Deploy revenuecat
         run: supabase functions deploy revenuecat --project-ref "$PROJECT_REF" --no-verify-jwt --use-api --yes
