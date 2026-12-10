@@ -235,7 +235,7 @@ export default function Settings() {
           ? <Item icon="lock" tint={TINTS.slate} title={`Lock with ${lockName}`} sub="Ask when Chompo opens" right={sw(faceLock, async (v) => { if (await unlock().catch(() => false)) setExtras({ faceLock: v }); })} />
           : <Item icon="lock" tint={TINTS.slate} title="App lock" sub="Set up Face ID, Touch ID or a fingerprint on your phone to use this" />}
         <Item icon="block" tint={TINTS.rose} title="Blocked accounts" value={blocked.length ? String(blocked.length) : 'None'} onPress={() => router.push('/blocked')} />
-        <Item icon="badge" tint={TINTS.olive} title="Verification" value={me?.verified ? 'Verified' : undefined} sub={me?.verified ? undefined : 'Who can get the badge and how'} onPress={() => router.push('/verification')} last />
+        <Item icon="badge" tint={TINTS.olive} title="Verification" value={me?.verified ? 'Verified' : undefined} sub={me?.verified ? undefined : 'Get the badge for $10 a month, or apply for free'} onPress={() => router.push('/verification')} last />
       </Section>
 
       <Section title="Appearance">

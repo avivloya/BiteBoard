@@ -15,7 +15,7 @@
 <meta name="description" content="Healthy recipes, AI photo calorie estimates and a daily calorie tracker.">
 <script src="vendor/supabase-2.118.0.js"></script>
 <script src="config.js"></script>
-<script src="cloud.js?v=20261210c"></script>
+<script src="cloud.js?v=20261210d"></script>
 <script>["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false})</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -777,7 +777,7 @@ body.in-chat main .wrap{padding-bottom:0}body.in-chat main{padding-bottom:0}body
 .vid-row .srch-vid{border-radius:14px;border:2px solid #6B4026}
 .vid-row .srch-vid img{width:100%;height:100%;object-fit:cover}
 </style>
-<link rel="stylesheet" href="extras.css?v=20261210c">
+<link rel="stylesheet" href="extras.css?v=20261210d">
 <div id="intro" aria-hidden="true"><div class="intro-in"><svg width="96" height="96" viewBox="157 150 720 720"><defs><mask id="biteIntro" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><rect x="-2000" y="-2000" width="5000" height="5000" fill="#fff"/><circle cx="650" cy="250" r="72"/><circle cx="660" cy="345" r="60"/><circle cx="615" cy="168" r="58"/></mask></defs><g transform="rotate(35 512 512)"><g mask="url(#biteIntro)"><ellipse cx="512" cy="330" rx="165" ry="215" fill="#6b4026"/><ellipse cx="482" cy="305" rx="78" ry="118" fill="#e2ceb1" opacity=".14"/><path d="M484 520 Q512 556 540 520 L556 880 Q556 922 512 922 Q468 922 468 880 Z" fill="#6b4026"/></g></g></svg><b data-notr>Chompo</b></div></div>
 <script>/* Opening screen: the logo with the name under it, then the app fades in. */setTimeout(()=>{const i=document.getElementById("intro");if(!i)return;i.classList.add("out");setTimeout(()=>i.remove(),450)},matchMedia("(prefers-reduced-motion: reduce)").matches?500:1400)</script>
 <script src="ptr.js"></script>
@@ -1814,17 +1814,18 @@ function savedList(){
 // The verification rules, the same as the Chompo verification rules doc.
 const VERIFY_RULES={
   means:"The badge means Chompo checked that the account really belongs to the person or brand it names. It isn't a reward for being popular, and it doesn't mean Chompo approves every recipe or health claim the account posts.",
-  plan:["Anyone 18 or older with a real account can subscribe for $10 a month.", "Paying doesn't turn the badge on by itself. We still check your photo ID, and the badge appears once you pass.", "The plan is paid through the App Store or Google Play, and you can cancel any time.", "If you cancel, the badge goes away when your last paid month ends.", "Breaking the rules removes the badge even if you're paying, and the plan is cancelled."],
+  plan:["Anyone 18 or older with a real account can subscribe for $10 a month.", "Paying doesn't turn the badge on by itself. We still check your photo ID, and the badge appears once you pass.", "The plan is paid through the App Store or Google Play, and you can cancel any time.", "After you subscribe, send a photo of a government ID with the same name as your profile. Only Chompo sees it.", "If you cancel, the badge goes away when your last paid month ends.", "If we can't verify you, we'll tell you in your Inbox. You can cancel the plan in your store settings and ask Apple or Google for a refund.", "Breaking the rules removes the badge even if you're paying, and the plan is cancelled."],
   need:["The account is a real person, a registered business or a real brand. No fan, parody or joke accounts.","Only one account per person or brand.","A profile picture, a name, a bio and at least 5 public posts.","Posted at least once in the last 30 days.","The owner is 18 or older.","2-step sign-in is on, and no rule strikes in the last 6 months."],
   reasons:["Well-known food creator with 10,000 or more followers on Chompo or another app","Registered dietitian, nutritionist or doctor, with a license number we can check","Working chef, restaurant or cooking school","Food brand or company posting official recipes","Founders and staff of Chompo"],
   apply:["Subscribe to the Verified plan, or pick a free reason, and add proof: a photo ID, a business document, a license number, or links to your other accounts.","Chompo reviews it within 7 days and answers in your Inbox.","If you're turned down, you can apply again after 30 days.","Your proof is only used for the check and is deleted within 30 days. Chompo will never ask for your password, and the only way to pay is the Verified plan in the app."],
   keep:["No made-up calories or macros.","No unsafe weight-loss advice, like eating under 1,200 kcal a day, fasting for days, or diet pills.","Label paid posts and free products as an ad or a partnership.","No pretending to be someone else, and no selling or lending the account.","Changing your name or username sends the badge back for a new review."],
   lose:["One serious break (scams, pretending to be someone, dangerous health advice): the badge is removed right away.","Two strikes for other rules in 6 months: the badge is removed.","Inactive for 6 months: the badge is removed, and you can apply again any time.","Removed for breaking a rule: you can apply again after 6 months."]};
 function verifySheet(){const R=VERIFY_RULES,ul=a=>`<ul class="vr-list">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
-  openSheet(`<div class="inner vr"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Verification rules</h2>
+  openSheet(`<div class="inner vr"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">${isVerified(uidUser)?"Verification":"Get verified"}</h2>
     <p style="margin:0">${R.means}</p>
     ${isVerified(uidUser)?`<div class="vr-you">${vb(uidUser,null,18)} <b>Your account is verified.</b></div>`:""}
     <div class="label">Chompo Verified: $10 a month</div>${ul(R.plan)}
+    ${isVerified(uidUser)?"":`<div class="vr-buy"><b>Get Chompo Verified: $10 a month</b><small class="note">Renews monthly until you cancel. Buy it in the Chompo app on iPhone or Android (Settings › Verification), then send a photo of your ID there. It works with the same account here.</small></div>`}
     <div class="label">Free verification: you need all of these</div>${ul(R.need)}
     <div class="label">And one of these reasons</div>${ul(R.reasons)}
     <div class="label">How to apply</div>${ul(R.apply)}
@@ -1902,7 +1903,7 @@ function settingsSheet(){
     ${setGroup("Notifications",setRow("chat",TINT.slate,"Likes, comments and follows","",{sub:notifySub,right:notifyRight})
       +setRow("clock",TINT.caramel,"Reminders","",{sub:"Meal, streak and weigh-in reminders. On the website they only show while Chompo is open."}))}
     ${setGroup("Privacy and security",setRow("block",TINT.rose,"Blocked accounts","blocked-list",{value:S.blocked.length?String(S.blocked.length):"None"})
-      +setRow("badge",TINT.olive,"Verification","verify-rules",isVerified(uidUser)?{value:"Verified"}:{sub:"Who can get the badge and how"}),
+      +setRow("badge",TINT.olive,"Verification","verify-rules",isVerified(uidUser)?{value:"Verified"}:{sub:"Get the badge for $10 a month, or apply for free"}),
       "Your recipe page, posts, videos and who you follow are public. Your weight, food log and goals are private to you.")}
     ${setGroup("Appearance",setRow("moon",TINT.plum,"Theme","",{right:`<span class="seg">${[["light","Light"],["dark","Dark"],["auto","Auto"]].map(([k,l])=>`<button data-x="theme" data-v="${k}" aria-pressed="${theme===k}">${l}</button>`).join("")}</span>`})
       +`<div class="set-item static set-lang">${setIc("globe",TINT.slate)}<span class="set-tx"><b>Language</b></span>${langPicker()}</div>`)}
@@ -2764,7 +2765,7 @@ setTimeout(markReady,4000);
   }catch(e){markReady()}
 })();
 </script>
-<script src="extras.js?v=20261210c"></script>
+<script src="extras.js?v=20261210d"></script>
 <script src="stories.js"></script>
-<script src="tour.js?v=20261210c"></script>
+<script src="tour.js?v=20261210d"></script>
 <script src="legal.js"></script>

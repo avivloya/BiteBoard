@@ -246,3 +246,4 @@ body.pn-on{overflow:hidden}
 .bitey-lock{display:grid;justify-items:center;gap:8px;text-align:center}
 .bitey-lock .pro-eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.1em}
 .x-name{display:flex;align-items:center;gap:6px}.x-name .x-pro{margin:0}
+.vr-buy{display:grid;gap:4px;margin:10px 0 4px;padding:14px;border-radius:16px;background:var(--surface-2)}
