@@ -40,8 +40,8 @@ const ring=(id,html,size)=>hasStory(id)?`<button class="st-ring ${allSeen(id)?"s
 
 // ---------- Today: a row of circles ----------
 function rowHtml(){
-  if(!on()||!loaded)return "";const ids=rowIds(),mine=hasStory(uidUser);if(!ids.length)return "";
-  const me=S.people[uidUser]||{name:S.profile?.name,photo:S.profile?.photo};
+  const ids=on()?rowIds():[],mine=on()&&hasStory(uidUser); // always shown, so your own circle is there to add a story
+  const me=(uidUser&&S.people[uidUser])||{name:S.profile?.name,photo:S.profile?.photo};
   const bub=(id,label,inner,cls="")=>`<div class="st-bub ${cls}">${inner}<small data-notr>${esc(label)}</small></div>`;
   return `<div class="st-row" role="list" aria-label="Stories">
     ${bub(uidUser,"Your story",mine?`<button class="st-ring ${allSeen(uidUser)?"seen":""}" data-story-open="${esc(uidUser)}" aria-label="See your story" style="--s:62px">${avatar(me,62)}</button>`

@@ -7,6 +7,7 @@ import { T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import type { PublicProfile } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
+import { useStore } from '@/lib/store';
 import { errText } from '@/lib/errors';
 import { haptic } from '@/lib/haptics';
 import { addToStory, useStoryPeople, useStoryState } from '@/lib/stories';
@@ -27,12 +28,13 @@ export function StoryAvatar({ id, p, size = 44, onPress }: { id?: string | null;
   );
 }
 
-/** Circles of people you follow who have a story, at the top of Today. Hidden when nobody has one. */
+/** Circles at the top of Today: always your own (tap to add a story), then people you follow who have one. */
 export function StoriesRow({ onAdd }: { onAdd: () => void }) {
   const ids = useStoryPeople();
   const { userId, me, people } = useSocial();
   const mine = useStoryState(userId);
-  if (!ids.length || !userId) return null;
+  const profile = useStore((st) => st.profile);
+  const mePic = me ?? { name: profile?.name, photo: profile?.photo };
   const bubble = (key: string, label: string, child: React.ReactNode) => (
     <View key={key} style={s.bub}>{child}<T numberOfLines={1} style={s.label}>{label}</T></View>
   );
@@ -40,10 +42,10 @@ export function StoriesRow({ onAdd }: { onAdd: () => void }) {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 2 }} style={{ marginHorizontal: -16 }}>
       <View style={{ width: 2 }} />
       {bubble('me', 'Your story', mine
-        ? <StoryAvatar id={userId} p={me ?? {}} size={58} />
+        ? <StoryAvatar id={userId} p={mePic} size={58} />
         : (
           <Press onPress={onAdd} accessibilityRole="button" accessibilityLabel="Add to your story" style={{ padding: 6 }}>
-            <Avatar p={me ?? {}} size={58} />
+            <Avatar p={mePic} size={58} />
             <View style={s.plus}><T style={{ color: Colors.accentInk, fontWeight: '800', fontSize: 16, lineHeight: 18 }}>+</T></View>
           </Press>
         ))}
