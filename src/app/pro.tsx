@@ -7,13 +7,15 @@ import { Screen } from '@/components/screen';
 import { Button, T } from '@/components/ui';
 import { PRIVACY_URL, REFUND_URL, TERMS_URL } from '@/constants/app';
 import { Colors, Radius } from '@/constants/theme';
-import { buy, proConfigured, restore, usePro } from '@/lib/pro';
+import { buy, freeProText, proConfigured, restore, usePro } from '@/lib/pro';
 import { FREE_LIMITS } from '@/lib/store';
 import { errText } from '@/lib/errors';
 
 const PERKS = [
   ['Unlimited photo scans', `Free plan: ${FREE_LIMITS.scans} a week`],
   ['Unlimited AI recipes', `Free plan: ${FREE_LIMITS.recipes} a week`],
+  ['Every logging tool', 'Live camera, Say it, Menu scan, Portion guide and All tools'],
+  ['Chat with Bitey', 'Your AI helper and "What to eat" meal coach'],
   ['Weight trends', 'Full history and goal chart'],
   ['Support an indie app', 'Helps keep Chompo growing'],
 ];
@@ -23,7 +25,7 @@ const PER: Record<string, string> = { ANNUAL: ' a year', SIX_MONTH: ' every 6 mo
 const per = (p: { packageType: string }) => PER[p.packageType] ?? '';
 
 export default function Pro() {
-  const { isPro, packages, ready } = usePro();
+  const { isPro, packages, ready, free } = usePro();
   const [selected, setSelected] = useState(0);
   const [busy, setBusy] = useState(false);
 
@@ -45,6 +47,7 @@ export default function Pro() {
         <T style={{ color: Colors.accentInk, fontSize: 13, fontWeight: '700', letterSpacing: 1 }}>CHOMPO PRO</T>
         <T style={{ color: Colors.accentInk, fontSize: 30, fontWeight: '800', letterSpacing: -1 }}>{isPro ? "You're Pro. Thank you!" : 'Get more from Chompo'}</T>
       </View>
+      {free && <T style={{ fontWeight: '700' }}>{`${freeProText(free).body} No card needed and nothing is charged when it ends.`}</T>}
       <View style={{ gap: 12 }}>
         {PERKS.map(([title, sub]) => (
           <View key={title}>

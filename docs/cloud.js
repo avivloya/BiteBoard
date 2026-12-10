@@ -93,6 +93,30 @@
   // extras.js (the newer tools) calls the other AI modes directly, and reads the classes and chefs tables.
   Object.assign(cloud, { ai, photo64, sb, userId: () => me });
 
+  // ---------- Chompo Pro on the website (2026-12-10) ----------
+  // The site can't sell Pro, but it unlocks Pro for a signed-in account that has it:
+  //  - free launch Pro: the first 50 accounts get 3 months, after that the Grand Opening gives a first month
+  //    (database function early_pro(), migration 0024; it claims the offer the first time it's asked)
+  //  - Pro bought in the phone app (the AI server checks RevenueCat: mode "pro")
+  // extras.js reads SnapCloud.pro / SnapCloud.free and listens for "chompo:pro".
+  cloud.pro = false; cloud.free = null;
+  async function checkPro() {
+    if (!me) return;
+    let free = null, pro = false;
+    try {
+      const { data: until } = await sb.rpc("early_pro");
+      if (until && new Date(until).getTime() > Date.now()) {
+        const { data: row } = await sb.from("early_pro").select("until, kind").eq("user_id", me).maybeSingle();
+        free = { until: String(until), kind: row && row.kind === "opening" ? "opening" : "first50" };
+        pro = true;
+      }
+    } catch (e) {}
+    if (!pro) { try { pro = !!((await ai({ mode: "pro" })) || {}).pro; } catch (e) {} }
+    Object.assign(cloud, { pro, free });
+    try { dispatchEvent(new Event("chompo:pro")); } catch (e) {}
+  }
+  ready.then(() => checkPro());
+
   // ---------- Delete account (App Store, Google Play and privacy laws require it) ----------
   // Removes your uploaded photos and videos, then the sign-in itself. Everything else you saved
   // (profile, posts, comments, likes, messages, food log backup) goes with it (on delete cascade).

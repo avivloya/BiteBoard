@@ -471,9 +471,11 @@ const insertAfter=(html,marker,add)=>{const i=html.indexOf(marker);if(i<0)return
 // Logging tools: a brown screwdriver button at the top of the Tracker and Snap screens opens this list.
 const SCREWDRIVER='<g transform="rotate(45 12 12)"><rect x="9.2" y="1" width="5.6" height="9.5" rx="2.2" fill="currentColor"/><path d="M8.8 11.3h6.4" stroke-width="2.4"/><path d="M12 11.5v8.6" stroke-width="2.6"/><path d="M10.6 21.6h2.8" stroke-width="2"/></g>';
 const TOOLS_BTN=`<button class="x-tools" data-x="tools" aria-label="Logging tools" title="Logging tools">${icon(SCREWDRIVER,24)}</button>`;
-const LOG_TOOLS=[["📸","Snap a meal","Photo, then AI counts it","#snap"],["📷","Live camera","Point at food and see calories","#more/live"],["🎙️","Say it","Tell Chompo what you ate","#more/voice"],["✍️","Quick add","Type the food or calories","manual"],["🍽️","Menu scan","What fits when eating out","#more/menu"],["🥣","Portion guide","See what a portion looks like","#more/portions"],["✨","All tools","Everything else Chompo can do","#more"]];
+// Since 2026-12-10 (Aviv) the extra tools (5th item true) are Chompo Pro, same as the app's components/log-tools.tsx.
+// Snap and Quick add stay free so everyone can log a meal. Free users see a PRO tag; tapping one opens the Pro pop-up.
+const LOG_TOOLS=[["📸","Snap a meal","Photo, then AI counts it","#snap"],["📷","Live camera","Point at food and see calories","#more/live",1],["🎙️","Say it","Tell Chompo what you ate","#more/voice",1],["✍️","Quick add","Type the food or calories","manual"],["🍽️","Menu scan","What fits when eating out","#more/menu",1],["🥣","Portion guide","See what a portion looks like","#more/portions",1],["✨","All tools","Everything else Chompo can do","#more",1]];
 function toolsSheet(){openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Log a meal</h2><p class="note" style="margin:0 0 12px">Pick how you want to log it${UI.day!==todayKey()?` for ${esc(fmtDay(UI.day))}`:""}.</p>
-  <div class="x-list">${LOG_TOOLS.map(([e,n,s,go])=>`<button class="x-row x-toolrow" data-x="tool" data-go="${go}"><span class="x-toolemoji">${e}</span><div class="grow"><b>${n}</b><small class="note" style="display:block">${s}</small></div><span aria-hidden="true">›</span></button>`).join("")}</div></div>`)}
+  <div class="x-list">${LOG_TOOLS.map(([e,n,s,go,pro])=>{const lock=pro&&!isProUser();return`<button class="x-row x-toolrow" data-x="tool" data-go="${go}"${lock?' data-pro="1"':""} aria-label="${n}. ${s}${lock?". Chompo Pro":""}"><span class="x-toolemoji">${e}</span><div class="grow"><span class="x-name"><b>${n}</b>${lock?'<span class="x-pro">PRO</span>':""}</span><small class="note" style="display:block">${s}</small></div><span aria-hidden="true">›</span></button>`}).join("")}</div></div>`)}
 const _snapV=viewSnap;
 viewSnap=function(){return _snapV().replace('<h1 style="margin-top:6px">Snap a meal</h1>',`<div class="x-titlebar" style="margin-top:6px"><h1>Snap a meal</h1>${TOOLS_BTN}</div>`)};
 const _home=viewHome;
@@ -579,7 +581,8 @@ document.addEventListener("click",async e=>{
   if(a==="theme"){try{localStorage.setItem("snapspoon:theme",el.dataset.v)}catch(err){}applyTheme();settingsSheet();return}
   if(a==="weight"){weightSheet();return}
   if(a==="tools"){toolsSheet();return}
-  if(a==="tool"){const go=el.dataset.go;closeSheet();if(go==="manual")manualSheet();else if(location.hash===go)render();else location.hash=go;return}
+  if(a==="pro"){closeSheet();if(!isProUser())window.ChompoPro.show();return}
+  if(a==="tool"){const go=el.dataset.go;closeSheet();if(el.dataset.pro&&!isProUser()){window.ChompoPro.show();return}if(go==="manual")manualSheet();else if(location.hash===go)render();else location.hash=go;return}
   if(a==="vsave"){const r=PL.list[+el.dataset.i];if(!r)return;const on=toggleVideo(r);el.setAttribute("aria-pressed",on);el.innerHTML=`<span class="pl-ic">${BM(on)}</span><small>${on?"Saved":"Save"}</small>`;return}
   if(a==="vsave-reel"){const r=(UI.watchList||[]).find(x=>x.id===el.dataset.id);if(!r)return;const on=toggleVideo(r);el.textContent=on?"✓ Saved":"Save";return}
   if(a==="vopen"){openPlayer(E.savedVideos,+el.dataset.i);return}
@@ -629,7 +632,7 @@ document.addEventListener("submit",async e=>{
   if(k==="weight"){let v=+$("#xKg").value;if(!v)return;if(imp())v=v/2.20462;E.weights={...E.weights,[todayKey()]:Math.round(v*10)/10};saveE();closeSheet();render();toast("Weight saved");return}
   if(k==="qa-type"){const t=$("#xQAT").value.trim();QA.text=t;if(t)qaEstimate(t);return}
   if(k==="voice"){const t=$("#xVoiceT").value.trim();if(t)estimateText(t);return}
-  if(k==="coach"){const x=XS.coach;x.prefs=$("#xPrefs").value.trim();x.busy=true;x.err=null;paint();const l=meLeft();
+  if(k==="coach"){if(!isProUser()){window.ChompoPro.show();return}/* Bitey's meal ideas are Chompo Pro (2026-12-10) */const x=XS.coach;x.prefs=$("#xPrefs").value.trim();x.busy=true;x.err=null;paint();const l=meLeft();
     try{x.out=await ai({mode:"coach",left:l,eaten:dayEntries(todayKey()).map(e=>e.name),meal:guessMeal(),prefs:x.prefs})}catch(err){x.err=errMsg(err)}x.busy=false;paint();return}
   if(k==="plan"){const x=XS.plan;x.prefs=$("#xPlanP").value.trim();x.busy=true;x.err=null;paint();
     try{const o=await ai({mode:"plan",kcal:S.settings.kcal,protein:S.settings.p,prefs:x.prefs});E.plan={days:o.days||[],grocery:o.grocery||[],made:todayKey(),kcal:S.settings.kcal};E.groceryDone=[];saveE()}catch(err){x.err=errMsg(err)}x.busy=false;paint();return}
@@ -648,14 +651,42 @@ document.addEventListener("submit",async e=>{
 const PRO_APP_URL="";
 // Chompo's owner accounts always have Pro (Aviv 2026-12-05); same list as src/lib/pro.ts and the AI server, which enforces it.
 const OWNER_IDS=new Set(["33217767-61eb-4acd-a939-7a09b9226e0a"]);const isOwner=()=>{try{return OWNER_IDS.has(uidUser)}catch(e){return false}};
+// Pro on the website: owner accounts, or the AI server says this signed-in account bought Pro in the app (cloud.js sets SnapCloud.pro).
+function isProUser(){return isOwner()||!!window.SnapCloud?.pro}
+window.ChompoPro={is:isProUser,show:()=>{if(!PN.open)pnShow()}};
+// Free launch Pro: what it says (same wording as the app's lib/pro.ts freeProText).
+const longDate=iso=>new Date(iso).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+function freeProText(f){return f.kind==="first50"?{eyebrow:"EARLY MEMBER GIFT",title:"You're one of Chompo's first 50!",body:`As a thank-you, Chompo Pro is free for you for 3 months, until ${longDate(f.until)}.`}
+  :{eyebrow:"GRAND OPENING",title:"Chompo Grand Opening 🎉",body:`To celebrate our launch, Chompo Pro is free for your first month, until ${longDate(f.until)}.`}}
+window.ChompoPro.freeText=()=>window.SnapCloud?.free?freeProText(window.SnapCloud.free):null;
+// Once Pro status arrives: redraw (tools lose their PRO tags, Bitey opens) and say hello to new free Pro members once.
+addEventListener("chompo:pro",()=>{render();const f=window.SnapCloud?.free;if(!f)return;const key="chompo:free-pro-seen:"+f.kind;
+  try{if(localStorage.getItem(key))return}catch(e){return}
+  const tryShow=()=>{let tourDue=false;try{tourDue=!localStorage.getItem("chompo:tour-seen")}catch(e){}
+    if(window.ChompoProNudge.hold||tourDue||!S.profile||UI.ob||PN.open||$("#layer")?.innerHTML||document.body.classList.contains("cam-open")){setTimeout(tryShow,2500);return}
+    try{localStorage.setItem(key,"1")}catch(e){}freeShow(freeProText(f))};
+  setTimeout(tryShow,1500)});
+function freeShow(t){PN.open=true;
+  const el=document.createElement("div");el.className="pn-scrim";el.id="pn";
+  el.innerHTML=`<div class="pn-sheet" role="dialog" aria-modal="true" aria-labelledby="fpT">
+    <div class="pn-hero"><button class="pn-x ready" type="button" aria-label="Close"><span class="pn-n">✕</span></button>
+      <span class="pn-eyebrow">${t.eyebrow}</span><h2 id="fpT">${t.title}</h2><p>${t.body}</p></div>
+    <div class="pn-perks">${[["📸","Unlimited photo scans","No weekly limit"],["✨","Unlimited AI recipes","No weekly limit"],["🪛","Every logging tool","Live camera, voice, menu scan and more"],["🍳","Chat with Bitey","Your AI helper and meal coach"]].map(([i,a,b])=>`<div class="pn-perk"><span class="pn-ic">${i}</span><div><b>${a}</b><small>${b}</small></div></div>`).join("")}</div>
+    <button type="button" class="btn primary pn-go" data-fp="ok">Start using Pro</button>
+    <p class="pn-fine">No card needed and nothing is charged. When it ends you go back to the free plan, and you can subscribe in the Chompo app if you want to keep Pro.</p>
+  </div>`;
+  document.body.appendChild(el);document.body.classList.add("pn-on");buzz();
+  const close=()=>{el.classList.add("out");document.body.classList.remove("pn-on");setTimeout(()=>{el.remove();PN.open=false},220)};
+  el.querySelector(".pn-x").addEventListener("click",close);el.querySelector("[data-fp]").addEventListener("click",close);
+  el.addEventListener("keydown",e=>{if(e.key==="Escape")close()});setTimeout(()=>el.querySelector(".pn-go").focus(),50)}
 window.ChompoProNudge=window.ChompoProNudge||{hold:false};// the first-time tutorial can set hold while it's showing
 const PN={due:false,open:false,away:0};
-function pnDue(){if(isOwner())return;PN.due=true;pnTry()}
+function pnDue(){if(isProUser())return;PN.due=true;pnTry()}
 // After sign-up (once). The tutorial holds it, so it shows when the tour ends.
 addEventListener("chompo:signed-up",()=>{try{if(localStorage.getItem("chompo:pro-intro"))return;localStorage.setItem("chompo:pro-intro","1")}catch(e){}setTimeout(pnDue,1500)});
 // The AI server says the free weekly limit is used up (at most once an hour).
 addEventListener("chompo:ai-limit",()=>{let last=0;try{last=+localStorage.getItem("chompo:pro-limit")||0;localStorage.setItem("chompo:pro-limit",String(Date.now()))}catch(e){}if(Date.now()-last>36e5)setTimeout(pnDue,600)});
-function pnTry(){if(!PN.due||PN.open||isOwner())return;
+function pnTry(){if(!PN.due||PN.open||isProUser())return;
   let tourDue=false;try{tourDue=!localStorage.getItem("chompo:tour-seen")}catch(e){}
   const busy=window.ChompoProNudge.hold||tourDue||!S.profile||UI.ob||$("#layer")?.innerHTML||document.body.classList.contains("cam-open")||route()==="more"&&parts()[0]==="pro"||document.hidden;
   if(busy){setTimeout(pnTry,2500);return}
@@ -665,7 +696,7 @@ function pnShow(){PN.open=true;
   el.innerHTML=`<div class="pn-sheet" role="dialog" aria-modal="true" aria-labelledby="pnT">
     <div class="pn-hero"><button class="pn-x ready" type="button" aria-label="Close"><span class="pn-n">✕</span></button>
       <span class="pn-eyebrow">CHOMPO PRO</span><h2 id="pnT">Get more from Chompo</h2><p>Snap every meal, get every recipe, no weekly limits.</p></div>
-    <div class="pn-perks">${[["📸","Unlimited photo scans","Free plan: 3 a week"],["✨","Unlimited AI recipes","Free plan: 3 a week"],["📈","Full weight trends","Your whole history and goal chart"],["💛","Support an indie app","Helps keep Chompo growing"]].map(([i,t,s])=>`<div class="pn-perk"><span class="pn-ic">${i}</span><div><b>${t}</b><small>${s}</small></div></div>`).join("")}</div>
+    <div class="pn-perks">${[["📸","Unlimited photo scans","Free plan: 3 a week"],["✨","Unlimited AI recipes","Free plan: 3 a week"],["🪛","Every logging tool","Live camera, voice, menu scan and more"],["🍳","Chat with Bitey","Your AI helper and meal coach"],["📈","Full weight trends","Your whole history and goal chart"],["💛","Support an indie app","Helps keep Chompo growing"]].map(([i,t,s])=>`<div class="pn-perk"><span class="pn-ic">${i}</span><div><b>${t}</b><small>${s}</small></div></div>`).join("")}</div>
     <div class="pn-plans" role="radiogroup"><button type="button" class="pn-plan" role="radio" aria-checked="true" data-pn="plan"><span class="pn-badge">Save 50%</span><b>Yearly</b><strong>$29.99</strong><small>a year</small></button><button type="button" class="pn-plan" role="radio" aria-checked="false" data-pn="plan"><b>Monthly</b><strong>$4.99</strong><small>a month</small></button></div>
     <button type="button" class="btn primary pn-go" data-pn="go">Get Chompo Pro</button><button type="button" class="btn pn-later" data-pn="later" style="justify-content:center;background:none;border:0;box-shadow:none">Not now</button>
     <p class="pn-fine">Prices in US dollars; your App Store or Google Play price may differ by country and include local tax. Chompo Pro is bought in the Chompo app on iPhone or Android and works here once you sign in with the same account. It renews automatically at the same price unless you cancel at least 24 hours before the period ends. No other fees.</p>

@@ -4,17 +4,25 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextIn
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BiteyAvatar } from '@/components/bitey-avatar';
+import { BiteyProLock } from '@/components/pro-lock';
 import { Row } from '@/components/screen';
 import { Button, Chip, T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { ask, type BiteyMsg, loadBitey } from '@/lib/bitey';
 import { tr } from '@/lib/i18n';
+import { usePro } from '@/lib/pro';
 
 const STARTERS = ['How do I add music?', 'How do I log a meal?', 'How do I get verified?', 'How do I block someone?'];
 const HELLO: BiteyMsg = { from: 'bitey', text: "Hi! I'm Bitey 🍳 Ask me anything about Chompo, like how to edit a video, log a meal, or get verified.", at: 0 };
 
 /** Bitey, Chompo's built-in helper, in the Inbox. */
 export default function Bitey() {
+  // Bitey is Chompo Pro only (Aviv 2026-12-10); the AI server checks too.
+  const isPro = usePro((p) => p.isPro);
+  return isPro ? <BiteyChat /> : <BiteyProLock />;
+}
+
+function BiteyChat() {
   const [chat, setChat] = useState<BiteyMsg[]>([]);
   const [text, setText] = useState('');
   const [thinking, setThinking] = useState(false);

@@ -20,7 +20,7 @@ import { dayKey } from '@/lib/dates';
 import { useExtras } from '@/lib/extras';
 import { connectHealth, disconnectHealth, healthName, healthSupported, openHealthSettings, useHealth } from '@/lib/health';
 import { kgToLb } from '@/lib/plan';
-import { proConfigured, restore, usePro } from '@/lib/pro';
+import { freeProText, proConfigured, restore, usePro } from '@/lib/pro';
 import { pushOn, setPushOn } from '@/lib/push';
 import { askPermission, learnedMealTimes, syncReminders } from '@/lib/reminders';
 import { deleteAccount, socialConfigured } from '@/lib/social';
@@ -61,6 +61,7 @@ export default function Settings() {
   const reminders = useStore((s) => s.reminders);
   const { setReminders, setUnits, resetAll } = useStore(useShallow((s) => ({ setReminders: s.setReminders, setUnits: s.setUnits, resetAll: s.resetAll })));
   const isPro = usePro((s) => s.isPro);
+  const freePro = usePro((s) => s.free);
   const { userId, me, blocked } = useSocial();
   const [push, setPush] = useState(true);
   useEffect(() => { pushOn().then(setPush); }, []);
@@ -170,6 +171,26 @@ export default function Settings() {
         <Chevron />
       </Press>
 
+      {/* Aviv 2026-12-10: buying Pro is right at the top of Settings. Price and renewal terms are on the Pro page. */}
+      {!isPro && (
+        <Press scale={0.98} onPress={() => router.push('/pro')} accessibilityRole="button" accessibilityLabel="Get Chompo Pro"
+          style={({ pressed }) => ({ backgroundColor: Colors.accent, borderRadius: Radius.lg, padding: 18, gap: 4, opacity: pressed ? 0.85 : 1 })}>
+          <T style={{ color: Colors.accentInk, fontSize: 12, fontWeight: '800', letterSpacing: 1.2, opacity: 0.85 }}>CHOMPO PRO</T>
+          <T style={{ color: Colors.accentInk, fontSize: 20, fontWeight: '800' }}>Get Chompo Pro</T>
+          <T style={{ color: Colors.accentInk, fontSize: 13, opacity: 0.9 }}>Unlimited photo scans and AI recipes, Bitey and every logging tool. See plans and prices ›</T>
+        </Press>
+      )}
+
+      <Section title="Subscription">
+        <Item icon="star" tint={TINTS.caramel} title={isPro ? 'Chompo Pro' : 'Free plan'} sub={freePro ? `${freeProText(freePro).body} Nothing is charged when it ends.` : isPro ? 'Unlimited scans, AI recipes, Bitey and every logging tool' : `${aiLeft('scans')} photo scans and ${aiLeft('recipes')} AI recipes left this week`}
+          onPress={isPro ? undefined : () => router.push('/pro')} action={isPro ? undefined : 'Upgrade'} />
+        {isPro && !freePro && <Item icon="card" tint={TINTS.slate} title="Manage subscription" sub={Platform.OS === 'ios' ? 'Change or cancel in the App Store' : 'Change or cancel in Google Play'} onPress={() => Linking.openURL(SUBSCRIPTIONS_URL)} />}
+        {proConfigured && <Item icon="restore" tint={TINTS.olive} title="Restore purchases" onPress={async () => {
+          const ok = await restore().catch(() => false);
+          Alert.alert(ok ? 'Pro restored' : 'Nothing to restore', ok ? 'Welcome back to Chompo Pro.' : 'We couldn’t find a Pro subscription on this account.');
+        }} />}
+      </Section>
+
       <Section title="Account">
         {socialConfigured && <Item icon="login" tint={TINTS.brown} title={provider ? 'Sign-in' : 'Save your account'} value={provider || undefined}
           sub={provider ? undefined : 'Sign in with Apple or Google so you never lose it'} onPress={() => router.push('/sign-in')} />}
@@ -215,16 +236,6 @@ export default function Settings() {
           : <Item icon="lock" tint={TINTS.slate} title="App lock" sub="Set up Face ID, Touch ID or a fingerprint on your phone to use this" />}
         <Item icon="block" tint={TINTS.rose} title="Blocked accounts" value={blocked.length ? String(blocked.length) : 'None'} onPress={() => router.push('/blocked')} />
         <Item icon="badge" tint={TINTS.olive} title="Verification" value={me?.verified ? 'Verified' : undefined} sub={me?.verified ? undefined : 'Who can get the badge and how'} onPress={() => router.push('/verification')} last />
-      </Section>
-
-      <Section title="Subscription">
-        <Item icon="star" tint={TINTS.caramel} title={isPro ? 'Chompo Pro' : 'Free plan'} sub={isPro ? 'Unlimited photo scans and AI recipes' : `${aiLeft('scans')} photo scans and ${aiLeft('recipes')} AI recipes left this week`}
-          onPress={isPro ? undefined : () => router.push('/pro')} action={isPro ? undefined : 'Upgrade'} />
-        {isPro && <Item icon="card" tint={TINTS.slate} title="Manage subscription" sub={Platform.OS === 'ios' ? 'Change or cancel in the App Store' : 'Change or cancel in Google Play'} onPress={() => Linking.openURL(SUBSCRIPTIONS_URL)} />}
-        {proConfigured && <Item icon="restore" tint={TINTS.olive} title="Restore purchases" onPress={async () => {
-          const ok = await restore().catch(() => false);
-          Alert.alert(ok ? 'Pro restored' : 'Nothing to restore', ok ? 'Welcome back to Chompo Pro.' : 'We couldn’t find a Pro subscription on this account.');
-        }} />}
       </Section>
 
       <Section title="Appearance">

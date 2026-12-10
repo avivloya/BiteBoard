@@ -26,11 +26,11 @@ const STEPS: Step[] = [
   { route: '/', where: null, title: 'Welcome to Chompo', body: "Snap your food, see your calories, hit your goal. Here's a quick tour." },
   { route: '/', where: { target: 'snap' }, title: 'Snap a meal', body: 'Take a photo of your plate and Chompo counts the calories and macros for you.' },
   { route: '/', where: { tab: 0 }, title: 'Today', body: 'Calories left, your food log and your streak, all on one page.' },
-  { route: '/', where: { target: 'tools' }, title: 'Logging tools', body: 'Tap the screwdriver for every way to log a meal: photo, barcode, voice and more.' },
+  { route: '/', where: { target: 'tools' }, title: 'Logging tools', body: 'Tap the screwdriver for every way to log a meal. Snap, barcode and quick add are free. Live camera, voice and more come with Chompo Pro.' },
   { route: '/explore', where: { tab: 1 }, title: 'Recipes', body: 'Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love.' },
   { route: '/account', where: { tab: 2 }, title: 'Account', body: 'Your profile, friends, boards and messages live here.' },
   { route: '/account', where: { target: 'settings' }, title: 'Settings', body: 'Change your goals, units and language. You can replay this tour from Help and support.' },
-  { route: '/account', where: { bitey: true }, title: 'Meet Bitey', body: 'Ask Bitey anything about food, recipes or how to use Chompo.' },
+  { route: '/account', where: { bitey: true }, title: 'Meet Bitey', body: 'Bitey, your AI helper, answers anything about food, recipes or Chompo. Bitey comes with Chompo Pro.' },
   { route: '/', where: null, title: "You're all set!", body: 'Start by snapping your next meal. Every day you log keeps your streak going.' },
 ];
 

@@ -1173,12 +1173,16 @@ async function biteyAsk(q){const c=[...biteyChat(),{from:"me",text:q,at:Date.now
   socSet("bitey",[...biteyChat(),{from:"bitey",text:a,at:Date.now()}].slice(-60));if(UI.chat==="bitey")render()}
 const BITEY_AVATAR=`<span class="avatar bitey-av" style="width:48px;height:48px"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="bm"><rect width="64" height="64" fill="#fff"/><circle cx="51" cy="12" r="11"/><circle cx="61" cy="27" r="8.5"/><circle cx="38" cy="3" r="8"/></mask></defs><g mask="url(#bm)"><circle cx="32" cy="32" r="28" fill="#e2ceb1"/><circle cx="24" cy="30" r="3.5" fill="#6b4026"/><circle cx="38" cy="30" r="3.5" fill="#6b4026"/><path d="M23 40q8 7 16 0" stroke="#6b4026" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg></span>`;
 function viewBitey(){const c=biteyChat();
+  // Bitey is Chompo Pro only (Aviv 2026-12-10); the AI server checks too. Support by email stays free.
+  if(!window.ChompoPro?.is())return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm back" data-act="chat-back">←</button><span class="person-main">${BITEY_AVATAR}<span><b>Bitey</b><small>Your Chompo helper</small></span></span></div>
+    <div class="empty bitey-lock"><small class="pro-eyebrow">CHOMPO PRO</small><h3>Bitey is part of Chompo Pro</h3><p>Chat with Bitey for help with Chompo, meal ideas that fit your calories, and answers about food.</p>
+    <button class="btn primary" data-x="pro">See Chompo Pro</button><p class="note" style="margin-top:10px">Need help? Email <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div></div>`;
   return `<div class="inbox chat"><div class="chat-head"><button class="btn ghost sm back" data-act="chat-back">←</button><span class="person-main">${BITEY_AVATAR}<span><b>Bitey</b><small>Your Chompo helper</small></span></span></div>
     <div class="chat-list" id="chatList">${[{from:"bitey",text:"Hi! I'm Bitey 🍳 Ask me anything about Chompo, like how to edit a video, log a meal, or get verified."},...c].map(m=>`<div class="bubble ${m.from==="me"?"me":""}"><p data-notr>${esc(m.text)}</p>${m.at?`<small>${ago(m.at)}</small>`:""}</div>`).join("")}
     ${c.length&&c[c.length-1].from==="me"?`<div class="bubble typing"><p>…</p></div>`:""}</div>
     ${c.length?"":`<div class="bitey-chips">${["How do I add music?","How do I log a meal?","How do I get verified?","How do I block someone?"].map(x=>`<button class="chip" data-bitey-q="${esc(x)}">${x}</button>`).join("")}</div>`}
     <form class="pl-say" data-bitey-form><input id="biteySay" maxlength="500" placeholder="Ask Bitey…" autocomplete="off"><button class="btn primary sm">Send</button></form></div>`}
-document.addEventListener("submit",e=>{if(!e.target.closest("[data-bitey-form]"))return;e.preventDefault();const t=$("#biteySay").value.trim();if(t)biteyAsk(t)},true);
+document.addEventListener("submit",e=>{if(!e.target.closest("[data-bitey-form]"))return;e.preventDefault();if(!window.ChompoPro?.is())return;const t=$("#biteySay").value.trim();if(t)biteyAsk(t)},true);
 document.addEventListener("click",e=>{const q=e.target.closest("[data-bitey-q]");if(q)biteyAsk(q.dataset.biteyQ)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wsound]");if(!b)return;UI.wSlideMusic=b.dataset.wsound||null;
   document.querySelectorAll("[data-wsound]").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -1878,6 +1882,10 @@ function settingsSheet(){
   const notifySub=N==="none"?"This browser can't show notifications. The phone app can.":N==="denied"?"Blocked in your browser settings.":N==="granted"?(on?"On for this device":"Off for this device"):"Get notified on this device";
   openSheet(`<div class="inner set-sheet"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Settings</h2>
     <button class="set-profile" data-act="edit-profile">${avatar(me||{name,photo:p.photo},60)}<span class="set-tx"><b>${esc(name)} ${me&&isVerified(uidUser)?vb(uidUser,null,16):""}</b><small class="note">${[handle?"@"+esc(handle):"",signed?"Synced with Google":"Saved in this browser"].filter(Boolean).join(" · ")}</small><span class="set-link">Edit profile</span></span><span class="chev">›</span></button>
+    ${(()=>{const pro=!!window.ChompoPro?.is();/* Aviv 2026-12-10: buying Pro is right at the top of Settings. The pop-up shows the prices and renewal terms. */
+      return (pro?"":`<button class="set-pro" data-x="pro"><small>CHOMPO PRO</small><b>Get Chompo Pro</b><span>Unlimited photo scans and AI recipes, Bitey and every logging tool. See plans and prices ›</span></button>`)
+      +setGroup("Subscription",pro?setRow("star",TINT.caramel,"Chompo Pro","",{sub:window.ChompoPro.freeText()?`${window.ChompoPro.freeText().body} Nothing is charged when it ends.`:"Unlimited scans, AI recipes, Bitey and every logging tool. Manage or cancel it in the App Store or Google Play."})
+        :setRow("star",TINT.caramel,"Free plan","",{x:"pro",sub:"Chompo Pro is bought in the phone app, and works here once you sign in with the same account.",action:"Upgrade"}))})()}
     ${setGroup("Account",
       (cloudOn?(signed?setRow("login",TINT.brown,"Sign-in","",{value:"Google"}):setRow("login",TINT.brown,"Sign in with Google","cloud-signin",{sub:"Save your food log, boards and posts, and use AI"})):"")
       +setRow("mail",TINT.slate,"Email","profile",{value:esc((signed&&SnapCloud.email)||p.email||"Add")})
@@ -1896,10 +1904,9 @@ function settingsSheet(){
     ${setGroup("Privacy and security",setRow("block",TINT.rose,"Blocked accounts","blocked-list",{value:S.blocked.length?String(S.blocked.length):"None"})
       +setRow("badge",TINT.olive,"Verification","verify-rules",isVerified(uidUser)?{value:"Verified"}:{sub:"Who can get the badge and how"}),
       "Your recipe page, posts, videos and who you follow are public. Your weight, food log and goals are private to you.")}
-    ${setGroup("Subscription",setRow("star",TINT.caramel,"Free plan","",{sub:"Chompo Pro is bought in the phone app, and works here once you sign in with the same account."}))}
     ${setGroup("Appearance",setRow("moon",TINT.plum,"Theme","",{right:`<span class="seg">${[["light","Light"],["dark","Dark"],["auto","Auto"]].map(([k,l])=>`<button data-x="theme" data-v="${k}" aria-pressed="${theme===k}">${l}</button>`).join("")}</span>`})
       +`<div class="set-item static set-lang">${setIc("globe",TINT.slate)}<span class="set-tx"><b>Language</b></span>${langPicker()}</div>`)}
-    ${setGroup("Help and support",setRow("bubble",TINT.brown,"Help center","help-center",{sub:"Ask Bitey anything about Chompo"})
+    ${setGroup("Help and support",setRow("bubble",TINT.brown,"Help center","help-center",{sub:"Ask Bitey anything about Chompo (Chompo Pro)"})
       +setRow("help",TINT.caramel,"Replay tutorial","replay-tour",{sub:"A quick tour of Chompo"})
       +setRow("mail",TINT.slate,"Contact support","contact-support",{sub:SUPPORT_EMAIL})
       +setRow("alert",TINT.terracotta,"Report a problem","report-problem")

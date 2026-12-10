@@ -13,7 +13,7 @@ import { Button, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { celebrate } from '@/lib/celebrate';
 import { haptic } from '@/lib/haptics';
-import { buy, proConfigured, restore, usePro } from '@/lib/pro';
+import { buy, freeProText, proConfigured, restore, usePro } from '@/lib/pro';
 import { FREE_LIMITS, useStore } from '@/lib/store';
 import { errText } from '@/lib/errors';
 
@@ -40,6 +40,8 @@ export async function proAfterSignup() {
 const PERKS = [
   ['📸', 'Unlimited photo scans', `Free plan: ${FREE_LIMITS.scans} a week`],
   ['✨', 'Unlimited AI recipes', `Free plan: ${FREE_LIMITS.recipes} a week`],
+  ['🪛', 'Every logging tool', 'Live camera, voice, menu scan and more'],
+  ['🍳', 'Chat with Bitey', 'Your AI helper and meal coach'],
   ['📈', 'Full weight trends', 'Your whole history and goal chart'],
   ['💛', 'Support an indie app', 'Helps keep Chompo growing'],
 ] as const;
@@ -64,8 +66,57 @@ export function ProNudge() {
 
   useEffect(() => { if (isPro) setOpen(false); }, [isPro]);
 
-  if (!open) return null;
+  if (!open) return <FreeProWelcome />;
   return <ProSheet onClose={() => setOpen(false)} />;
+}
+
+/**
+ * Shown once when an account gets free Pro from a launch offer (first 50 = 3 months, Grand Opening = first month).
+ * Waits for the tutorial (hold) and for the main tabs, like the Pro pop-up.
+ */
+function FreeProWelcome() {
+  const free = usePro((s) => s.free);
+  const hold = useProNudge((s) => s.hold);
+  const signedUp = useStore((s) => !!s.profile);
+  const onTabs = useSegments()[0] === '(tabs)';
+  const [show, setShow] = useState(false);
+  const insets = useSafeAreaInsets();
+  const key = free ? `chompo:free-pro-seen:${free.kind}` : '';
+
+  useEffect(() => {
+    if (!free || hold || !signedUp || !onTabs || show) return;
+    let off = false;
+    const t = setTimeout(async () => {
+      try { if (await AsyncStorage.getItem(key)) return; await AsyncStorage.setItem(key, '1'); } catch { return; }
+      if (!off) { haptic.success(); setShow(true); }
+    }, 1500);
+    return () => { off = true; clearTimeout(t); };
+  }, [free, hold, signedUp, onTabs, show, key]);
+
+  if (!show || !free) return null;
+  const { title, body } = freeProText(free);
+  const close = () => setShow(false);
+  return (
+    <Animated.View entering={FadeIn.duration(250)} exiting={FadeOut.duration(200)} style={[StyleSheet.absoluteFill, s.dim]} accessibilityViewIsModal>
+      <Animated.View entering={SlideInDown.duration(380).easing(Easing.out(Easing.cubic))} style={[s.sheet, { paddingBottom: insets.bottom + 18 }]}>
+        <View style={s.hero}>
+          <T style={s.eyebrow}>{free.kind === 'first50' ? 'EARLY MEMBER GIFT' : 'GRAND OPENING'}</T>
+          <T style={s.title}>{title}</T>
+          <T style={s.heroSub}>{body}</T>
+        </View>
+        <View style={{ gap: 12, paddingHorizontal: 4 }}>
+          {PERKS.slice(0, 4).map(([icon, t, sub]) => (
+            <View key={t} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
+              <View style={s.perkIcon}><T style={{ fontSize: 18 }}>{icon}</T></View>
+              <View style={{ flex: 1 }}><T style={{ fontWeight: '700' }}>{t}</T><T variant="muted" style={{ fontSize: 13 }}>{sub}</T></View>
+            </View>
+          ))}
+        </View>
+        <Button title="Start using Pro" kind="primary" onPress={close} />
+        <T variant="muted" style={{ fontSize: 11, textAlign: 'center' }}>No card needed and nothing is charged. When it ends you go back to the free plan, and you can subscribe if you want to keep Pro.</T>
+      </Animated.View>
+    </Animated.View>
+  );
 }
 
 function ProSheet({ onClose }: { onClose: () => void }) {

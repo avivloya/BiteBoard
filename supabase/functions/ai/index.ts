@@ -3,6 +3,7 @@
 // POST { mode: "recipe", prompt }                -> RecipeDraft JSON
 // POST { mode: "bitey", messages: [{role, content}] } -> { text } (Bitey, the helper in the Inbox)
 // POST { mode: "fix", estimate, correction }      -> MealEstimate JSON (redo a photo estimate from "it was 2 eggs")
+// POST { mode: "pro" }                           -> { pro: boolean } (the website asks if this account has Chompo Pro; uses no AI)
 // More modes (live camera, voice log, coach, fridge, ...) are in extra.ts.
 // Every request needs a signed-in Supabase user (guests count): send "Authorization: Bearer <access token>".
 // Free accounts get FREE_LIMITS a week, counted here on the server (table ai_usage), so the limit can't be skipped.
@@ -19,7 +20,7 @@ const MODEL = 'claude-opus-5-5';
 const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const RC_KEY = Deno.env.get('REVENUECAT_SECRET_KEY');
 
-/** Uses a week per account. Pro is unlimited for photo scans and recipes; Bitey has a high cap for everyone. */
+/** Uses a week per account. Pro is unlimited for photo scans and recipes; Bitey is Pro only (the free number is never reached). */
 const FREE_LIMITS = { scans: 3, recipes: 3, fixes: 20, bitey: 50, live: 30 } as const;
 const PRO_LIMITS = { scans: 300, recipes: 300, fixes: 300, bitey: 50, live: 400 } as const;
 type Kind = keyof typeof FREE_LIMITS;
@@ -30,6 +31,11 @@ const OWNER_IDS = new Set(['33217767-61eb-4acd-a939-7a09b9226e0a']);
 /** True for an owner account, or when RevenueCat says this user has an active "pro" entitlement. The app logs in to RevenueCat with the Supabase user id. */
 async function isPro(userId: string) {
   if (OWNER_IDS.has(userId)) return true;
+  // Early Pro: the first 50 accounts get 3 free months (migration 0024, table early_pro). Before that migration runs this just finds nothing.
+  try {
+    const { data } = await admin.from('early_pro').select('until').eq('user_id', userId).maybeSingle();
+    if (data?.until && new Date(data.until).getTime() > Date.now()) return true;
+  } catch { /* table not there yet */ }
   if (!RC_KEY) return false;
   try {
     const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}`, { headers: { Authorization: `Bearer ${RC_KEY}` } });
@@ -43,7 +49,9 @@ async function isPro(userId: string) {
 
 /** Counts one use and returns null, or returns the reason it's over the limit. */
 async function useOne(userId: string, kind: Kind) {
-  const pro = kind === 'bitey' ? false : await isPro(userId);
+  const pro = await isPro(userId);
+  // Bitey is Chompo Pro only (Aviv 2026-12-10). Pro still has a weekly cap of 50.
+  if (kind === 'bitey' && !pro) return 'Bitey is part of Chompo Pro. Get Pro to chat with Bitey.';
   const limit = (pro ? PRO_LIMITS : FREE_LIMITS)[kind];
   const { data, error } = await admin.rpc('use_ai', { uid: userId, kind, lim: limit });
   if (error) throw new Error('Could not check your weekly AI uses. Try again.');
@@ -133,6 +141,7 @@ Deno.serve(async (req) => {
     const userId = auth.user.id;
 
     const body = await req.json();
+    if (body.mode === 'pro') return json({ pro: await isPro(userId) });
     const kind: Kind | null = body.mode === 'meal' ? 'scans' : body.mode === 'fix' ? 'fixes' : body.mode === 'recipe' ? 'recipes' : body.mode === 'bitey' ? 'bitey' : (EXTRA_KINDS[body.mode] ?? null);
     if (!kind) return json({ error: 'Unknown mode.' }, 400);
     const over = await useOne(userId, kind);

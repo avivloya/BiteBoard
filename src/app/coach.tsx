@@ -9,6 +9,7 @@ import { Button, Field, Panel, T } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { type CoachReply, aiConfigured, askCoach } from '@/lib/ai';
 import { leftToday, recipesThatFit } from '@/lib/coach';
+import { usePro } from '@/lib/pro';
 import { useStore } from '@/lib/store';
 import { errText } from '@/lib/errors';
 
@@ -21,14 +22,16 @@ export default function Coach() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const fits = recipesThatFit(left.kcal, meal);
+  // Bitey's AI ideas are Chompo Pro (Aviv 2026-12-10). Free users still get "Recipes that fit" below.
+  const isPro = usePro((s) => s.isPro);
 
   const ask = async () => {
-    if (!aiConfigured) return;
+    if (!aiConfigured || !usePro.getState().isPro) return;
     setBusy(true); setError('');
     try { setReply(await askCoach({ left, eaten, meal, prefs: prefs.trim() || undefined })); } catch (e) { setError(errText(e, 'Bitey could not answer. Try again.')); }
     setBusy(false);
   };
-  useEffect(() => { ask(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (isPro) ask(); }, [isPro]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Screen edges={[]} bg={Colors.surface}>
@@ -62,8 +65,18 @@ export default function Coach() {
         </>
       )}
 
-      <Field label="Anything you feel like or want to avoid?" value={prefs} onChangeText={setPrefs} placeholder="Something warm, no dairy" />
-      <Button title={reply ? 'Ask again' : 'Ask Bitey'} kind="primary" disabled={busy || !aiConfigured} onPress={ask} />
+      {isPro ? (
+        <>
+          <Field label="Anything you feel like or want to avoid?" value={prefs} onChangeText={setPrefs} placeholder="Something warm, no dairy" />
+          <Button title={reply ? 'Ask again' : 'Ask Bitey'} kind="primary" disabled={busy || !aiConfigured} onPress={ask} />
+        </>
+      ) : (
+        <Panel style={{ gap: 8 }}>
+          <T style={{ fontWeight: '700' }}>Bitey's meal ideas are part of Chompo Pro</T>
+          <T variant="muted">Bitey suggests meals that fit what you have left today. Recipes that fit are below for everyone.</T>
+          <Button title="See Chompo Pro" kind="primary" onPress={() => router.push('/pro')} />
+        </Panel>
+      )}
       {!aiConfigured && <T variant="muted">AI ideas need the AI backend. Recipes that fit are below.</T>}
 
       {!!fits.length && (
