@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, type ScrollViewInstance, Styl
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { RecipeArt } from '@/components/plate';
+import { VideoThumb } from '@/components/video-thumb';
 import { Option, Sheet } from '@/components/safety';
 import { useAddStory } from '@/components/stories';
 import { Row, Screen } from '@/components/screen';
@@ -14,13 +15,13 @@ import { LogToolsButton } from '@/components/log-tools';
 import { Button, Chip, Field, Panel, PlusIcon, T } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { activityNewCount, conversations, ensureSession, HANDLE_RULE, saveProfile, socialConfigured, typedHandle } from '@/lib/social';
-import { startPost } from '@/lib/recorder';
+import { newPost } from '@/lib/recorder';
 import { useSocial } from '@/lib/social-store';
 import { findRecipe, useStore } from '@/lib/store';
 import { streakInfo } from '@/lib/streak';
 import { useExtras } from '@/lib/extras';
 import { loadStories, useStoryState } from '@/lib/stories';
-import type { Recipe } from '@/lib/types';
+import { isVideoPost, type Recipe } from '@/lib/types';
 import { errText } from '@/lib/errors';
 
 type Page = 0 | 1;
@@ -57,7 +58,7 @@ export default function Account() {
 
   const name = me?.name || profile?.name || 'You';
   const bio = me?.bio || profile?.bio || '';
-  const posts = [...mine].sort((a, b) => Number(!!(b.video || b.slides?.length)) - Number(!!(a.video || a.slides?.length)));
+  const posts = [...mine].sort((a, b) => Number(isVideoPost(b)) - Number(isVideoPost(a)));
 
   return (
     <Screen onRefresh={load}>
@@ -142,22 +143,26 @@ export default function Account() {
 
 /** Three-across tiles, like a video profile. The first tile starts a new post. */
 function Posts({ recipes }: { recipes: Recipe[] }) {
+  // A video opens in the player (like For You); a recipe opens its recipe page.
+  const videos = recipes.filter(isVideoPost);
+  const open = (r: Recipe) => {
+    if (!isVideoPost(r)) return router.push({ pathname: '/recipe/[id]', params: { id: r.id } });
+    useSocial.getState().set({ watch: { posts: videos, index: Math.max(0, videos.indexOf(r)) } });
+    router.push('/watch');
+  };
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      <Pressable onPress={() => startPost()} accessibilityRole="button" accessibilityLabel="New post" style={[styles.tile, { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface2, borderStyle: 'dashed' }]}>
-        {/* The brown circle sits dead center of the tile; the label hangs just below it without pushing it up. */}
+      <Pressable onPress={newPost} accessibilityRole="button" accessibilityLabel="New post" style={[styles.tile, { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface2, borderStyle: 'dashed' }]}>
+        {/* The brown circle sits dead center of the tile, with the + drawn exactly in its middle. */}
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' }}>
           <PlusIcon size={22} color={Colors.accentInk} weight={2.6} />
         </View>
-        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: '50%', marginTop: 34, alignItems: 'center' }}>
-          <T style={{ fontSize: 13, fontWeight: '700', color: Colors.ink }}>New post</T>
-        </View>
       </Pressable>
       {recipes.map((r) => (
-        <Pressable key={r.id} onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })} style={styles.tile} accessibilityLabel={`${r.title}${r.video ? ', video' : ''}`}>
-          {r.cover || r.slides?.[0] ? <Image source={{ uri: r.cover ?? r.slides![0] }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
-          {(r.video || !!r.slides?.length) && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>}
-          {r.shared && !r.video && !r.slides?.length && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>Posted</T></View>}
+        <Pressable key={r.id} onPress={() => open(r)} style={styles.tile} accessibilityLabel={`${r.caption || r.title}${isVideoPost(r) ? ', video' : ', recipe'}`}>
+          {isVideoPost(r) ? <VideoThumb r={r} style={StyleSheet.absoluteFill} /> : r.cover ? <Image source={{ uri: r.cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
+          {isVideoPost(r) && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>}
+          {r.shared && !isVideoPost(r) && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>Posted</T></View>}
         </Pressable>
       ))}
     </View>
@@ -169,9 +174,10 @@ function Saved() {
   const boards = useStore((s) => s.boards);
   const feed = useSocial((s) => s.feed);
   const forYou = useSocial((s) => s.forYou);
+  const recipePostsAll = useSocial((s) => s.recipePosts);
   const [board, setBoard] = useState<string | null>(null);
   const ids = [...new Set((board ? boards.filter((b) => b.id === board) : boards).flatMap((b) => b.ids))];
-  const items = ids.map((id) => findRecipe(id, [...feed, ...forYou])).filter((r): r is Recipe => !!r);
+  const items = ids.map((id) => findRecipe(id, [...feed, ...recipePostsAll, ...forYou])).filter((r): r is Recipe => !!r);
   const where = (id: string) => boards.filter((b) => b.ids.includes(id)).map((b) => b.name).join(', ');
   const videos = useExtras((x) => x.savedVideos);
   const showVideos = board === null || board === 'videos';
@@ -190,7 +196,7 @@ function Saved() {
           {videos.map((r, i) => (
             <Pressable key={r.id} onPress={() => watch(i)} style={styles.tile} accessibilityLabel={`${r.title || 'Cooking video'}, video`}>
               {/* Chompo's own videos show the recipe photo; their video cover is a text card. */}
-              {!r.official && (r.cover || r.slides?.[0]) ? <Image source={{ uri: r.cover ?? r.slides![0] }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
+              {r.official ? <RecipeArt recipe={r} style={StyleSheet.absoluteFill} /> : <VideoThumb r={r} style={StyleSheet.absoluteFill} />}
               <View style={styles.mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>
             </Pressable>
           ))}

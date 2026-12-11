@@ -1,10 +1,10 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Masonry } from '@/components/recipe-card';
-import { RecipeVideo } from '@/components/recipe-video';
+import { VideoThumb } from '@/components/video-thumb';
 import { Row, Screen } from '@/components/screen';
 import { Icon } from '@/components/video-feed';
 import { Button, Chip, T, styles as ui } from '@/components/ui';
@@ -12,13 +12,13 @@ import { Colors } from '@/constants/theme';
 import { tr } from '@/lib/i18n';
 import { FILTERS, LIBRARY } from '@/data/recipes';
 import { STARTER_VIDEOS } from '@/data/starter-videos';
-import { ensureSession, forYouRanked, friendIds, postKey, socialConfigured } from '@/lib/social';
+import { ensureSession, forYouRanked, friendIds, postKey, recipePosts, socialConfigured } from '@/lib/social';
 import { rankFeed, useFeedSeed } from '@/lib/for-you';
 import { useSocial } from '@/lib/social-store';
-import { startPost } from '@/lib/recorder';
+import { newPost } from '@/lib/recorder';
 import { totals, useStore } from '@/lib/store';
 import { dayKey } from '@/lib/dates';
-import type { Recipe } from '@/lib/types';
+import { isVideoPost, type Recipe } from '@/lib/types';
 import { errText } from '@/lib/errors';
 
 /**
@@ -39,8 +39,8 @@ export default function Explore() {
     setLoading(true);
     return ensureSession()
       .then(async (id) => {
-        const [posts, ids] = await Promise.all([forYouRanked(id), friendIds(id)]);
-        useSocial.getState().set({ userId: id, forYou: posts, friendIds: ids });
+        const [posts, recs, ids] = await Promise.all([forYouRanked(id), recipePosts(id).catch(() => useSocial.getState().recipePosts), friendIds(id)]);
+        useSocial.getState().set({ userId: id, forYou: posts, recipePosts: recs, friendIds: ids });
         setError('');
       })
       .catch((e) => setError(errText(e, 'Could not load posts.')))
@@ -48,9 +48,12 @@ export default function Explore() {
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  // Recipes page: people you follow first, then everyone else, newest first.
-  const posts = useMemo(() => [...forYou].sort((a, b) =>
-    Number(friends.includes(b.byId ?? '')) - Number(friends.includes(a.byId ?? '')) || (b.posted ?? 0) - (a.posted ?? 0)), [forYou, friends]);
+  // Videos and recipes are separate (Aviv 2026-12-11): videos only in the video row/player, recipes only in the grid.
+  const posts = useMemo(() => forYou.filter(isVideoPost), [forYou]);
+  // Recipes page: recipes people posted (people you follow first, then everyone else, newest first).
+  const recipePostsAll = useSocial((s) => s.recipePosts);
+  const posted = useMemo(() => recipePostsAll.filter((r) => !isVideoPost(r)).sort((a, b) =>
+    Number(friends.includes(b.byId ?? '')) - Number(friends.includes(a.byId ?? '')) || (b.posted ?? 0) - (a.posted ?? 0)), [recipePostsAll, friends]);
   const hidden = useSocial((s) => s.hidden);
   const userId = useSocial((s) => s.userId);
   const profile = useStore((s) => s.profile);
@@ -61,7 +64,7 @@ export default function Explore() {
   const reels = useMemo(() => {
     const key = (r: (typeof posts)[number]) => postKey(r, userId);
     const all = [
-      ...[...posts, ...mine.filter((r) => r.shared)].filter((r) => r.video || r.slides?.length),
+      ...[...posts, ...mine.filter((r) => r.shared)].filter(isVideoPost),
       ...STARTER_VIDEOS,
     ].filter((r) => !hidden.includes(key(r)));
     const input = { key, seed, me: profile, following: friends };
@@ -83,21 +86,13 @@ export default function Explore() {
   const eaten = useStore((s) => totals(s.days[dayKey()]).kcal);
   const left = Math.round(targets.kcal - eaten);
   const fits = (k: number) => k > 0 && k <= Math.max(150, left);
-  const recipes = useMemo(() => [...posts, ...mine.filter((r) => !r.shared), ...LIBRARY].filter(
+  const recipes = useMemo(() => [...posted, ...mine.filter((r) => !isVideoPost(r)), ...LIBRARY].filter(
     (r) => (filter === 'All' || (filter === 'Fits today' ? fits(r.kcal) : r.tags.includes(filter) || r.cat === filter)) &&
       (!term || `${r.title} ${r.ing.join(' ')} ${r.tags.join(' ')} ${r.by ?? ''}`.toLowerCase().includes(term)),
-  ), [posts, mine, term, filter, left]); // eslint-disable-line react-hooks/exhaustive-deps
+  ), [posted, mine, term, filter, left]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const watch = (i: number) => { useSocial.getState().set({ watch: { posts: reels, index: i } }); router.push('/watch'); };
-  const add = () => {
-    const film = () => startPost();
-    const write = () => router.push('/write-recipe');
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions({ options: [tr('Film a post'), tr('Add a recipe'), tr('Cancel')], cancelButtonIndex: 2 }, (i) => { if (i === 0) film(); if (i === 1) write(); });
-    } else {
-      Alert.alert(tr('New post'), undefined, [{ text: tr('Film a post'), onPress: film }, { text: tr('Add a recipe'), onPress: write }, { text: tr('Cancel'), style: 'cancel' }]);
-    }
-  };
+  const add = newPost;
   const round = { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' } as const;
 
   return (
@@ -111,7 +106,7 @@ export default function Explore() {
           <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" hitSlop={6} style={[round, { backgroundColor: Colors.surface }]}>
             <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-3.5-3.5" size={22} width={2.1} color={Colors.ink} />
           </Pressable>
-          <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Film a post or add a recipe" hitSlop={6} style={[round, { backgroundColor: Colors.accent }]}>
+          <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Post a video or a recipe" hitSlop={6} style={[round, { backgroundColor: Colors.accent }]}>
             <Icon d="M12 5v14M5 12h14" size={22} width={2.4} color={Colors.accentInk} />
           </Pressable>
         </Row>
@@ -145,12 +140,10 @@ export default function Explore() {
 
 /** A small 9:16 video cover in the Cooking videos row. */
 function VideoTile({ r, onPress }: { r: Recipe; onPress: () => void }) {
-  const cover = r.cover ?? r.slides?.[0];
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={r.caption || r.title}
       style={{ width: 104, aspectRatio: 9 / 14, borderRadius: 14, borderWidth: 2, borderColor: '#6B4026', overflow: 'hidden', backgroundColor: '#120C07' }}>
-      {cover ? <Image source={{ uri: cover }} style={{ flex: 1 }} contentFit="cover" cachePolicy="memory-disk" />
-        : <RecipeVideo uri={r.video!} controls={false} muted speed={r.speed} filter={r.filter} style={{ flex: 1 }} />}
+      <VideoThumb r={r} />
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 6, paddingTop: 16, paddingBottom: 5, backgroundColor: 'rgba(18,12,7,0.55)' }}>
         <T style={{ color: '#fff', fontSize: 11 }} numberOfLines={1}>{r.official ? '@chompo' : r.by ? `@${r.by}` : ''}</T>
         <T style={{ color: '#fff', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{r.title || r.caption}</T>

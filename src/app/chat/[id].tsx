@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { RecipeVideo } from '@/components/recipe-video';
+import { VideoThumb } from '@/components/video-thumb';
 import { Row } from '@/components/screen';
 import { Avatar, Verified } from '@/components/social';
 import { Button, T } from '@/components/ui';
@@ -69,8 +69,7 @@ export default function Chat() {
               <View style={[s.bubble, me ? s.me : s.them]}>
                 {m.post && (
                   <Pressable onPress={() => watch(m)} style={s.post} accessibilityRole="button" accessibilityLabel="Watch video">
-                    {!!m.post.video && <View style={s.thumb}><RecipeVideo uri={m.post.video} controls={false} muted filter={m.post.filter} style={{ flex: 1 }} /></View>}
-                    {!m.post.video && !!m.post.slides?.[0] && <View style={s.thumb}><Image source={{ uri: m.post.slides[0] }} style={{ flex: 1 }} contentFit="cover" /></View>}
+                    {(!!m.post.video || !!m.post.slides?.[0]) && <View style={s.thumb}><VideoThumb r={m.post} /></View>}
                     <View style={{ flex: 1 }}>
                       {!!m.post.by && <T style={{ fontWeight: '700', color: me ? Colors.accentInk : Colors.ink }}>@{m.post.by}</T>}
                       <T style={{ color: me ? Colors.accentInk : Colors.ink }} numberOfLines={2}>{m.post.title || m.post.caption || 'Cooking video'}</T>

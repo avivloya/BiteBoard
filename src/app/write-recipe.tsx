@@ -10,7 +10,8 @@ import { Button, Chip, Field, Segmented, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { tr } from '@/lib/i18n';
 import { openGallery, slidesFromParam } from '@/lib/gallery';
-import { deleteRecipePhoto, pickRecipePhoto } from '@/lib/photos';
+import { deleteRecipePhoto, keepVideo, pickRecipePhoto } from '@/lib/photos';
+import { videoFrame } from '@/components/video-thumb';
 import { SOUNDS } from '@/lib/sounds';
 import { cutsFromParam, type Filmed, filmVideo, textsFromParam } from '@/lib/recorder';
 import { setShared } from '@/lib/social';
@@ -21,9 +22,13 @@ import { blockedReason } from '@/lib/moderation';
 import { useShallow } from 'zustand/react/shallow';
 import { errText } from '@/lib/errors';
 
-/** The post screen after filming: caption next to the video, then the recipe details. */
+/**
+ * The New post screen. Videos and recipes are separate posts (Aviv 2026-12-11):
+ * - A video (after filming or the camera roll): caption + video only. It goes to For You and your profile, never to Recipes.
+ * - A recipe (Add a recipe): name, photo, numbers, ingredients, steps. It goes to the Recipes page. No video.
+ */
 export default function WriteRecipe() {
-  const params = useLocalSearchParams<{ video?: string; speed?: string; start?: string; end?: string; filter?: Filmed['filter']; cuts?: string; music?: string; mvol?: string; ovol?: string; texts?: string; cover?: string; slides?: string }>();
+  const params = useLocalSearchParams<{ mode?: 'video' | 'recipe'; video?: string; speed?: string; start?: string; end?: string; filter?: Filmed['filter']; cuts?: string; music?: string; mvol?: string; ovol?: string; texts?: string; cover?: string; slides?: string }>();
   const { addRecipe, setPhoto } = useStore(useShallow((s) => ({ addRecipe: s.addRecipe, setPhoto: s.setPhoto })));
   const [photo, setPhotoUri] = useState<string | null>(null);
   const [video, setVideo] = useState<Filmed | null>(params.video ? { uri: params.video, speed: Number(params.speed) || 1, trim: params.end ? [Number(params.start) || 0, Number(params.end)] : undefined, filter: params.filter, cuts: cutsFromParam(params.cuts),
@@ -32,6 +37,8 @@ export default function WriteRecipe() {
   const [slides, setSlides] = useState<string[] | null>(slidesFromParam(params.slides) ?? null);
   const [slideMusic, setSlideMusic] = useState<string | undefined>(params.slides ? params.music || 'sunny' : undefined);
   const hasMedia = !!video || !!slides;
+  const [mode] = useState<'video' | 'recipe'>(params.video || params.slides || params.mode === 'video' ? 'video' : 'recipe');
+  const isVideo = mode === 'video';
   const { userId, me } = useSocial();
   const canPost = !!(userId && me);
   const [post, setPost] = useState(true);
@@ -42,32 +49,44 @@ export default function WriteRecipe() {
   const [ing, setIng] = useState('');
   const [steps, setSteps] = useState('');
   const lines = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
-  // A video post only needs the video; the recipe is optional. A recipe without a video needs the basics.
-  const valid = hasMedia ? true : title.trim() && Number(n.kcal) > 0 && lines(ing).length && lines(steps).length;
-  const [more, setMore] = useState(false);
+  // A video post only needs the video. A recipe needs the basics.
+  const valid = isVideo ? hasMedia : title.trim() && Number(n.kcal) > 0 && lines(ing).length && lines(steps).length;
 
-  const save = () => {
+  const save = async () => {
     const kcal = Number(n.kcal) || 0, p = Number(n.p) || 0;
-    const name = title.trim() || caption.trim().split('\n')[0].slice(0, 40) || (slides ? 'Photo slideshow' : 'Cooking video');
+    const name = isVideo ? caption.trim().split('\n')[0].slice(0, 40) || (slides ? 'Photo slideshow' : 'Video') : title.trim();
     const tags = [kcal > 0 && kcal < 400 && 'Under 400', p >= 25 && 'High protein'].filter((x): x is string => !!x);
     const shared = canPost && post;
     const why = shared && blockedReason([name, caption, ing, steps, ...(video?.texts ?? []).map((t) => t.text)].join('\n'));
     if (why) return Alert.alert('Change a few words', why);
-    const id = addRecipe({
-      own: true, shared, posted: shared ? Date.now() : undefined, title: name, caption: caption.trim() || undefined, cat,
-      min: Number(n.min) || (hasMedia ? 0 : 20), serv: Number(n.serv) || 1, kcal, p, c: Number(n.c) || 0, f: Number(n.f) || 0, tags, ing: lines(ing), steps: lines(steps),
+    // No cover picked: a frame from the video is the cover (Aviv 2026-12-11), so tiles are never blank.
+    let cover = video?.cover;
+    if (isVideo && video && !cover) {
+      const frame = await videoFrame(video.uri, video.trim?.[0] ?? 0);
+      cover = frame ? await keepVideo(frame).catch(() => frame) : undefined;
+    }
+    const id = addRecipe(isVideo ? {
+      kind: 'video', own: true, shared, posted: shared ? Date.now() : undefined, title: name, caption: caption.trim() || undefined, cat,
+      min: 0, serv: 1, kcal: 0, p: 0, c: 0, f: 0, tags: [], ing: [], steps: [],
       video: video?.uri, speed: video?.speed, trim: video?.trim, cuts: video?.cuts, filter: video?.filter,
-      slides: slides ?? undefined, music: video ? video.music : slideMusic, mvol: video ? video.mvol : slideMusic ? 0.8 : undefined, ovol: video?.ovol, texts: video?.texts, cover: video?.cover,
+      slides: slides ?? undefined, music: video ? video.music : slideMusic, mvol: video ? video.mvol : slideMusic ? 0.8 : undefined, ovol: video?.ovol, texts: video?.texts, cover,
+    } : {
+      kind: 'recipe', own: true, shared, posted: shared ? Date.now() : undefined, title: name, caption: caption.trim() || undefined, cat,
+      min: Number(n.min) || 20, serv: Number(n.serv) || 1, kcal, p, c: Number(n.c) || 0, f: Number(n.f) || 0, tags, ing: lines(ing), steps: lines(steps),
     });
-    if (photo) setPhoto(id, photo);
+    if (photo && !isVideo) setPhoto(id, photo);
     if (shared && userId) {
       const recipe = useStore.getState().mine.find((r) => r.id === id)!;
       setShared(userId, recipe, true, photo ?? undefined).catch((e) => {
         useStore.getState().updateRecipe(id, { shared: false, posted: undefined });
-        Alert.alert('Saved, but not posted', errText(e, 'Try posting it again from the recipe page.'));
+        Alert.alert('Saved, but not posted', errText(e, isVideo ? 'Try posting it again later.' : 'Try posting it again from the recipe page.'));
       });
     }
-    router.replace({ pathname: '/recipe/[id]', params: { id } });
+    if (isVideo) {
+      // A video opens in the player, like it will look in For You.
+      useSocial.getState().set({ watch: { posts: [useStore.getState().mine.find((r) => r.id === id)!], index: 0 } });
+      router.replace('/watch');
+    } else router.replace({ pathname: '/recipe/[id]', params: { id } });
   };
 
   const num = (k: keyof typeof n, label: string) => (
@@ -77,11 +96,11 @@ export default function WriteRecipe() {
 
   return (
     <Screen edges={[]} bg={Colors.surface}>
-      <T variant="h2">New post</T>
+      <T variant="h2">{isVideo ? 'New video' : 'New recipe'}</T>
 
       <Row style={{ alignItems: 'flex-start', flexWrap: 'nowrap', gap: 12 }}>
         <View style={{ flex: 1, minHeight: 190, backgroundColor: Colors.bg, borderRadius: Radius.md, padding: 12 }}>
-          <TextInput value={caption} onChangeText={setCaption} placeholder={tr("Write a caption…")} placeholderTextColor={Colors.muted} multiline maxLength={300}
+          <TextInput value={caption} onChangeText={setCaption} placeholder={tr(isVideo ? 'Write a caption…' : 'Say something about it (optional)')} placeholderTextColor={Colors.muted} multiline maxLength={300}
             style={{ flex: 1, fontSize: 16, color: Colors.ink, textAlignVertical: 'top' }} />
         </View>
         {video ? (
@@ -97,6 +116,10 @@ export default function WriteRecipe() {
             <Pressable onPress={() => { slides.forEach((u) => deleteRecipePhoto(u)); setSlides(null); }} style={{ position: 'absolute', bottom: 6, left: 6, right: 6, paddingVertical: 5, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center' }}>
               <T style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>Remove</T>
             </Pressable>
+          </View>
+        ) : isVideo ? (
+          <View style={{ width: 112, height: 190, borderRadius: Radius.md, backgroundColor: Colors.surface2, alignItems: 'center', justifyContent: 'center', padding: 8 }}>
+            <T variant="muted" style={{ textAlign: 'center' }}>Pick a video below</T>
           </View>
         ) : (
           <Pressable onPress={choosePhoto} accessibilityLabel={photo ? 'Change photo' : 'Add a photo'}
@@ -114,7 +137,7 @@ export default function WriteRecipe() {
           </ScrollView>
         </View>
       )}
-      {!hasMedia && (
+      {isVideo && !hasMedia && (
         <Row>
           <Button title="Film a video" kind="primary" onPress={async () => { const v = await filmVideo(); if (v) setVideo(v); }} />
           <Button title="Camera roll" onPress={async () => {
@@ -124,9 +147,7 @@ export default function WriteRecipe() {
           }} />
         </Row>
       )}
-      {hasMedia && !more && <Button title="+ Add the recipe (optional)" kind="ghost" onPress={() => setMore(true)} />}
-
-      {(!hasMedia || more) && <>
+      {!isVideo && <>
       <T variant="label">Recipe</T>
       <Field label="Recipe name" value={title} onChangeText={setTitle} placeholder={tr("Mom's lentil salad")} />
       <Segmented value={cat} onChange={setCat} options={MEALS.map((m) => ({ value: m, label: m }))} />
@@ -137,7 +158,7 @@ export default function WriteRecipe() {
       </>}
       {canPost && (
         <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-          <T style={{ flex: 1 }}>Post to Watch and my account</T>
+          <T style={{ flex: 1 }}>{isVideo ? 'Post to For You and my profile' : 'Post to Recipes and my profile'}</T>
           <Switch value={post} onValueChange={setPost} trackColor={{ true: Colors.accent, false: Colors.line }} />
         </Row>
       )}

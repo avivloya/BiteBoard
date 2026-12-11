@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Masonry } from '@/components/recipe-card';
-import { RecipeVideo } from '@/components/recipe-video';
+import { VideoThumb } from '@/components/video-thumb';
 import { Row } from '@/components/screen';
 import { Avatar, Verified } from '@/components/social';
 import { Chip, T } from '@/components/ui';
@@ -18,7 +18,7 @@ import { tagsOf } from '@/lib/hashtags';
 import { type PublicProfile, searchPeople, searchPosts, socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
 import { useStore } from '@/lib/store';
-import type { Recipe } from '@/lib/types';
+import { isVideoPost, type Recipe } from '@/lib/types';
 
 type Tab = 'top' | 'people' | 'videos' | 'recipes' | 'tags';
 const TABS: { v: Tab; label: string }[] = [{ v: 'top', label: 'Top' }, { v: 'people', label: 'Accounts' }, { v: 'videos', label: 'Videos' }, { v: 'recipes', label: 'Recipes' }, { v: 'tags', label: 'Hashtags' }];
@@ -26,7 +26,7 @@ const RECENT = 'biteboard:recent-search';
 
 /** Search everything: people, videos, recipes and hashtags. Start with @ for people or # for hashtags. */
 export default function Search() {
-  const { userId, forYou, friendIds } = useSocial();
+  const { userId, forYou, recipePosts: recipePostsAll, friendIds } = useSocial();
   const mine = useStore((s) => s.mine);
   const [q, setQ] = useState('');
   const [tab, setTab] = useState<Tab>('top');
@@ -57,17 +57,18 @@ export default function Search() {
 
   const pool = useMemo(() => {
     const seen = new Set<string>(), all: Recipe[] = [];
-    for (const r of [...remote, ...forYou, ...mine, ...LIBRARY]) { const k = `${r.byId ?? ''}:${r.id}`; if (!seen.has(k)) { seen.add(k); all.push(r); } }
+    for (const r of [...remote, ...forYou, ...recipePostsAll, ...mine, ...LIBRARY]) { const k = `${r.byId ?? ''}:${r.id}`; if (!seen.has(k)) { seen.add(k); all.push(r); } }
     return all;
-  }, [remote, forYou, mine]);
+  }, [remote, forYou, recipePostsAll, mine]);
 
   const found = useMemo(() => {
     if (!term || atOnly) return [];
     return pool.filter((r) => tagOnly ? tagsOf(r).some((x) => x.startsWith(term))
       : `${r.title} ${r.caption ?? ''} ${r.by ?? ''} ${r.ing.join(' ')} ${tagsOf(r).join(' ')}`.toLowerCase().includes(term));
   }, [pool, term, tagOnly, atOnly]);
-  const videos = found.filter((r) => r.video || r.slides?.length);
-  const recipes = found.filter((r) => (!r.video && !r.slides?.length) || r.kcal > 0);
+  // Videos and recipes are separate posts (Aviv 2026-12-11).
+  const videos = found.filter(isVideoPost);
+  const recipes = found.filter((r) => !isVideoPost(r));
   const tags = useMemo(() => {
     const n: Record<string, number> = {};
     for (const r of pool) for (const x of tagsOf(r)) if (!term || x.includes(term)) n[x] = (n[x] ?? 0) + 1;
@@ -95,7 +96,7 @@ export default function Search() {
     <View style={s.grid}>
       {list.map((r, i) => (
         <Pressable key={`${r.byId ?? ''}:${r.id}`} onPress={() => watch(i)} style={s.vid} accessibilityRole="button" accessibilityLabel={r.caption || r.title}>
-          {r.cover || r.slides?.[0] ? <Image source={{ uri: r.cover ?? r.slides![0] }} style={{ flex: 1 }} contentFit="cover" /> : <RecipeVideo uri={r.video!} controls={false} muted speed={r.speed} filter={r.filter} style={{ flex: 1 }} />}
+          <VideoThumb r={r} />
           <View style={s.vidInfo}>{!!r.by && <T style={s.vidText}>@{r.by}</T>}<T style={[s.vidText, { fontWeight: '700' }]} numberOfLines={1}>{r.caption || r.title}</T></View>
         </Pressable>
       ))}
