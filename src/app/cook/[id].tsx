@@ -22,7 +22,8 @@ export default function Cook() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const feed = useSocial((s) => s.feed);
   const forYou = useSocial((s) => s.forYou);
-  const recipe = findRecipe(id, [...feed, ...forYou]);
+  const recipePostsAll = useSocial((s) => s.recipePosts);
+  const recipe = findRecipe(id, [...feed, ...recipePostsAll, ...forYou]);
   const [i, setI] = useState(-1); // -1 is the ingredients page
   const [talk, setTalk] = useState(true);
   const [timer, setTimer] = useState<{ end: number; left: number } | null>(null);

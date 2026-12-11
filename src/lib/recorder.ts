@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
+import { ActionSheetIOS, Alert, Platform } from 'react-native';
 
 import type { VideoFilter } from '@/components/recipe-video';
+import { tr } from '@/lib/i18n';
 import type { VideoText } from '@/lib/types';
 
 export type Filmed = {
@@ -45,6 +47,21 @@ export function startPost(sound?: unknown) {
   pending?.(null);
   pending = null;
   router.push({ pathname: '/record-video', params: { post: '1' } });
+}
+
+/**
+ * The + button: a video and a recipe are two separate posts (Aviv 2026-12-11).
+ * A video opens the Chompo camera and goes to For You; a recipe opens the recipe form and goes to the Recipes page.
+ */
+export function newPost() {
+  const video = () => startPost();
+  const recipe = () => router.push({ pathname: '/write-recipe', params: { mode: 'recipe' } });
+  if (Platform.OS === 'ios') {
+    ActionSheetIOS.showActionSheetWithOptions({ title: tr('New post'), options: [tr('Post a video'), tr('Post a recipe'), tr('Cancel')], cancelButtonIndex: 2 },
+      (i) => { if (i === 0) video(); if (i === 1) recipe(); });
+  } else {
+    Alert.alert(tr('New post'), undefined, [{ text: tr('Post a video'), onPress: video }, { text: tr('Post a recipe'), onPress: recipe }, { text: tr('Cancel'), style: 'cancel' }]);
+  }
 }
 
 /** Called by the camera screen when it closes. Returns false if no one was waiting (a new post). */

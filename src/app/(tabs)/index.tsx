@@ -9,7 +9,7 @@ import { refreshSocial } from '@/components/social';
 import { StoriesRow, useAddStory } from '@/components/stories';
 import { loadStories } from '@/lib/stories';
 import { LIBRARY } from '@/data/recipes';
-import { ensureSession, forYouPosts, socialConfigured } from '@/lib/social';
+import { ensureSession, recipePosts, socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
 import { Fold } from '@/components/fold';
 import { MealResult } from '@/components/meal-result';
@@ -51,13 +51,13 @@ export default function Today() {
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
   // Posts from people you follow (when signed in), then library ideas that fit what's left today.
-  const forYou = useSocial((s) => s.forYou);
+  const forYou = useSocial((s) => s.recipePosts);
   const addStory = useAddStory();
   const load = useCallback(() => {
     if (!socialConfigured) return Promise.resolve();
     return ensureSession()
       .then(async (id) => {
-        useSocial.getState().set({ userId: id, forYou: await forYouPosts(id, 12) });
+        useSocial.getState().set({ userId: id, recipePosts: await recipePosts(id, 40) });
         // People you follow (for the stories row) and everyone's live stories.
         if (!useSocial.getState().me) await refreshSocial(id).catch(() => {});
         await loadStories().catch(() => {});

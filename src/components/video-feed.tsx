@@ -19,7 +19,7 @@ import { LightColors as Colors } from '@/constants/theme';
 import { tr } from '@/lib/i18n';
 import { SHARE_URL } from '@/constants/app';
 import {
-  addComment, type Comment, commentCounts, commentsOn, deleteComment, hide, likesFor, postKey, report, sendMessage, setLike, sharedPost, socialConfigured,
+  addComment, type Comment, commentCounts, commentsOn, deleteComment, hide, likesFor, postKey, report, sendMessage, setLike, setShared, sharedPost, socialConfigured,
 } from '@/lib/social';
 import { ago } from '@/lib/ago';
 import { useSocial } from '@/lib/social-store';
@@ -28,7 +28,7 @@ import { startPost } from '@/lib/recorder';
 import { useStore } from '@/lib/store';
 import { toggleSavedVideo, useExtras } from '@/lib/extras';
 import { track } from '@/lib/for-you';
-import type { Recipe } from '@/lib/types';
+import { type Recipe, videoHasRecipe } from '@/lib/types';
 import { errText } from '@/lib/errors';
 
 export const CREAM = '#F8EFE2';
@@ -215,9 +215,9 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
               <Row style={{ gap: 6 }}>{r.official ? <ChompoAvatar size={22} /> : author && <Avatar p={author} size={22} />}<T style={s.handle}>@{r.by}</T><Verified on={r.official || author?.verified} color={CREAM} /></Row>
             </Pressable>
           )}
-          {!!r.title && r.title !== r.caption && <T style={{ color: '#fff', fontWeight: '800', fontSize: 14.5 }} numberOfLines={1}>{r.title}</T>}
+          {r.kind !== 'video' && !!r.title && r.title !== r.caption && <T style={{ color: '#fff', fontWeight: '800', fontSize: 14.5 }} numberOfLines={1}>{r.title}</T>}
           {!!r.caption && <T style={{ color: '#fff', fontSize: 12.5, lineHeight: 16 }} numberOfLines={2}>{r.caption}</T>}
-          {r.kcal > 0 && (
+          {videoHasRecipe(r) && (
             <Pressable onPress={() => leave(() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } }))} style={s.recipe} accessibilityRole="button">
               <T style={{ color: Colors.ink, fontWeight: '700', fontSize: 11.5 }}>View recipe · {Math.round(r.kcal)} kcal</T>
             </Pressable>
@@ -278,7 +278,19 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
         <Sheet onClose={() => setSheet(null)} title={!post.official && (!post.byId || post.byId === userId) ? 'Your video' : 'More'}>
           {post.official ? (
             <Option label="Not interested" onPress={() => { track(post, postKey(post, userId), 'not_interested'); hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />
-          ) : !post.byId || post.byId === userId ? <T variant="muted">This is your video. Delete it from its recipe page.</T> : (
+          ) : !post.byId || post.byId === userId ? (
+            <Option label="Delete video" danger onPress={() => Alert.alert(tr('Delete this video?'), tr('It will be removed from For You and your profile.'), [
+              { text: tr('Keep it'), style: 'cancel' },
+              { text: tr('Delete'), style: 'destructive', onPress: async () => {
+                const mine = useStore.getState().mine.find((x) => x.id === post.id);
+                if (userId && (mine?.shared || post.byId === userId)) await setShared(userId, post, false).catch(() => {});
+                if (mine) useStore.getState().deleteRecipe(post.id);
+                useSocial.getState().set({ forYou: useSocial.getState().forYou.filter((x) => !(x.id === post.id && x.byId === post.byId)) });
+                setSheet(null);
+                if (!embedded) router.back();
+              } },
+            ])} />
+          ) : (
             <>
               <Option label="Report video" onPress={() => setSheet('report')} />
               <Option label="Not interested" onPress={() => { track(post, postKey(post, userId), 'not_interested'); hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />

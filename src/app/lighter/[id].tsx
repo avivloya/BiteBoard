@@ -18,7 +18,8 @@ export default function MakeLighter() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const feed = useSocial((s) => s.feed);
   const forYou = useSocial((s) => s.forYou);
-  const recipe = findRecipe(id, [...feed, ...forYou]);
+  const recipePostsAll = useSocial((s) => s.recipePosts);
+  const recipe = findRecipe(id, [...feed, ...recipePostsAll, ...forYou]);
   const { addRecipe, countAiUse } = useStore(useShallow((s) => ({ addRecipe: s.addRecipe, countAiUse: s.countAiUse })));
   const isPro = usePro((s) => s.isPro);
   const [out, setOut] = useState<Lighter | null>(null);

@@ -7,7 +7,7 @@ import { File } from 'expo-file-system';
 import { setEventUploader, setServerScores } from './for-you';
 import { blockedReason, clean, maskSwears } from './moderation';
 import { useSocial } from './social-store';
-import type { Recipe } from './types';
+import { isVideoPost, type Recipe } from './types';
 
 // Chompo's Supabase project. Both values are public (safe to ship in the app); a .env file can override them.
 export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://dbzxbsnkgtlqaeuzpjor.supabase.co';
@@ -162,6 +162,14 @@ export async function forYouPosts(userId: string, limit = 60) {
   return ((data ?? []) as unknown as Row[]).map(toPost).filter(visible);
 }
 
+/** Newest recipe posts (no video, no slideshow) from everyone except you, for the Recipes page. */
+export async function recipePosts(userId: string, limit = 120) {
+  const { data, error } = await db().from('shared_recipes').select('id, owner, recipe, created_at, profiles(handle)')
+    .neq('owner', userId).is('recipe->>video', null).is('recipe->slides', null).order('created_at', { ascending: false }).limit(limit);
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as unknown as Row[]).map(toPost).filter((r) => !isVideoPost(r)).filter(visible);
+}
+
 /**
  * Posts ranked For You by the server (migration 0019): your taste, who you follow, freshness and everyone's engagement.
  * Also starts saving what you watch to video_events. Falls back to the newest posts if the migration isn't run yet.
@@ -172,10 +180,10 @@ export async function forYouRanked(userId: string, limit = 120) {
     if (error) throw new Error(error.message);
   });
   const { data, error } = await db().rpc('for_you_feed', { lim: limit });
-  if (error) { setServerScores({}); return forYouPosts(userId, 80); }
+  if (error) { setServerScores({}); return (await forYouPosts(userId, 80)).filter(isVideoPost); }
   const rows = (data ?? []) as (Row & { id: string; handle: string; score: number })[];
   setServerScores(Object.fromEntries(rows.map((r) => [`${r.owner}:${r.id}`, r.score])));
-  return rows.map((r) => toPost({ ...r, profiles: { handle: r.handle } })).filter(visible);
+  return rows.map((r) => toPost({ ...r, profiles: { handle: r.handle } })).filter(visible).filter(isVideoPost);
 }
 
 /** Hides posts from people you blocked, and posts you reported or marked "not interested". */
@@ -310,10 +318,10 @@ export async function deleteComment(id: string) {
 }
 
 /** What travels with a shared video, so the chat can show and play it. */
-export type SharedPost = Pick<Recipe, 'id' | 'byId' | 'by' | 'title' | 'caption' | 'video' | 'speed' | 'trim' | 'cuts' | 'filter' | 'mirror' | 'music' | 'mvol' | 'ovol' | 'texts' | 'cover' | 'slides'>;
+export type SharedPost = Pick<Recipe, 'id' | 'byId' | 'by' | 'title' | 'caption' | 'video' | 'speed' | 'trim' | 'cuts' | 'filter' | 'mirror' | 'music' | 'mvol' | 'ovol' | 'texts' | 'cover' | 'slides' | 'kind'>;
 export type Message = { id: string; sender: string; recipient: string; body: string; post: SharedPost | null; created_at: string; read_at: string | null };
 
-export const sharedPost = (r: Recipe): SharedPost => ({ id: r.id, byId: r.byId, by: r.by, title: r.title, caption: r.caption, video: r.video, speed: r.speed, trim: r.trim, cuts: r.cuts, filter: r.filter, mirror: r.mirror, music: r.music, mvol: r.mvol, ovol: r.ovol, texts: r.texts, cover: r.cover, slides: r.slides });
+export const sharedPost = (r: Recipe): SharedPost => ({ id: r.id, byId: r.byId, by: r.by, title: r.title, caption: r.caption, video: r.video, speed: r.speed, trim: r.trim, cuts: r.cuts, filter: r.filter, mirror: r.mirror, music: r.music, mvol: r.mvol, ovol: r.ovol, texts: r.texts, cover: r.cover, slides: r.slides, kind: r.kind });
 
 export async function sendMessage(userId: string, to: string, body: string, post?: SharedPost) {
   const { error } = await db().from('messages').insert({ sender: userId, recipient: to, body: clean(body.slice(0, 1000)), post: post ?? null });
