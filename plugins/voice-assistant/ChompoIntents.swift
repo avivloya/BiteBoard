@@ -36,8 +36,6 @@ enum ChompoAssistantBridge {
 enum FoodName: String, AppEnum {
   case banana = "banana"
   case bananas = "bananas"
-  case apple = "apple"
-  case apples = "apples"
   case orange = "orange"
   case oranges = "oranges"
   case grapes = "grapes"
@@ -155,8 +153,6 @@ enum FoodName: String, AppEnum {
   static let caseDisplayRepresentations: [FoodName: DisplayRepresentation] = [
     .banana: "banana",
     .bananas: "bananas",
-    .apple: "apple",
-    .apples: "apples",
     .orange: "orange",
     .oranges: "oranges",
     .grapes: "grapes",
