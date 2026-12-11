@@ -30,9 +30,9 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 export function MacroBar({ label, value, goal, color }: { label: string; value: number; goal: number; color: string }) {
   return (
     <View style={{ gap: 4 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <T style={{ fontSize: 13 }}>{label}</T>
-        <T variant="num">{Math.round(value)} / {goal} g</T>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <T style={{ fontSize: 13, lineHeight: 18 }}>{label}</T>
+        <T variant="num" style={{ fontSize: 13, lineHeight: 18 }}>{Math.round(value)} / {goal} g</T>
       </View>
       <View style={{ height: 8, borderRadius: 99, backgroundColor: Colors.surface2, overflow: 'hidden' }}>
         <Fill pct={Math.min(100, goal ? (value / goal) * 100 : 0)} color={color} />

@@ -3,7 +3,7 @@ import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Press } from '@/components/press';
 import { Avatar } from '@/components/social';
-import { T } from '@/components/ui';
+import { T, PlusIcon } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import type { PublicProfile } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
@@ -46,7 +46,7 @@ export function StoriesRow({ onAdd }: { onAdd: () => void }) {
         : (
           <Press onPress={onAdd} accessibilityRole="button" accessibilityLabel="Add to your story" style={{ padding: 6 }}>
             <Avatar p={mePic} size={58} />
-            <View style={s.plus}><T style={{ color: Colors.accentInk, fontWeight: '800', fontSize: 16, lineHeight: 18 }}>+</T></View>
+            <View style={s.plus}><PlusIcon size={10} color={Colors.accentInk} weight={2.4} /></View>
           </Press>
         ))}
       {ids.map((id) => {

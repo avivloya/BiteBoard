@@ -1,3 +1,4 @@
+import { isImperial } from '@/constants/app';
 import { useExtras } from './extras';
 import { useStore } from './store';
 import { streakInfo } from './streak';
@@ -37,8 +38,12 @@ export function myXp() {
     { id: 'target10', emoji: '🎯', title: 'On target', how: 'Stay within your calories on 10 days', done: onTarget >= 10 },
     { id: 'protein7', emoji: '💪', title: 'Protein pro', how: 'Hit your protein goal on 7 days', done: proteinDays >= 7 },
     { id: 'weigh4', emoji: '⚖️', title: 'Check-in champ', how: 'Log your weight 4 times', done: weighIns >= 4 },
-    { id: 'lost2', emoji: '📉', title: 'First 2 kg', how: 'Lose 2 kg (4.4 lb)', done: lost >= 2 },
-    { id: 'lost5', emoji: '🌟', title: 'Five down', how: 'Lose 5 kg (11 lb)', done: lost >= 5 },
+    // Shown in the person's own units (lb is the default).
+    ...(isImperial(s.profile)
+      ? [{ id: 'lost2', emoji: '📉', title: 'First 5 lb', how: 'Lose 5 lb', done: lost >= 2.27 },
+         { id: 'lost5', emoji: '🌟', title: 'Ten down', how: 'Lose 10 lb', done: lost >= 4.54 }]
+      : [{ id: 'lost2', emoji: '📉', title: 'First 2 kg', how: 'Lose 2 kg', done: lost >= 2 },
+         { id: 'lost5', emoji: '🌟', title: 'Five down', how: 'Lose 5 kg', done: lost >= 5 }]),
     { id: 'chef', emoji: '👩‍🍳', title: 'Home chef', how: 'Make 3 recipes of your own', done: recipes >= 3 },
   ];
   return { xp, level, intoLevel: xp - floor, levelSize: need, badges, freezes: ex.freezes };

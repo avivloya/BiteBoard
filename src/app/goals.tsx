@@ -32,7 +32,7 @@ export default function Goals() {
   return (
     <Screen edges={[]} bg={Colors.surface}>
       <T variant="h2">Calorie and macro goals</T>
-      <T variant="muted">Your daily targets on the Tracker. Protein and carbs have 4 kcal per gram, fat has 9.</T>
+      <T variant="muted">Your daily targets on Today. Protein and carbs have 4 kcal per gram, fat has 9.</T>
 
       <Field label="Daily calories (kcal)" value={v.kcal} onChangeText={(x) => { setErr(''); setV({ ...v, kcal: x }); }} keyboardType="number-pad" />
       <Row style={{ flexWrap: 'nowrap' }}>

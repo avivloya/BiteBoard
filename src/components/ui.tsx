@@ -1,3 +1,4 @@
+import Svg, { Path } from 'react-native-svg';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps, type TextProps, type ViewStyle } from 'react-native';
@@ -130,3 +131,21 @@ export const styles = StyleSheet.create({
   segOn: { backgroundColor: Colors.surface },
   segText: { fontSize: 14, fontWeight: '600', color: Colors.muted },
 });
+
+/** A + drawn as two lines, so it sits exactly in the middle of its circle (a typed "+" sits high/low depending on the font). */
+export function PlusIcon({ size = 14, color = '#fff', weight = 2.4 }: { size?: number; color?: string; weight?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M12 3v18M3 12h18" stroke={color} strokeWidth={(weight * 24) / size} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+/** An ✕ drawn as two lines, centered exactly in its button (the typed ✕ sits off-center in many fonts). */
+export function CloseIcon({ size = 14, color = '#fff', weight = 2.2 }: { size?: number; color?: string; weight?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M5 5l14 14M19 5L5 19" stroke={color} strokeWidth={(weight * 24) / size} strokeLinecap="round" />
+    </Svg>
+  );
+}

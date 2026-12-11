@@ -11,7 +11,7 @@ import { Row, Screen } from '@/components/screen';
 import { Avatar, FollowCounts, refreshSocial, Verified } from '@/components/social';
 import { TourTarget } from '@/components/tour';
 import { LogToolsButton } from '@/components/log-tools';
-import { Button, Chip, Field, Panel, T } from '@/components/ui';
+import { Button, Chip, Field, Panel, PlusIcon, T } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { activityNewCount, conversations, ensureSession, HANDLE_RULE, saveProfile, socialConfigured, typedHandle } from '@/lib/social';
 import { startPost } from '@/lib/recorder';
@@ -93,7 +93,7 @@ export default function Account() {
         <Pressable onPress={() => (!me ? router.push('/edit-profile') : story ? setStoryMenu(true) : addStory())}
           accessibilityRole="button" accessibilityLabel={!me ? 'Change profile picture' : story ? 'Your story' : 'Add to your story'}>
           <View style={[styles.ring, story && { borderWidth: 4, padding: 4, borderColor: story === 'new' ? Colors.accent : Colors.line }]}><Avatar p={me ?? { name, photo: profile?.photo }} size={92} /></View>
-          <View style={styles.camera}><T style={{ color: Colors.bg, fontSize: me ? 18 : 13, fontWeight: '800', lineHeight: me ? 20 : undefined }}>{me ? '+' : '✎'}</T></View>
+          <View style={styles.camera}>{me ? <PlusIcon size={12} color={Colors.bg} weight={2.6} /> : <T style={{ color: Colors.bg, fontSize: 13, fontWeight: '800' }}>✎</T>}</View>
         </Pressable>
         {storyMenu && userId && (
           <Sheet title="Your story" onClose={() => setStoryMenu(false)}>
@@ -145,10 +145,13 @@ function Posts({ recipes }: { recipes: Recipe[] }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <Pressable onPress={() => startPost()} accessibilityRole="button" accessibilityLabel="New post" style={[styles.tile, { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface2, borderStyle: 'dashed' }]}>
-        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
-          <T style={{ fontSize: 28, lineHeight: 30, color: Colors.accentInk, fontWeight: '700' }}>+</T>
+        {/* The brown circle sits dead center of the tile; the label hangs just below it without pushing it up. */}
+        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <PlusIcon size={22} color={Colors.accentInk} weight={2.6} />
         </View>
-        <T style={{ fontSize: 13, fontWeight: '700', color: Colors.ink }}>New post</T>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: '50%', marginTop: 34, alignItems: 'center' }}>
+          <T style={{ fontSize: 13, fontWeight: '700', color: Colors.ink }}>New post</T>
+        </View>
       </Pressable>
       {recipes.map((r) => (
         <Pressable key={r.id} onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })} style={styles.tile} accessibilityLabel={`${r.title}${r.video ? ', video' : ''}`}>

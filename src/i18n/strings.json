@@ -842,7 +842,19 @@
   "Avocado egg toast": "טוסט אבוקדו וביצה",
   "Banana peanut butter protein smoothie": "שייק חלבון בננה וחמאת בוטנים",
   "Turkey sausage breakfast burrito": "בוריטו בוקר עם נקניקיית הודו",
-  "Lighter chicken Caesar salad": "סלט קיסר עוף קליל"
+  "Lighter chicken Caesar salad": "סלט קיסר עוף קליל",
+  "First 5 lb": "5 ליברות ראשונות",
+  "Lose 5 lb": "לרדת 5 ליברות",
+  "Ten down": "עשר ירדו",
+  "Lose 10 lb": "לרדת 10 ליברות",
+  "Lose 2 kg": "לרדת 2 ק\"ג",
+  "Lose 5 kg": "לרדת 5 ק\"ג",
+  "Your daily targets on Today. Protein and carbs have 4 kcal per gram, fat has 9.": "היעדים היומיים שלך בעמוד היום. בחלבון ובפחמימות יש 4 קלוריות לגרם, בשומן 9.",
+  "Set up Chompo": "הגדרת Chompo",
+  "Two quick choices. You can change them any time in Settings.": "שתי בחירות מהירות. אפשר לשנות אותן בכל זמן בהגדרות.",
+  "Dynamic Island": "Dynamic Island",
+  "See calories left on your Lock Screen and in the Dynamic Island.": "רואים כמה קלוריות נשארו במסך הנעילה וב-Dynamic Island.",
+  "Keep your food log and weight private. Chompo asks each time it opens.": "יומן האוכל והמשקל נשארים פרטיים. Chompo ישאל בכל פתיחה."
  },
  "zh": {
   "${n}/month": "${n}/月",
@@ -1687,7 +1699,19 @@
   "Avocado egg toast": "牛油果鸡蛋吐司",
   "Banana peanut butter protein smoothie": "香蕉花生酱蛋白奶昔",
   "Turkey sausage breakfast burrito": "火鸡香肠早餐卷饼",
-  "Lighter chicken Caesar salad": "轻盈鸡肉凯撒沙拉"
+  "Lighter chicken Caesar salad": "轻盈鸡肉凯撒沙拉",
+  "First 5 lb": "首个5磅",
+  "Lose 5 lb": "减重5磅",
+  "Ten down": "减掉10磅",
+  "Lose 10 lb": "减重10磅",
+  "Lose 2 kg": "减重2公斤",
+  "Lose 5 kg": "减重5公斤",
+  "Your daily targets on Today. Protein and carbs have 4 kcal per gram, fat has 9.": "你在“今天”页面的每日目标。蛋白质和碳水每克4千卡，脂肪每克9千卡。",
+  "Set up Chompo": "设置 Chompo",
+  "Two quick choices. You can change them any time in Settings.": "两个快速选择，随时可以在设置中更改。",
+  "Dynamic Island": "灵动岛",
+  "See calories left on your Lock Screen and in the Dynamic Island.": "在锁定屏幕和灵动岛上查看剩余热量。",
+  "Keep your food log and weight private. Chompo asks each time it opens.": "让你的饮食记录和体重保持私密。每次打开 Chompo 时都会验证。"
  },
  "es": {
   "${n}/month": "${n} al mes",
@@ -2532,7 +2556,19 @@
   "Avocado egg toast": "Tostada de aguacate y huevo",
   "Banana peanut butter protein smoothie": "Batido proteico de plátano y mantequilla de cacahuete",
   "Turkey sausage breakfast burrito": "Burrito de desayuno con salchicha de pavo",
-  "Lighter chicken Caesar salad": "Ensalada César de pollo ligera"
+  "Lighter chicken Caesar salad": "Ensalada César de pollo ligera",
+  "First 5 lb": "Primeras 5 lb",
+  "Lose 5 lb": "Baja 5 lb",
+  "Ten down": "Diez menos",
+  "Lose 10 lb": "Baja 10 lb",
+  "Lose 2 kg": "Baja 2 kg",
+  "Lose 5 kg": "Baja 5 kg",
+  "Your daily targets on Today. Protein and carbs have 4 kcal per gram, fat has 9.": "Tus metas diarias en Hoy. La proteína y los carbohidratos tienen 4 kcal por gramo, la grasa 9.",
+  "Set up Chompo": "Configura Chompo",
+  "Two quick choices. You can change them any time in Settings.": "Dos opciones rápidas. Puedes cambiarlas cuando quieras en Ajustes.",
+  "Dynamic Island": "Dynamic Island",
+  "See calories left on your Lock Screen and in the Dynamic Island.": "Mira las calorías que te quedan en la pantalla de bloqueo y en la Dynamic Island.",
+  "Keep your food log and weight private. Chompo asks each time it opens.": "Tu registro de comidas y tu peso quedan privados. Chompo lo pide cada vez que se abre."
  },
  "ru": {
   "${n}/month": "${n} в месяц",
@@ -3377,6 +3413,18 @@
   "Avocado egg toast": "Тост с авокадо и яйцом",
   "Banana peanut butter protein smoothie": "Протеиновый смузи с бананом и арахисовой пастой",
   "Turkey sausage breakfast burrito": "Завтрак-буррито с колбасками из индейки",
-  "Lighter chicken Caesar salad": "Лёгкий салат Цезарь с курицей"
+  "Lighter chicken Caesar salad": "Лёгкий салат Цезарь с курицей",
+  "First 5 lb": "Первые 5 фунтов",
+  "Lose 5 lb": "Сбросить 5 фунтов",
+  "Ten down": "Минус десять",
+  "Lose 10 lb": "Сбросить 10 фунтов",
+  "Lose 2 kg": "Сбросить 2 кг",
+  "Lose 5 kg": "Сбросить 5 кг",
+  "Your daily targets on Today. Protein and carbs have 4 kcal per gram, fat has 9.": "Твои дневные цели на странице «Сегодня». В белках и углеводах 4 ккал на грамм, в жирах 9.",
+  "Set up Chompo": "Настройка Chompo",
+  "Two quick choices. You can change them any time in Settings.": "Два быстрых выбора. Их можно изменить в любой момент в настройках.",
+  "Dynamic Island": "Dynamic Island",
+  "See calories left on your Lock Screen and in the Dynamic Island.": "Остаток калорий на экране блокировки и в Dynamic Island.",
+  "Keep your food log and weight private. Chompo asks each time it opens.": "Дневник питания и вес останутся личными. Chompo спросит при каждом открытии."
  }
 }

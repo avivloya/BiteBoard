@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { RecipeVideo, type VideoFilter } from '@/components/recipe-video';
 import { Option, Sheet } from '@/components/safety';
 import { Avatar, Verified } from '@/components/social';
-import { T } from '@/components/ui';
+import { T, CloseIcon } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { ago } from '@/lib/ago';
 import { haptic } from '@/lib/haptics';
@@ -86,7 +86,7 @@ export default function StoryViewer() {
           <T style={[s.shadow, { color: 'rgba(255,255,255,0.85)', fontSize: 13 }]}>{ago(story.at)}</T>
           <View style={{ flex: 1 }} />
           <Pressable onPress={() => setMenu(true)} hitSlop={8} style={s.btn} accessibilityRole="button" accessibilityLabel="More"><T style={{ color: '#fff', fontSize: 18, fontWeight: '800' }}>⋯</T></Pressable>
-          <Pressable onPress={() => router.back()} hitSlop={8} style={s.btn} accessibilityRole="button" accessibilityLabel="Close"><T style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>✕</T></Pressable>
+          <Pressable onPress={() => router.back()} hitSlop={8} style={s.btn} accessibilityRole="button" accessibilityLabel="Close"><CloseIcon size={15} color="#fff" weight={2.2} /></Pressable>
         </View>
       </SafeAreaView>
       {menu && (

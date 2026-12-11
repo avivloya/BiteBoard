@@ -45,7 +45,7 @@ function rowHtml(){
   const bub=(id,label,inner,cls="")=>`<div class="st-bub ${cls}">${inner}<small data-notr>${esc(label)}</small></div>`;
   return `<div class="st-row" role="list" aria-label="Stories">
     ${bub(uidUser,"Your story",mine?`<button class="st-ring ${allSeen(uidUser)?"seen":""}" data-story-open="${esc(uidUser)}" aria-label="See your story" style="--s:62px">${avatar(me,62)}</button>`
-      :`<button class="st-ring add" data-story="add" aria-label="Add to your story" style="--s:62px">${avatar(me,62)}<i class="st-plus">+</i></button>`)}
+      :`<button class="st-ring add" data-story="add" aria-label="Add to your story" style="--s:62px">${avatar(me,62)}<i class="st-plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></i></button>`)}
     ${ids.map(id=>bub(id,S.people[id].handle,ring(id,avatar(S.people[id],62),62))).join("")}</div>`}
 const _today=viewToday;
 viewToday=function(){const h=_today();if(UI.day!==todayKey())return h;const r=rowHtml();return r?h.replace('<div class="today-grid">',r+'<div class="today-grid">'):h};
@@ -163,6 +163,7 @@ const css=document.createElement("style");css.textContent=`
 .st-ring.seen{background:var(--line)}
 .st-ring.add{background:none}
 .st-plus{position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-style:normal;font-weight:800;font-size:16px;line-height:1;display:grid;place-items:center;border:2px solid var(--bg)}
+.st-plus svg{width:10px;height:10px;display:block}
 .acct .pic.st-has>.avatar{outline:4px solid var(--accent);outline-offset:4px}
 .acct .pic.st-has.seen>.avatar{outline-color:var(--line)}
 .st-view{position:fixed;inset:0;z-index:300;background:#1d140d;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none}

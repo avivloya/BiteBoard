@@ -37,10 +37,11 @@ export default function Badges() {
         </View>
       </Panel>
       <T variant="label">Badges · {done} of {x.badges.length}</T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      {/* Three equal columns that fill the width, and every tile in a row the same height. */}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
         {x.badges.map((b, i) => (
-          <Animated.View key={b.id} entering={FadeInDown.delay(i * 30)} style={{ width: '31%' }}>
-            <Panel style={{ alignItems: 'center', gap: 4, padding: 12, opacity: b.done ? 1 : 0.45 }}>
+          <Animated.View key={b.id} entering={FadeInDown.delay(i * 30)} style={{ width: '31.8%' }}>
+            <Panel style={{ flex: 1, alignItems: 'center', gap: 4, padding: 12, opacity: b.done ? 1 : 0.45 }}>
               <T style={{ fontSize: 34 }}>{b.done ? b.emoji : '🔒'}</T>
               <T style={{ fontWeight: '700', fontSize: 13, textAlign: 'center' }}>{b.title}</T>
               <T variant="muted" style={{ fontSize: 11, textAlign: 'center' }}>{b.how}</T>

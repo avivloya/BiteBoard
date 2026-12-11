@@ -140,8 +140,8 @@ function myXp(){
     ["target10","🎯","On target","Stay within your calories on 10 days",onTarget>=10],
     ["protein7","💪","Protein pro","Hit your protein goal on 7 days",proteinDays>=7],
     ["weigh4","⚖️","Check-in champ","Log your weight 4 times",weighIns>=4],
-    ["lost2","📉","First 2 kg","Lose 2 kg (4.4 lb)",lost>=2],
-    ["lost5","🌟","Five down","Lose 5 kg (11 lb)",lost>=5],
+    ...(imp()?[["lost2","📉","First 5 lb","Lose 5 lb",lost>=2.27],["lost5","🌟","Ten down","Lose 10 lb",lost>=4.54]]
+      :[["lost2","📉","First 2 kg","Lose 2 kg",lost>=2],["lost5","🌟","Five down","Lose 5 kg",lost>=5]]),
     ["chef","👩‍🍳","Home chef","Make 3 recipes of your own",recipes>=3],
   ].map(([id,emoji,title,how,done])=>({id,emoji,title,how,done}));
   return{xp,level,into:xp-floor,size:need,badges};

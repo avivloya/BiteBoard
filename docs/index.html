@@ -426,12 +426,11 @@ body.pp-open{overflow:hidden}
 .slider{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:16px;align-items:start}
 .slider::-webkit-scrollbar{display:none}
 .slider>section{scroll-snap-align:start;min-width:0}
-.new-tile{display:grid!important;place-content:center;justify-items:center;gap:2px;color:var(--ink)}
-.new-tile b{width:48px;height:48px;border-radius:50%;background:var(--accent,#6b4026);color:var(--accent-ink,#fff8ee);display:grid;place-items:center;font-size:28px;line-height:1;margin-bottom:6px}
-.new-tile small{font-weight:700;font-size:13px}
-.grid3 .new-tile b{position:static!important;width:48px!important;height:48px!important;font-size:28px}
-.grid3 .new-tile>*{position:static!important;width:auto!important;height:auto!important}
-.new-tile b{font-size:30px;font-weight:400;line-height:1}.new-tile small{font-size:12px;font-weight:600;color:var(--muted)}
+.new-tile{display:block!important;color:var(--ink)}
+/* The brown circle sits dead center of the tile; the label hangs below it without pushing it up. */
+.grid3 .new-tile>b{position:absolute!important;left:50%!important;top:50%!important;width:52px!important;height:52px!important;margin:-26px 0 0 -26px;border-radius:50%;background:var(--accent,#6b4026);color:var(--accent-ink,#fff8ee);display:grid;place-items:center}
+.grid3 .new-tile>b svg{width:22px;height:22px;display:block}
+.grid3 .new-tile>small{position:absolute!important;left:0!important;right:0!important;top:50%!important;width:auto!important;height:auto!important;margin-top:34px;text-align:center;font-size:13px;font-weight:700;color:var(--ink)}
 .saved-list{display:grid;gap:12px;margin-top:12px}
 .saved-row{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .saved-row .th{width:60px;height:60px;border-radius:12px;overflow:hidden;flex:none;background:var(--surface-2)}
@@ -1813,7 +1812,7 @@ function viewAccount(){
     </div>
     <div class="acct-tabs" role="tablist"><button role="tab" data-act="acct-page" data-page="0" aria-selected="${page===0}">Posts</button><button role="tab" data-act="acct-page" data-page="1" aria-selected="${page===1}">Saved</button></div>
     <div class="slider" id="acctSlider">
-      <section>${`<div class="grid3"><button class="new-tile" data-act="film-post" aria-label="New post"><b>+</b><small>New post</small></button>${posts.map(r=>`<button data-open="${esc(r.id)}" aria-label="${esc(r.title)}${isVid(r)?", video":""}">${vThumb(r)||(r.video&&!(S.photos[r.id]||r.photo)?`<video src="${esc(r.video)}" muted playsinline preload="metadata"></video>`:art(r))}${isVid(r)?'<span class="mark">▶</span>':r.shared?'<span class="mark">Posted</span>':""}</button>`).join("")}</div>`}</section>
+      <section>${`<div class="grid3"><button class="new-tile" data-act="film-post" aria-label="New post"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></b><small>New post</small></button>${posts.map(r=>`<button data-open="${esc(r.id)}" aria-label="${esc(r.title)}${isVid(r)?", video":""}">${vThumb(r)||(r.video&&!(S.photos[r.id]||r.photo)?`<video src="${esc(r.video)}" muted playsinline preload="metadata"></video>`:art(r))}${isVid(r)?'<span class="mark">▶</span>':r.shared?'<span class="mark">Posted</span>':""}</button>`).join("")}</div>`}</section>
       <section>${savedList()}</section>
     </div>`;
 }

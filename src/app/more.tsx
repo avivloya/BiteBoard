@@ -42,11 +42,11 @@ export default function More() {
       {GROUPS.map((g) => (
         <View key={g.title} style={{ gap: 10 }}>
           <T variant="label">{g.title}</T>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
             {g.items.map((it) => (
-              <Animated.View key={it.name} entering={FadeInDown.delay(Math.min(n++, 12) * 35)} style={{ width: '48%' }}>
+              <Animated.View key={it.name} entering={FadeInDown.delay(Math.min(n++, 12) * 35)} style={{ width: '48.6%' }}>
                 <Pressable onPress={() => router.push(it.href)} accessibilityRole="button"
-                  style={({ pressed }) => ({ backgroundColor: Colors.bg, borderRadius: Radius.lg, padding: 14, gap: 4, opacity: pressed ? 0.8 : 1, minHeight: 104 })}>
+                  style={({ pressed }) => ({ backgroundColor: Colors.bg, borderRadius: Radius.lg, padding: 14, gap: 4, opacity: pressed ? 0.8 : 1, minHeight: 104, flex: 1 })}>
                   <T style={{ fontSize: 28 }}>{it.emoji}</T>
                   <T style={{ fontWeight: '700' }}>{it.name}</T>
                   <T variant="muted" style={{ fontSize: 12 }}>{it.sub}</T>

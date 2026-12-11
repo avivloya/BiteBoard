@@ -9,7 +9,7 @@ import type { PurchasesPackage } from 'react-native-purchases';
 import { create } from 'zustand';
 
 import { PolicyLinks } from '@/app/pro';
-import { Button, T } from '@/components/ui';
+import { Button, T, CloseIcon } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { celebrate } from '@/lib/celebrate';
 import { haptic } from '@/lib/haptics';
@@ -233,7 +233,7 @@ function CloseTimer({ left, onPress }: { left: number; onPress: () => void }) {
           <AnimatedCircle cx={size / 2} cy={size / 2} r={r} stroke={Colors.accentInk} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={`${C} ${C}`} animatedProps={arc} />
         </Svg>
       )}
-      <T style={{ color: Colors.accentInk, fontWeight: '800', fontSize: done ? 16 : 13 }}>{done ? '✕' : String(left)}</T>
+      {done ? <CloseIcon size={13} color={Colors.accentInk} weight={2.4} /> : <T style={{ color: Colors.accentInk, fontWeight: '800', fontSize: 13, lineHeight: 16 }}>{String(left)}</T>}
     </Pressable>
   );
 }
