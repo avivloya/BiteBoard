@@ -477,12 +477,17 @@ const LOG_TOOLS=[["📸","Snap a meal","Photo, then AI counts it","#snap"],["�
 function toolsSheet(){openSheet(`<div class="inner"><button class="close" data-act="close" aria-label="Close">✕</button><h2 style="font-size:24px">Log a meal</h2><p class="note" style="margin:0 0 12px">Pick how you want to log it${UI.day!==todayKey()?` for ${esc(fmtDay(UI.day))}`:""}.</p>
   <div class="x-list">${LOG_TOOLS.map(([e,n,s,go,pro])=>{const lock=pro&&!isProUser();return`<button class="x-row x-toolrow" data-x="tool" data-go="${go}"${lock?' data-pro="1"':""} aria-label="${n}. ${s}${lock?". Chompo Pro":""}"><span class="x-toolemoji">${e}</span><div class="grow"><span class="x-name"><b>${n}</b>${lock?'<span class="x-pro">PRO</span>':""}</span><small class="note" style="display:block">${s}</small></div><span aria-hidden="true">›</span></button>`}).join("")}</div></div>`)}
 const _snapV=viewSnap;
+// Small line-icon tools button on Account, next to the Activity bell.
+const TOOLS_SM=`<button class="icon-btn inbox-btn x-tools-sm" data-x="tools" aria-label="Logging tools" title="Logging tools">${icon(SCREWDRIVER,22)}</button>`;
+const _acctX=viewAccount;
+viewAccount=function(){return _acctX().replace(/(<a class="icon-btn inbox-btn act-btn"[\s\S]*?<\/a>)/,m=>m+TOOLS_SM)};
 viewSnap=function(){return _snapV().replace('<h1 style="margin-top:6px">Snap a meal</h1>',`<div class="x-titlebar" style="margin-top:6px"><h1>Snap a meal</h1>${TOOLS_BTN}</div>`)};
 const _home=viewHome;
 viewHome=function(){return _home()}; // Home has no tools strip; logging tools live behind the screwdriver on the Tracker.
 const _today=viewToday;
 viewToday=function(){
-  let h=_today().replace(/<h1 class="t-title">(.*?)<\/h1>/,(m,x)=>`<div class="x-titlebar"><h1 class="t-title">${x}</h1>${TOOLS_BTN}</div>`);if(UI.day!==todayKey())return h;
+  // The tools button moved to Account, next to Activity (Aviv 2026-12-11).
+  let h=_today();if(UI.day!==todayKey())return h;
   const l=meLeft(),x=myXp(),gd=goalDate();
   const wp=weightProg(),open=`<span class="x-fold-go">Open ›</span>`;
   const cards=`<div class="x-grid x-folds" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:20px">

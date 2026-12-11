@@ -7,9 +7,9 @@ const STEPS=[
   {hash:"#today",title:"Welcome to Chompo",body:"Snap your food, see your calories, hit your goal. Here's a quick tour."},
   {hash:"#today",sel:".snap-big",title:"Snap a meal",body:"Take a photo of your plate and Chompo counts the calories and macros for you."},
   {hash:"#today",sel:'nav.tabs a[data-tab="today"]',title:"Today",body:"Calories left, your food log and your streak, all on one page."},
-  {hash:"#today",sel:".x-tools",title:"Logging tools",body:"Tap the screwdriver for every way to log a meal. Snap and quick add are free. Live camera, voice and more come with Chompo Pro."},
   {hash:"#explore",sel:'nav.tabs a[data-tab="explore"]',title:"Recipes",body:"Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love."},
   {hash:"#account",sel:'nav.tabs a[data-tab="account"]',title:"Account",body:"Your profile, friends, boards and messages live here."},
+  {hash:"#account",sel:".acct-top .x-tools-sm",title:"Logging tools",body:"Tap the screwdriver for every way to log a meal. Snap and quick add are free. Live camera, voice and more come with Chompo Pro."},
   {hash:"#account",sel:".acct-top .gear",title:"Settings",body:"Change your goals, units and language. You can replay this tour from Help and support."},
   {hash:"#account",sel:".bitey-fab",title:"Meet Bitey",body:"Bitey, your AI helper, answers anything about food, recipes or Chompo. Bitey comes with Chompo Pro."},
   {hash:"#today",title:"You're all set!",body:"Start by snapping your next meal. Every day you log keeps your streak going."},
@@ -50,7 +50,7 @@ const markSeen=()=>{try{localStorage.setItem(SEEN,"1")}catch(e){}};
 
 const holdPro=on=>{window.ChompoProNudge=window.ChompoProNudge||{};window.ChompoProNudge.hold=on};
 function start(){step=0;holdPro(true);show()}
-function stop(){step=null;markSeen();holdPro(false);root?.remove();root=null;removeEventListener("resize",place)}
+function stop(){step=null;markSeen();holdPro(false);root?.remove();root=null;removeEventListener("resize",place);removeEventListener("scroll",place)}
 function go(n){if(n>=STEPS.length){stop();return}step=n;show()}
 
 function show(){
@@ -59,7 +59,7 @@ function show(){
     root.innerHTML=`<div class="tour-catch"></div><div class="tour-hole none"></div><div class="tour-card-wrap"></div>`;
     root.addEventListener("click",e=>{const b=e.target.closest("[data-tour]");if(!b)return;const a=b.dataset.tour;
       if(a==="next")go(step+1);if(a==="back")go(step-1);if(a==="skip"){stop();location.hash="#today"}});
-    document.body.appendChild(root);addEventListener("resize",place);
+    document.body.appendChild(root);addEventListener("resize",place);addEventListener("scroll",place,{passive:true});
   }
   const s=STEPS[step];
   root.querySelector(".tour-card-wrap").innerHTML="";
@@ -70,7 +70,7 @@ function show(){
     const el=s.sel&&document.querySelector(s.sel);
     if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-90)el.scrollIntoView({block:"center"})}
     else if(!s.sel)scrollTo(0,0);
-    setTimeout(()=>{place();card()},el?120:0);
+    setTimeout(()=>{place();card();setTimeout(place,250)},el?120:0);
   },380);
 }
 

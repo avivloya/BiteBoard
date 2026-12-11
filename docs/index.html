@@ -383,7 +383,7 @@ body.ob nav.tabs,body.ob .today-pill{display:none}
 .sec-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 10px}
 .sec-head h2{font-size:20px;letter-spacing:-.02em}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;border-radius:14px;overflow:hidden}
-.grid3 button{position:relative;aspect-ratio:3/4;border:0;padding:0;background:var(--surface-2);cursor:pointer;overflow:hidden}
+.grid3 button{position:relative;aspect-ratio:9/16;border:0;padding:0;background:var(--surface-2);cursor:pointer;overflow:hidden}
 .grid3 button>*:first-child{position:absolute;inset:0;width:100%;height:100%}
 .grid3 video,.grid3 img{object-fit:cover}
 /* Posts and saved videos: each tile in its own rounded brown frame (Aviv 2026-12-05). */
@@ -427,6 +427,9 @@ body.pp-open{overflow:hidden}
 .slider::-webkit-scrollbar{display:none}
 .slider>section{scroll-snap-align:start;min-width:0}
 .new-tile{display:grid!important;place-content:center;justify-items:center;gap:2px;color:var(--ink)}
+.new-tile b{width:48px;height:48px;border-radius:50%;background:var(--accent,#6b4026);color:var(--accent-ink,#fff8ee);display:grid;place-items:center;font-size:28px;line-height:1;margin-bottom:6px}
+.new-tile small{font-weight:700;font-size:13px}
+.grid3 .new-tile b{position:static!important;width:48px!important;height:48px!important;font-size:28px}
 .grid3 .new-tile>*{position:static!important;width:auto!important;height:auto!important}
 .new-tile b{font-size:30px;font-weight:400;line-height:1}.new-tile small{font-size:12px;font-weight:600;color:var(--muted)}
 .saved-list{display:grid;gap:12px;margin-top:12px}
@@ -1448,6 +1451,8 @@ document.addEventListener("click",e=>{
 
 // ---------- views ----------
 const LEGACY={discover:"explore",boards:"account",friends:"account",home:"today",watch:"explore"};
+// A refresh opens Today, like reopening the app (Aviv 2026-12-11). Links and the Google sign-in return keep their page.
+try{const nav=performance.getEntriesByType("navigation")[0];if(nav&&nav.type==="reload"&&location.hash&&location.hash!=="#today")history.replaceState(null,"",location.pathname+location.search+"#today")}catch(e){}
 function route(){let t=(location.hash||"#today").slice(1);t=LEGACY[t]||t;return ["explore","snap","today","account","people","inbox","search","activity"].includes(t)?t:"today"}
 function render(){
   const tab=route();
@@ -2776,7 +2781,7 @@ setTimeout(markReady,4000);
   }catch(e){markReady()}
 })();
 </script>
-<script src="extras.js?v=20261210d"></script>
+<script src="extras.js?v=20261211a"></script>
 <script src="stories.js"></script>
-<script src="tour.js?v=20261210d"></script>
+<script src="tour.js?v=20261211a"></script>
 <script src="legal.js"></script>

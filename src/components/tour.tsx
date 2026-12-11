@@ -26,9 +26,9 @@ const STEPS: Step[] = [
   { route: '/', where: null, title: 'Welcome to Chompo', body: "Snap your food, see your calories, hit your goal. Here's a quick tour." },
   { route: '/', where: { target: 'snap' }, title: 'Snap a meal', body: 'Take a photo of your plate and Chompo counts the calories and macros for you.' },
   { route: '/', where: { tab: 0 }, title: 'Today', body: 'Calories left, your food log and your streak, all on one page.' },
-  { route: '/', where: { target: 'tools' }, title: 'Logging tools', body: 'Tap the screwdriver for every way to log a meal. Snap, barcode and quick add are free. Live camera, voice and more come with Chompo Pro.' },
   { route: '/explore', where: { tab: 1 }, title: 'Recipes', body: 'Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love.' },
   { route: '/account', where: { tab: 2 }, title: 'Account', body: 'Your profile, friends, boards and messages live here.' },
+  { route: '/account', where: { target: 'tools' }, title: 'Logging tools', body: 'Tap the screwdriver for every way to log a meal. Snap, barcode and quick add are free. Live camera, voice and more come with Chompo Pro.' },
   { route: '/account', where: { target: 'settings' }, title: 'Settings', body: 'Change your goals, units and language. You can replay this tour from Help and support.' },
   { route: '/account', where: { bitey: true }, title: 'Meet Bitey', body: 'Bitey, your AI helper, answers anything about food, recipes or Chompo. Bitey comes with Chompo Pro.' },
   { route: '/', where: null, title: "You're all set!", body: 'Start by snapping your next meal. Every day you log keeps your streak going.' },
@@ -93,14 +93,29 @@ export function Tour() {
   const fade = useRef(new Animated.Value(0)).current;
   const pulse = useRef(new Animated.Value(0)).current;
   const reduce = useRef(false);
+  // Where the overlay itself sits on screen, so measured buttons line up exactly even if it isn't at 0,0.
+  const root = useRef<ComponentRef<typeof View>>(null);
+  const origin = () => new Promise<{ x: number; y: number }>((done) => {
+    const v = root.current;
+    if (!v) return done({ x: 0, y: 0 });
+    v.measureInWindow((x: number, y: number) => done({ x: x || 0, y: y || 0 }));
+  });
 
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((r) => { reduce.current = r; }).catch(() => {}); }, []);
 
   // The tab bar is drawn by the phone, so its buttons are worked out from the screen size.
+  // iOS 26 draws a floating glass capsule: about 62pt tall, 22pt above the bottom edge, centered, with each
+  // of our 3 tabs about 86pt apart (measured from an iPhone screenshot, 2026-12-11). Older iPhones and
+  // Android use a full-width bar.
   const bar = Platform.OS === 'ios' ? 49 : 80;
+  const floating = Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26;
   const tabRect = (i: number): Rect => {
-    const w = W / TAB_COUNT;
     const idx = I18nManager.isRTL ? TAB_COUNT - 1 - i : i;
+    if (floating) {
+      const cx = W / 2 + (idx - (TAB_COUNT - 1) / 2) * 86, cy = H - Math.max(12, insets.bottom - 12) - 31;
+      return { x: cx - 44, y: cy - 26, w: 88, h: 52 };
+    }
+    const w = W / TAB_COUNT;
     return { x: idx * w + 4, y: H - insets.bottom - bar + 2, w: w - 8, h: bar - 4 };
   };
   const biteyRect = (): Rect => {
@@ -123,7 +138,19 @@ export function Tour() {
       const w = s.where;
       if (w && 'tab' in w) r = tabRect(w.tab);
       else if (w && 'bitey' in w) r = biteyRect();
-      else if (w && 'target' in w) r = (await useTour.getState().rects[w.target]?.()) ?? null;
+      else if (w && 'target' in w) {
+        // Measure until the button stops moving (the tab may still be sliding or laying out).
+        const m = () => useTour.getState().rects[w.target]?.() ?? Promise.resolve(null);
+        r = await m();
+        for (let i = 0; i < 6 && !off; i++) {
+          await new Promise((ok) => setTimeout(ok, 90));
+          const n = await m();
+          const same = !!r && !!n && Math.abs(n.x - r.x) < 0.5 && Math.abs(n.y - r.y) < 0.5 && Math.abs(n.w - r.w) < 0.5;
+          r = n;
+          if (same) break;
+        }
+        if (r) { const o = await origin(); r = { ...r, x: r.x - o.x, y: r.y - o.y }; }
+      }
       if (off) return;
       setHole(r);
       setReady(true);
@@ -149,7 +176,7 @@ export function Tour() {
   const go = (n: number) => { haptic.select(); if (n >= STEPS.length) { haptic.success(); stop(); } else useTour.setState({ step: n }); };
 
   // A little breathing room around the real button, with rounded corners.
-  const pad = 8;
+  const pad = s.where && 'tab' in s.where ? 0 : 8;
   // Kept fully on screen, so the tab bar's squares aren't cut off at the bottom.
   const box = hole && (() => {
     const x = Math.max(4, hole.x - pad), y = Math.max(4, hole.y - pad);
@@ -167,7 +194,7 @@ export function Tour() {
     : below ? { top: box.y + box.h + 14 } : { bottom: H - box.y + 14 };
 
   return (
-    <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+    <View ref={root} collapsable={false} style={StyleSheet.absoluteFill} accessibilityViewIsModal>
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]} pointerEvents="none">
         <Svg width={W} height={H}><Path d={dim} fill="rgba(40,24,14,0.62)" fillRule="evenodd" /></Svg>
         {box && (
@@ -175,7 +202,7 @@ export function Tour() {
             position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, borderRadius: r,
             borderWidth: 3, borderColor: '#F8EFE2',
             shadowColor: '#F8EFE2', shadowOpacity: 0.8, shadowRadius: 10, shadowOffset: { width: 0, height: 0 },
-            transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.05] }) }],
+            opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.55] }),
           }} />
         )}
       </Animated.View>

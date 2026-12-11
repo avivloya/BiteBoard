@@ -3,9 +3,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import { getThumbnailAsync } from 'expo-video-thumbnails';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, Easing, KeyboardAvoidingView, Linking, PanResponder, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { Logo } from '@/components/logo';
 import { FILTER_TINT, RecipeVideo, type VideoFilter } from '@/components/recipe-video';
@@ -22,6 +22,7 @@ import { cutsToParam, type Filmed, finishFilming, takePresetSound } from '@/lib/
 import { SOUNDS, soundName } from '@/lib/sounds';
 import type { VideoText } from '@/lib/types';
 import { errText } from '@/lib/errors';
+import { haptic } from '@/lib/haptics';
 
 const LIMITS = [15, 60, 180];
 const FILTERS: { v: VideoFilter; label: string }[] = [{ v: 'none', label: 'None' }, { v: 'beauty', label: 'Beauty' }, { v: 'warm', label: 'Warm' }, { v: 'bright', label: 'Bright' }];
@@ -184,11 +185,13 @@ export default function RecordVideo() {
     base.current = 0;
     setClips([[0, null]]);
     setCuts([]);
+    haptic.tap();
     setPhase('recording');
     shoot();
   };
   // ✓ finishes the video. After a flip there's no file being filmed, so the finished ones are joined right away.
   const finishNow = () => {
+    haptic.success();
     if (active.current) ref.current?.stopRecording();
     else if (segs.current.length) finish([...segs.current]);
   };
@@ -208,6 +211,7 @@ export default function RecordVideo() {
     try { await ref.current?.toggleRecordingAsync(); } catch { /* the new take hadn't started yet */ }
     setClips((c) => c.map((x, i) => (i === c.length - 1 ? [x[0], fileSecs.current] : x)));
     setShowClips(false);
+    haptic.select();
     setPhase('paused');
   };
   // Delete any clip while paused. Deleting the only clip starts over.
@@ -230,6 +234,7 @@ export default function RecordVideo() {
       if (joining || flipping.current) return;
       setShowClips(false);
       setClips((c) => [...c, [fileSecs.current, null]]);
+      haptic.tap();
       setPhase('recording');
       // After a flip a new file starts; otherwise the same file carries on.
       if (!active.current) shoot();
@@ -306,6 +311,8 @@ export default function RecordVideo() {
   return (
     <View style={s.black}>
       <CameraView ref={ref} style={StyleSheet.absoluteFill} mode="video" facing={facing} enableTorch={torch} videoQuality="1080p" videoBitrate={8_000_000}
+        // 'standard' keeps the picture steady without the cinematic re-crop that slid black bars in when filming started.
+        videoStabilizationMode="standard"
         mirror={facing === 'front' && mirror} onCameraReady={() => setReady(true)} onRecordingProgress={(e) => { fileSecs.current = base.current + e.duration; setSeconds(fileSecs.current); }} />
       {FILTER_TINT[filter] && <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: FILTER_TINT[filter] }]} />}
       <Shade />
@@ -363,7 +370,7 @@ export default function RecordVideo() {
           </View>
           <Pressable onPressIn={pressIn} onPressOut={pressOut} disabled={!ready || phase === 'countdown'} accessibilityRole="button"
             accessibilityLabel={phase === 'recording' ? 'Pause recording' : 'Record'} style={[s.shutter, !ready && { opacity: 0.5 }]}>
-            <View style={[s.dot, phase === 'recording' && s.dotRec]} />
+            <Shutter recording={phase === 'recording'} />
             {live && <Ring pct={Math.min(1, kept / limit)} />}
           </Pressable>
           <View style={s.side3}>
@@ -662,12 +669,31 @@ const Brand = () => (
   </Row>
 );
 
+/** Soft fades at the top and bottom so the buttons stay readable. No hard-edged bands over the picture. */
 const Shade = () => (
   <>
-    <View pointerEvents="none" style={[s.shade, { top: 0, height: 150, backgroundColor: 'rgba(29,20,13,0.28)' }]} />
-    <View pointerEvents="none" style={[s.shade, { bottom: 0, height: 240, backgroundColor: 'rgba(29,20,13,0.38)' }]} />
+    <Svg pointerEvents="none" style={[s.shade, { top: 0, height: 170 }]} width="100%" height={170} preserveAspectRatio="none">
+      <Defs><LinearGradient id="shTop" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#1D140D" stopOpacity={0.3} /><Stop offset="1" stopColor="#1D140D" stopOpacity={0} /></LinearGradient></Defs>
+      <Rect x="0" y="0" width="100%" height="100%" fill="url(#shTop)" />
+    </Svg>
+    <Svg pointerEvents="none" style={[s.shade, { bottom: 0, height: 280 }]} width="100%" height={280} preserveAspectRatio="none">
+      <Defs><LinearGradient id="shBot" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#1D140D" stopOpacity={0} /><Stop offset="1" stopColor="#1D140D" stopOpacity={0.4} /></LinearGradient></Defs>
+      <Rect x="0" y="0" width="100%" height="100%" fill="url(#shBot)" />
+    </Svg>
   </>
 );
+
+/** The record button's middle: a big round dot that eases into a smaller rounded square while filming. */
+function Shutter({ recording }: { recording: boolean }) {
+  const v = useRef(new Animated.Value(recording ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.spring(v, { toValue: recording ? 1 : 0, useNativeDriver: false, speed: 18, bounciness: 6 }).start();
+  }, [recording, v]);
+  const size = v.interpolate({ inputRange: [0, 1], outputRange: [68, 34] });
+  const radius = v.interpolate({ inputRange: [0, 1], outputRange: [34, 9] });
+  const bg = v.interpolate({ inputRange: [0, 1], outputRange: [Colors.accent, RED] });
+  return <Animated.View style={{ width: size, height: size, borderRadius: radius, backgroundColor: bg }} />;
+}
 
 function Tool({ icon, label, onPress, on }: { icon: Icon; label: string; onPress: () => void; on?: boolean }) {
   return (
@@ -698,9 +724,10 @@ const s = StyleSheet.create({
   time: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, backgroundColor: GLASS },
   timeText: { color: '#fff', fontWeight: '700', fontVariant: ['tabular-nums'] },
   dotSmall: { width: 8, height: 8, borderRadius: 4, backgroundColor: RED },
-  side: { position: 'absolute', top: 76, right: 12, gap: 18, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center' },
-  toolIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  toolLabel: { color: '#fff', fontSize: 10.5, fontWeight: '700' },
+  // Floating tools, no panel behind them; a soft shadow keeps them readable on bright food.
+  side: { position: 'absolute', top: 76, right: 10, gap: 14, paddingVertical: 6, alignItems: 'center' },
+  toolIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(29,20,13,0.28)' },
+  toolLabel: { color: '#fff', fontSize: 10.5, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
   center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   count: { color: '#fff', fontSize: 120, fontWeight: '800' },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingBottom: 22, gap: 16, alignItems: 'center' },
@@ -714,8 +741,8 @@ const s = StyleSheet.create({
   clipLen: { color: '#fff', fontWeight: '700', fontSize: 10.5 },
   clipX: { position: 'absolute', top: 4, right: 4, width: 20, height: 20, borderRadius: 10, backgroundColor: Colors.bg, alignItems: 'center', justifyContent: 'center' },
   square: { width: 48, height: 48, borderRadius: 14, backgroundColor: GLASS, alignItems: 'center', justifyContent: 'center' },
-  squareLabel: { color: '#fff', fontSize: 11, fontWeight: '700' },
-  hint: { color: '#fff', fontSize: 13, fontWeight: '600', opacity: 0.85 },
+  squareLabel: { color: '#fff', fontSize: 11, fontWeight: '700', textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
+  hint: { color: '#fff', fontSize: 13, fontWeight: '600', opacity: 0.9, textShadowColor: 'rgba(0,0,0,0.55)', textShadowRadius: 4, textShadowOffset: { width: 0, height: 1 } },
   seg: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.14)' },
   segItem: { paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999 },
   segText: { color: '#fff', fontWeight: '700', fontSize: 13 },

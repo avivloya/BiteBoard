@@ -43,7 +43,7 @@ const TOOLS: Tool[] = [
  * `onQuickAdd` shows Quick add on screens that have it. `current` hides the screen you're already on.
  * `replace` swaps the current screen instead of stacking a new one (used from the Snap screen).
  */
-export function LogToolsButton({ onQuickAdd, current, replace }: { onQuickAdd?: () => void; current?: string; replace?: boolean }) {
+export function LogToolsButton({ onQuickAdd, current, replace, plain }: { onQuickAdd?: () => void; current?: string; replace?: boolean; plain?: boolean }) {
   const [open, setOpen] = useState(false);
   const isPro = usePro((s) => s.isPro);
   const tools = TOOLS.filter((t) => (t.quickAdd ? !!onQuickAdd : t.href !== current));
@@ -55,9 +55,10 @@ export function LogToolsButton({ onQuickAdd, current, replace }: { onQuickAdd?: 
   };
   return (
     <>
-      <Press scale={0.9} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Logging tools" hitSlop={8}
-        style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-        <ScrewdriverIcon />
+      {/* `plain`: a small line icon that sits with the Inbox and Activity icons on Account (Aviv 2026-12-11). */}
+      <Press scale={0.9} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Logging tools" hitSlop={plain ? 12 : 8}
+        style={plain ? { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' } : { width: 42, height: 42, borderRadius: 21, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+        <ScrewdriverIcon size={plain ? 22 : 24} color={plain ? Colors.ink : Colors.accentInk} />
       </Press>
       {open && (
         <Sheet title="Log a meal" onClose={() => setOpen(false)}>

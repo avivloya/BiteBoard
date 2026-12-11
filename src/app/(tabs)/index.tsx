@@ -12,7 +12,6 @@ import { LIBRARY } from '@/data/recipes';
 import { ensureSession, forYouPosts, socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
 import { Fold } from '@/components/fold';
-import { LogToolsButton } from '@/components/log-tools';
 import { MealResult } from '@/components/meal-result';
 import { MacroBar, Ring } from '@/components/ring';
 import { Row, Screen } from '@/components/screen';
@@ -82,7 +81,6 @@ export default function Today() {
           <T variant="muted" style={{ fontWeight: '600' }}>{hello}{profile?.name ? `, ${profile.name}` : ''}</T>
           <Row style={{ flexWrap: 'nowrap' }}>
             <T variant="title">{label}</T>
-            <TourTarget id="tools"><LogToolsButton onQuickAdd={() => setAdding(true)} /></TourTarget>
           </Row>
           <Pressable onPress={() => router.push('/badges')} hitSlop={6}>
             <T variant="muted">🔥 {streak.current} day streak{streak.best > streak.current ? ` · best ${streak.best}` : ''} · Level {myXp().level} ›</T>

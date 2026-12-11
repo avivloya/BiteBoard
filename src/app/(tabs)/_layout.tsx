@@ -1,11 +1,12 @@
 import { Redirect, router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { NativeTabs } from 'expo-router/native-tabs';
-import { Platform, useWindowDimensions, View } from 'react-native';
+import { AppState, Platform, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BiteyAvatar } from '@/components/bitey-avatar';
-import { maybeStartTour, Tour } from '@/components/tour';
+import { FirstRunAsk, maybeAskSetup } from '@/components/first-run-ask';
+import { Tour } from '@/components/tour';
 import { Colors } from '@/constants/theme';
 import { useTr } from '@/lib/i18n';
 import { haptic } from '@/lib/haptics';
@@ -17,11 +18,12 @@ export default function TabsLayout() {
   const profile = useStore((s) => s.profile);
   const t = useTr();
   useTabTick();
+  useHomeOnReturn();
   const signedUp = !!profile;
-  // First time in the app: show the tutorial once the opening screen has faded.
+  // First time in the app: ask about the Dynamic Island and Face ID, then show the tutorial, once the opening screen has faded.
   useEffect(() => {
     if (!signedUp) return;
-    const timer = setTimeout(() => { maybeStartTour(); }, 1900);
+    const timer = setTimeout(() => { maybeAskSetup(); }, 1900);
     return () => clearTimeout(timer);
   }, [signedUp]);
   if (!profile) return <Redirect href="/onboarding" />;
@@ -44,8 +46,34 @@ export default function TabsLayout() {
       </NativeTabs>
       <BiteyBubble label={t('Bitey')} />
       <Tour />
+      <FirstRunAsk />
     </View>
   );
+}
+
+/**
+ * Coming back to Chompo after a while opens Today, like a fresh start (Aviv 2026-12-11).
+ * A cold start already opens Today. Screens where you're in the middle of something are left alone.
+ */
+const AWAY_MS = 10 * 60_000;
+const KEEP = ['/record-video', '/write-recipe', '/onboarding', '/cook', '/chat', '/gallery', '/story'];
+function useHomeOnReturn() {
+  const path = usePathname();
+  const pathRef = useRef(path);
+  pathRef.current = path;
+  useEffect(() => {
+    let away = 0;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'background') away = Date.now();
+      if (st !== 'active' || !away) return;
+      const long = Date.now() - away > AWAY_MS;
+      away = 0;
+      if (!long || KEEP.some((k) => pathRef.current.startsWith(k)) || pathRef.current === '/') return;
+      if (router.canDismiss()) router.dismissAll();
+      router.navigate('/');
+    });
+    return () => sub.remove();
+  }, []);
 }
 
 /** A soft selection tick each time you switch tabs, like the built-in iPhone apps. */

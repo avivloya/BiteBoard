@@ -10,6 +10,7 @@ import { useAddStory } from '@/components/stories';
 import { Row, Screen } from '@/components/screen';
 import { Avatar, FollowCounts, refreshSocial, Verified } from '@/components/social';
 import { TourTarget } from '@/components/tour';
+import { LogToolsButton } from '@/components/log-tools';
 import { Button, Chip, Field, Panel, T } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { activityNewCount, conversations, ensureSession, HANDLE_RULE, saveProfile, socialConfigured, typedHandle } from '@/lib/social';
@@ -70,13 +71,15 @@ export default function Account() {
           </Pressable>
         )}
         {me && (
-          <Pressable onPress={() => router.push('/activity')} accessibilityRole="button" accessibilityLabel={activityNew ? `Activity, ${activityNew} new` : 'Activity'} hitSlop={12} style={{ marginLeft: 14, marginRight: 'auto' }}>
+          <Pressable onPress={() => router.push('/activity')} accessibilityRole="button" accessibilityLabel={activityNew ? `Activity, ${activityNew} new` : 'Activity'} hitSlop={12} style={{ marginLeft: 14 }}>
             <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={Colors.ink} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
               <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><Path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
             </Svg>
             {activityNew > 0 && <View style={styles.badge}><T style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{activityNew > 99 ? '99+' : activityNew}</T></View>}
           </Pressable>
         )}
+        {/* Logging tools moved here from Today (Aviv 2026-12-11): a small icon next to Activity. */}
+        <TourTarget id="tools" style={{ marginLeft: 14, marginRight: 'auto' }}><LogToolsButton plain /></TourTarget>
         <TourTarget id="settings"><Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel="Settings" hitSlop={12}>
           <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={Colors.ink} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
             <Circle cx={12} cy={12} r={3} />
@@ -142,8 +145,10 @@ function Posts({ recipes }: { recipes: Recipe[] }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <Pressable onPress={() => startPost()} accessibilityRole="button" accessibilityLabel="New post" style={[styles.tile, { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface2, borderStyle: 'dashed' }]}>
-        <T style={{ fontSize: 30, color: Colors.ink }}>+</T>
-        <T variant="muted" style={{ fontSize: 12, fontWeight: '600' }}>New post</T>
+        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center', marginBottom: 8 }}>
+          <T style={{ fontSize: 28, lineHeight: 30, color: Colors.accentInk, fontWeight: '700' }}>+</T>
+        </View>
+        <T style={{ fontSize: 13, fontWeight: '700', color: Colors.ink }}>New post</T>
       </Pressable>
       {recipes.map((r) => (
         <Pressable key={r.id} onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })} style={styles.tile} accessibilityLabel={`${r.title}${r.video ? ', video' : ''}`}>
@@ -210,7 +215,8 @@ const styles = StyleSheet.create({
   camera: { position: 'absolute', right: 0, bottom: 0, width: 28, height: 28, borderRadius: 14, backgroundColor: Colors.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: Colors.bg },
   badge: { position: 'absolute', top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: '#E0533F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   // Each post and saved video sits in its own rounded brown frame.
-  tile: { width: '31.6%', aspectRatio: 3 / 4, backgroundColor: Colors.tile, borderRadius: 14, borderWidth: 2.5, borderColor: '#6B4026', overflow: 'hidden' },
+  // 9:16, the shape of a phone video (Aviv 2026-12-11).
+  tile: { width: '31.6%', aspectRatio: 9 / 16, backgroundColor: Colors.tile, borderRadius: 14, borderWidth: 2.5, borderColor: '#6B4026', overflow: 'hidden' },
   mark: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.45)' },
 });
 
