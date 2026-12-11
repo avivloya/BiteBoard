@@ -58,6 +58,36 @@ export async function keepPickedVideo(localUri: string) {
   return keepVideo(localUri);
 }
 
+/**
+ * Makes a camera-roll video playable and postable: copies it into the app's cache first.
+ * iPhone gives back either a file:// link inside Photos, a bare /path (slow-mo and edited videos), or a link
+ * with a #fragment; the video player and file copy can't use those directly (Aviv's TestFlight 2026-12-11:
+ * black preview with a crossed-out play icon, and Next did nothing). Returns null if the file can't be read.
+ */
+export async function cachePickedVideo(localUri: string) {
+  if (Platform.OS === 'web') return localUri;
+  let src = localUri.split('#')[0];
+  if (src.startsWith('/')) src = `file://${src}`;
+  try {
+    const dir = new Directory(Paths.cache, 'picked-videos');
+    if (!dir.exists) dir.create({ intermediates: true });
+    for (const old of dir.list()) { try { old.delete(); } catch {} }
+    const ext = (src.split('.').pop() || 'mov').split('?')[0].toLowerCase();
+    const dest = new File(dir, `pick-${Date.now()}.${/^(mov|mp4|m4v)$/.test(ext) ? ext : 'mov'}`);
+    await new File(src).copy(dest);
+    return dest.exists && (dest.size ?? 0) > 0 ? dest.uri : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The phone's own video picker, which always hands back a readable copy. Used when a camera-roll video can't be read. */
+export async function pickVideoWithSystem() {
+  const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'], allowsMultipleSelection: false, quality: 1 }).catch(() => null);
+  if (!res || res.canceled || !res.assets.length) return null;
+  return res.assets[0].uri;
+}
+
 /** Shrinks a photo to phone-screen size as a JPEG (so iPhone HEIC photos work everywhere) and keeps it in the app. */
 export async function keepSlide(localUri: string, width?: number) {
   if (Platform.OS === 'web') return localUri;

@@ -9,7 +9,7 @@ import Svg, { Path } from 'react-native-svg';
 import { Logo } from '@/components/logo';
 import { RecipeVideo } from '@/components/recipe-video';
 import { T } from '@/components/ui';
-import { finishGallery, keepPickedVideo, keepSlide, MAX_SLIDES } from '@/lib/gallery';
+import { cachePickedVideo, finishGallery, keepPickedVideo, keepSlide, MAX_SLIDES, pickVideoWithSystem } from '@/lib/gallery';
 import { haptic } from '@/lib/haptics';
 
 // Chompo's camera roll is always brown, like the camera.
@@ -91,10 +91,17 @@ export default function Gallery() {
     setVideo({ id: a.id, uri: null });
     try {
       const info = await MediaLibrary.getAssetInfoAsync(a, { shouldDownloadFromNetwork: true });
-      setVideo((v) => (v?.id === a.id ? { id: a.id, uri: info.localUri ?? a.uri } : v));
+      // Copy it into the app so the preview plays and Next can post it.
+      const uri = info.localUri ? await cachePickedVideo(info.localUri) : null;
+      if (uri) { setVideo((v) => (v?.id === a.id ? { id: a.id, uri } : v)); return; }
+      throw new Error('unreadable');
     } catch {
+      // Some videos (iCloud, shared from other apps) can't be read straight from the camera roll.
+      // The phone's own picker always gives a readable copy, so open it for this one.
       setVideo(null);
-      Alert.alert('Could not open that video', 'If it is saved in iCloud, open it once in Photos and try again.');
+      const picked = await pickVideoWithSystem();
+      const uri = picked ? await cachePickedVideo(picked) ?? picked : null;
+      if (uri) setVideo({ id: `system-${Date.now()}`, uri });
     }
   };
   const togglePhoto = (a: MediaLibrary.Asset) => {
