@@ -208,7 +208,18 @@
         }
       ],
       "./plugins/with-app-shortcuts",
-      "./plugins/voice-assistant"
+      "./plugins/voice-assistant",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Chompo uses the microphone to record sound in your cooking videos and to log meals by voice.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-image",
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
