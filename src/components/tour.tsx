@@ -26,7 +26,7 @@ const STEPS: Step[] = [
   { route: '/', where: null, title: 'Welcome to Chompo', body: "Snap your food, see your calories, hit your goal. Here's a quick tour." },
   { route: '/', where: { target: 'snap' }, title: 'Snap a meal', body: 'Take a photo of your plate and Chompo counts the calories and macros for you.' },
   { route: '/', where: { tab: 0 }, title: 'Today', body: 'Calories left, your food log and your streak, all on one page.' },
-  { route: '/explore', where: { tab: 1 }, title: 'Recipes', body: 'Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love.' },
+  { route: '/explore', where: { tab: 1 }, title: 'Recipes', body: 'Healthy meals that fit your calories, plus recipes people post. Save the ones you love.' },
   { route: '/account', where: { tab: 2 }, title: 'Account', body: 'Your profile, friends, boards and messages live here.' },
   { route: '/account', where: { target: 'tools' }, title: 'Logging tools', body: 'Tap the screwdriver for every way to log a meal. Snap, barcode and quick add are free. Live camera, voice and more come with Chompo Pro.' },
   { route: '/account', where: { target: 'settings' }, title: 'Settings', body: 'Change your goals, units and language. You can replay this tour from Help and support.' },

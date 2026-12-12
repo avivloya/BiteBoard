@@ -548,15 +548,8 @@ if(typeof PL!=="undefined"&&PL.open)plRails();
 const _disc=viewDiscover;
 viewDiscover=function(){return _disc().replace(/data-open="([^"]+)">View recipe<\/button>/g,(m,id)=>`${m}<button class="btn sm" data-x="vsave-reel" data-id="${id}">${vSaved(id.replace(/&amp;/g,"&"))?"✓ Saved":"Save"}</button>`)};
 const _saved=savedList;
-savedList=function(){const vids=E.savedVideos||[];
-  if(!vids.length){if(UI.savedBoard==="videos")UI.savedBoard=null;return _saved()}
-  const only=UI.savedBoard==="videos";if(only)UI.savedBoard=null;let h=_saved();if(only)UI.savedBoard="videos";
-  h=h.replace('">All</button>',`">All</button><button class="chip" data-act="saved-board" data-id="videos" aria-pressed="${only}">Videos</button>`);
-  if(only)h=h.replace('data-id="" aria-pressed="true"','data-id="" aria-pressed="false"');
-  const grid=`<div class="grid3" style="margin:4px 0 14px">${vids.map((r,i)=>`<button data-x="vopen" data-i="${i}" aria-label="${esc(r.title||"Cooking video")}, video">${r.official&&r.photo?`<img src="${esc(r.photo)}" alt="">`:r.cover?`<img src="${esc(r.cover)}" alt="">`:r.slides?.length?`<img src="${esc(r.slides[0])}" alt="">`:r.video?`<video src="${esc(r.video)}" muted playsinline preload="metadata"></video>`:art(r)}<span class="mark">▶</span></button>`).join("")}</div>`;
-  const cut=h.indexOf("</div>")+6; // right after the board chips
-  return h.slice(0,cut)+grid+(only?"":h.slice(cut).replace("Tap the bookmark on any recipe to save it here.","Tap the bookmark on any recipe or video to save it here."));
-};
+// Saved videos are gone with the video feed (Aviv 2026-12-12): Saved shows recipes only.
+savedList=function(){if(UI.savedBoard==="videos")UI.savedBoard=null;return _saved()};
 
 // ---------- smart reminders: learned meal times ----------
 function learnedTimes(){

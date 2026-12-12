@@ -11,7 +11,7 @@ import { activity, ACTIVITY_READ as READ, type ActivityItem, type PublicProfile,
 import { useSocial } from '@/lib/social-store';
 
 const TEXT: Record<ActivityItem['type'], string> = {
-  like: 'liked your video.', comment: 'commented:', reply: 'replied to your comment:', follow: 'started following you.', message: 'sent you a message:',
+  like: 'liked your post.', comment: 'commented:', reply: 'replied to your comment:', follow: 'started following you.', message: 'sent you a message:',
 };
 
 /** Everything that happened to you: likes, comments, replies, new followers and messages. */

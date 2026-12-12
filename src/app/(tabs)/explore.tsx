@@ -1,33 +1,28 @@
-import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Masonry } from '@/components/recipe-card';
-import { VideoThumb } from '@/components/video-thumb';
 import { Row, Screen } from '@/components/screen';
-import { Icon } from '@/components/video-feed';
+import { Icon } from '@/components/icon';
 import { Button, Chip, T, styles as ui } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { tr } from '@/lib/i18n';
 import { FILTERS, LIBRARY } from '@/data/recipes';
-import { STARTER_VIDEOS } from '@/data/starter-videos';
-import { ensureSession, forYouRanked, friendIds, postKey, recipePosts, socialConfigured } from '@/lib/social';
-import { rankFeed, useFeedSeed } from '@/lib/for-you';
+import { ensureSession, friendIds, recipePosts, socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
 import { newPost } from '@/lib/recorder';
 import { totals, useStore } from '@/lib/store';
 import { dayKey } from '@/lib/dates';
-import { isVideoPost, type Recipe } from '@/lib/types';
+import { isVideoPost } from '@/lib/types';
 import { errText } from '@/lib/errors';
 
 /**
- * Recipes tab (was Watch, simplify pass 2026-12-06): the discovery page. Healthy meals that fit your calories,
- * with cooking videos in a row at the top. A video opens the full-screen player (app/watch.tsx).
+ * Recipes tab: the discovery page. Healthy meals that fit your calories, and recipes people posted.
+ * Chompo has no videos or For You feed anymore (Aviv 2026-12-12).
  */
 export default function Explore() {
   const mine = useStore((s) => s.mine);
-  const forYou = useSocial((s) => s.forYou);
   const friends = useSocial((s) => s.friendIds);
   const [, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -39,8 +34,8 @@ export default function Explore() {
     setLoading(true);
     return ensureSession()
       .then(async (id) => {
-        const [posts, recs, ids] = await Promise.all([forYouRanked(id), recipePosts(id).catch(() => useSocial.getState().recipePosts), friendIds(id)]);
-        useSocial.getState().set({ userId: id, forYou: posts, recipePosts: recs, friendIds: ids });
+        const [recs, ids] = await Promise.all([recipePosts(id).catch(() => useSocial.getState().recipePosts), friendIds(id)]);
+        useSocial.getState().set({ userId: id, recipePosts: recs, friendIds: ids });
         setError('');
       })
       .catch((e) => setError(errText(e, 'Could not load posts.')))
@@ -48,38 +43,11 @@ export default function Explore() {
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  // Videos and recipes are separate (Aviv 2026-12-11): videos only in the video row/player, recipes only in the grid.
-  const posts = useMemo(() => forYou.filter(isVideoPost), [forYou]);
   // Recipes page: recipes people posted (people you follow first, then everyone else, newest first).
   const recipePostsAll = useSocial((s) => s.recipePosts);
   const posted = useMemo(() => recipePostsAll.filter((r) => !isVideoPost(r)).sort((a, b) =>
     Number(friends.includes(b.byId ?? '')) - Number(friends.includes(a.byId ?? '')) || (b.posted ?? 0) - (a.posted ?? 0)), [recipePostsAll, friends]);
-  const hidden = useSocial((s) => s.hidden);
-  const userId = useSocial((s) => s.userId);
-  const profile = useStore((s) => s.profile);
-  // Videos page: ranked For You (lib/for-you). A new order every time the app opens or you pull down to refresh;
-  // in between, the order stays put so videos don't jump around while you watch.
-  const seed = useFeedSeed((s) => s.seed);
-  const order = useRef<{ seed: number; keys: string[]; real: number }>({ seed: 0, keys: [], real: 0 });
-  const reels = useMemo(() => {
-    const key = (r: (typeof posts)[number]) => postKey(r, userId);
-    const all = [
-      ...[...posts, ...mine.filter((r) => r.shared)].filter(isVideoPost),
-      ...STARTER_VIDEOS,
-    ].filter((r) => !hidden.includes(key(r)));
-    const input = { key, seed, me: profile, following: friends };
-    // Rank again on a new open, or when the first real posts arrive (the app shows starter videos while loading).
-    if (order.current.seed !== seed || (!order.current.real && posts.length)) {
-      order.current = { seed, keys: rankFeed({ ...input, posts: all }).map(key), real: posts.length };
-    }
-    // Same open: keep the order we already showed, and put anything new after it (ranked too).
-    const at = new Map(order.current.keys.map((k, i) => [k, i]));
-    const known = all.filter((r) => at.has(key(r))).sort((a, b) => at.get(key(a))! - at.get(key(b))!);
-    const added = rankFeed({ ...input, posts: all.filter((r) => !at.has(key(r))) });
-    order.current.keys.push(...added.map(key));
-    return [...known, ...added];
-  }, [posts, mine, hidden, seed, userId]);
-  const refresh = useCallback(() => load().then(() => useFeedSeed.getState().refresh()), [load]);
+  const refresh = load;
 
   const term = q.trim().toLowerCase();
   const targets = useStore((s) => s.targets);
@@ -91,7 +59,6 @@ export default function Explore() {
       (!term || `${r.title} ${r.ing.join(' ')} ${r.tags.join(' ')} ${r.by ?? ''}`.toLowerCase().includes(term)),
   ), [posted, mine, term, filter, left]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const watch = (i: number) => { useSocial.getState().set({ watch: { posts: reels, index: i } }); router.push('/watch'); };
   const add = newPost;
   const round = { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' } as const;
 
@@ -106,23 +73,11 @@ export default function Explore() {
           <Pressable onPress={() => router.push('/search')} accessibilityRole="button" accessibilityLabel="Search" hitSlop={6} style={[round, { backgroundColor: Colors.surface }]}>
             <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-3.5-3.5" size={22} width={2.1} color={Colors.ink} />
           </Pressable>
-          <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Post a video or a recipe" hitSlop={6} style={[round, { backgroundColor: Colors.accent }]}>
+          <Pressable onPress={add} accessibilityRole="button" accessibilityLabel="Post a recipe" hitSlop={6} style={[round, { backgroundColor: Colors.accent }]}>
             <Icon d="M12 5v14M5 12h14" size={22} width={2.4} color={Colors.accentInk} />
           </Pressable>
         </Row>
       </Row>
-
-      {reels.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <T variant="h3" style={{ fontSize: 19 }}>Cooking videos</T>
-            <Pressable onPress={() => watch(0)} hitSlop={8}><T variant="muted" style={{ fontWeight: '600' }}>Watch all</T></Pressable>
-          </Row>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 16 }} style={{ marginHorizontal: -16, paddingHorizontal: 16 }}>
-            {reels.slice(0, 12).map((r, i) => <VideoTile key={`${r.byId ?? ''}:${r.id}`} r={r} onPress={() => watch(i)} />)}
-          </ScrollView>
-        </View>
-      )}
 
       <TextInput value={q} onChangeText={setQ} placeholder={tr('Search recipes')} placeholderTextColor={Colors.muted} returnKeyType="search"
         style={[ui.input, { borderRadius: 999, backgroundColor: Colors.glass, borderColor: 'transparent' }]} />
@@ -135,20 +90,6 @@ export default function Explore() {
       {!recipes.length && <Button title="Create with AI" kind="primary" onPress={() => router.push('/ai-recipe')} />}
       {!!error && <T variant="muted" style={{ textAlign: 'center' }}>{error}</T>}
     </Screen>
-  );
-}
-
-/** A small 9:16 video cover in the Cooking videos row. */
-function VideoTile({ r, onPress }: { r: Recipe; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={r.caption || r.title}
-      style={{ width: 104, aspectRatio: 9 / 14, borderRadius: 14, borderWidth: 2, borderColor: '#6B4026', overflow: 'hidden', backgroundColor: '#120C07' }}>
-      <VideoThumb r={r} />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 6, paddingTop: 16, paddingBottom: 5, backgroundColor: 'rgba(18,12,7,0.55)' }}>
-        <T style={{ color: '#fff', fontSize: 11 }} numberOfLines={1}>{r.official ? '@chompo' : r.by ? `@${r.by}` : ''}</T>
-        <T style={{ color: '#fff', fontSize: 12, fontWeight: '700' }} numberOfLines={1}>{r.title || r.caption}</T>
-      </View>
-    </Pressable>
   );
 }
 

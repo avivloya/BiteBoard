@@ -7,7 +7,7 @@ const STEPS=[
   {hash:"#today",title:"Welcome to Chompo",body:"Snap your food, see your calories, hit your goal. Here's a quick tour."},
   {hash:"#today",sel:".snap-big",title:"Snap a meal",body:"Take a photo of your plate and Chompo counts the calories and macros for you."},
   {hash:"#today",sel:'nav.tabs a[data-tab="today"]',title:"Today",body:"Calories left, your food log and your streak, all on one page."},
-  {hash:"#explore",sel:'nav.tabs a[data-tab="explore"]',title:"Recipes",body:"Healthy meals that fit your calories, with cooking videos at the top. Save the ones you love."},
+  {hash:"#explore",sel:'nav.tabs a[data-tab="explore"]',title:"Recipes",body:"Healthy meals that fit your calories, plus recipes people post. Save the ones you love."},
   {hash:"#account",sel:'nav.tabs a[data-tab="account"]',title:"Account",body:"Your profile, friends, boards and messages live here."},
   {hash:"#account",sel:".acct-top .x-tools-sm",title:"Logging tools",body:"Tap the screwdriver for every way to log a meal. Snap and quick add are free. Live camera, voice and more come with Chompo Pro."},
   {hash:"#account",sel:".acct-top .gear",title:"Settings",body:"Change your goals, units and language. You can replay this tour from Help and support."},

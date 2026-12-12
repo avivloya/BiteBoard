@@ -6,7 +6,6 @@ import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
 import { FileSystemSessionType, FileSystemUploadType, uploadAsync } from 'expo-file-system/legacy';
 
-import { setEventUploader, setServerScores } from './for-you';
 import { blockedReason, clean, maskSwears } from './moderation';
 import { useSocial } from './social-store';
 import { isVideoPost, type Recipe } from './types';
@@ -153,15 +152,9 @@ const toPost = (r: Row): Recipe => ({ ...r.recipe, by: r.profiles?.handle, byId:
 export async function recipesBy(ownerIds: string[]) {
   if (!ownerIds.length) return [];
   const { data } = await db().from('shared_recipes').select('id, owner, recipe, created_at').in('owner', ownerIds).order('created_at', { ascending: false });
-  return (data ?? []).map((r) => ({ owner: r.owner as string, recipe: { ...(r.recipe as Recipe), posted: Date.parse(r.created_at as string) } }));
-}
-
-/** Newest posts from everyone except you, for the For you feed. */
-export async function forYouPosts(userId: string, limit = 60) {
-  const { data, error } = await db().from('shared_recipes').select('id, owner, recipe, created_at, profiles(handle)')
-    .neq('owner', userId).order('created_at', { ascending: false }).limit(limit);
-  if (error) throw new Error(error.message);
-  return ((data ?? []) as unknown as Row[]).map(toPost).filter(visible);
+  // Chompo has no video posts anymore (Aviv 2026-12-12): old video posts are left out, only recipes show.
+  return (data ?? []).map((r) => ({ owner: r.owner as string, recipe: { ...(r.recipe as Recipe), posted: Date.parse(r.created_at as string) } }))
+    .filter((r) => !isVideoPost(r.recipe));
 }
 
 /** Newest recipe posts (no video, no slideshow) from everyone except you, for the Recipes page. */
@@ -172,23 +165,7 @@ export async function recipePosts(userId: string, limit = 120) {
   return ((data ?? []) as unknown as Row[]).map(toPost).filter((r) => !isVideoPost(r)).filter(visible);
 }
 
-/**
- * Posts ranked For You by the server (migration 0019): your taste, who you follow, freshness and everyone's engagement.
- * Also starts saving what you watch to video_events. Falls back to the newest posts if the migration isn't run yet.
- */
-export async function forYouRanked(userId: string, limit = 120) {
-  setEventUploader(async (rows) => {
-    const { error } = await db().from('video_events').insert(rows.map((r) => ({ ...r, user_id: userId })));
-    if (error) throw new Error(error.message);
-  });
-  const { data, error } = await db().rpc('for_you_feed', { lim: limit });
-  if (error) { setServerScores({}); return (await forYouPosts(userId, 80)).filter(isVideoPost); }
-  const rows = (data ?? []) as (Row & { id: string; handle: string; score: number })[];
-  setServerScores(Object.fromEntries(rows.map((r) => [`${r.owner}:${r.id}`, r.score])));
-  return rows.map((r) => toPost({ ...r, profiles: { handle: r.handle } })).filter(visible).filter(isVideoPost);
-}
-
-/** Hides posts from people you blocked, and posts you reported or marked "not interested". */
+/** Hides posts from people you blocked, and posts you reported. */
 export const visible = (r: Recipe) => {
   const st = useSocial.getState();
   return !(r.byId && st.blocked.includes(r.byId)) && !st.hidden.includes(`${r.byId}:${r.id}`);

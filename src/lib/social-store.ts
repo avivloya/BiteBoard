@@ -10,12 +10,8 @@ type SocialState = {
   friendIds: string[];
   people: Record<string, PublicProfile>;
   feed: Recipe[];
-  /** newest posts from everyone, for Explore */
-  forYou: Recipe[];
-  /** Newest recipe posts (not videos) from everyone else, for the Recipes page and Today's ideas. */
+  /** Newest recipe posts from everyone else, for the Recipes page and Today's ideas. */
   recipePosts: Recipe[];
-  /** the videos the full-screen player swipes through, and where it starts */
-  watch: { posts: Recipe[]; index: number };
   /** messages you haven't read yet, for the Inbox badge */
   unread: number;
   /** people you blocked, and posts or comments you reported or marked "not interested" */
@@ -32,9 +28,7 @@ export const useSocial = create<SocialState>()((set) => ({
   friendIds: [],
   people: {},
   feed: [],
-  forYou: [],
   recipePosts: [],
-  watch: { posts: [], index: 0 },
   unread: 0,
   blocked: [],
   hidden: [],

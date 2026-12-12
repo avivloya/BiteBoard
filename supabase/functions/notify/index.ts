@@ -20,9 +20,9 @@ async function handle(uid: string) {
 
 /** Who gets told, what it says, and where tapping it goes. */
 async function plan(table: string, r: Row): Promise<{ to: string; from: string; body: string; url: string } | null> {
-  if (table === 'post_likes') return { to: ownerOf(r.post_id!), from: r.user_id!, body: 'liked your video.', url: '/activity' };
+  if (table === 'post_likes') return { to: ownerOf(r.post_id!), from: r.user_id!, body: 'liked your post.', url: '/activity' };
   if (table === 'friendships') return { to: r.friend_id!, from: r.user_id!, body: 'started following you.', url: `/person/${r.user_id}` };
-  if (table === 'messages') return { to: r.recipient!, from: r.sender!, body: r.body ? clip(r.body) : 'sent you a video.', url: `/chat/${r.sender}` };
+  if (table === 'messages') return { to: r.recipient!, from: r.sender!, body: r.body ? clip(r.body) : 'shared a post with you.', url: `/chat/${r.sender}` };
   if (table === 'post_comments') {
     if (r.parent_id) {
       const { data } = await db.from('post_comments').select('user_id').eq('id', r.parent_id).maybeSingle();

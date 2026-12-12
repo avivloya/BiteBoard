@@ -154,10 +154,10 @@ export default function Gallery() {
             <T style={s.askTitle}>{perm === 'denied' ? 'Chompo can’t see your camera roll yet' : 'Let Chompo see your camera roll'}</T>
             <T style={s.askText}>
               {perm === 'denied'
-                ? 'Turn on Photos for Chompo in Settings, then come back here. Your videos and photos stay on your phone until you post one.'
-                : 'Pick your cooking videos and photos right here in Chompo. Nothing is posted until you tap Post, and you can choose which photos Chompo sees.'}
+                ? 'Turn on Photos for Chompo in Settings, then come back here. Your videos stay on your phone until you share one.'
+                : 'Pick videos for your story right here in Chompo. Nothing is shared until you tap Share to story, and you can choose which videos Chompo sees.'}
             </T>
-            {[['🎬', 'Post your cooking videos'], ['🖼️', 'Make photo slideshows with a sound'], ['🔒', 'Only you choose what gets posted']].map(([e, t]) => (
+            {[['🎬', 'Add videos to your story'], ['🔒', 'Only you choose what gets shared']].map(([e, t]) => (
               <View key={t} style={s.askRow}><T style={{ fontSize: 20 }}>{e}</T><T style={s.askRowText}>{t}</T></View>
             ))}
             <Pressable onPress={() => (perm === 'denied' ? Linking.openSettings() : readPerm(true))} style={s.cta} accessibilityRole="button">

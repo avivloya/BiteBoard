@@ -1,9 +1,8 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { Masonry } from '@/components/recipe-card';
-import { VideoThumb } from '@/components/video-thumb';
 import { confirmBlock, Option, ReportSheet, Sheet } from '@/components/safety';
 import { Row, Screen } from '@/components/screen';
 import { FollowCounts, refreshSocial, Verified } from '@/components/social';
@@ -14,7 +13,7 @@ import { highFive } from '@/lib/community';
 import { haptic } from '@/lib/haptics';
 import { ensureSession, type PublicProfile, profilesByIds, recipesBy, report, setBlocked, setFriend } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
-import { isVideoPost, type Recipe } from '@/lib/types';
+import type { Recipe } from '@/lib/types';
 import { errText } from '@/lib/errors';
 
 export default function Person() {
@@ -44,10 +43,6 @@ export default function Person() {
       .catch(() => {});
   }, [id]);
   if (!p) return null;
-  // Videos and recipes are separate posts (Aviv 2026-12-11): videos open the player, recipes are cards.
-  const videos = recipes.filter(isVideoPost);
-  const recs = recipes.filter((r) => !isVideoPost(r));
-  const watch = (i: number) => { useSocial.getState().set({ watch: { posts: videos, index: i } }); router.push('/watch'); };
 
   const friend = friendIds.includes(id);
   const isBlocked = blocked.includes(id);
@@ -91,7 +86,8 @@ export default function Person() {
           </Row>
         )}
       </View>
-      <T variant="label">{[videos.length && `${videos.length} video${videos.length === 1 ? '' : 's'}`, `${recs.length} recipe${recs.length === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}</T>
+      {/* Everyone's page shows their recipes (Aviv 2026-12-12). */}
+      {!isBlocked && <T variant="h3" style={{ fontSize: 19 }}>{recipes.length ? `Recipes · ${recipes.length}` : 'Recipes'}</T>}
       {menu === 'more' && (
         <Sheet title={`@${p.handle}`} onClose={() => setMenu(null)}>
           <Option label="Report account" onPress={() => setMenu('report')} />
@@ -101,22 +97,8 @@ export default function Person() {
         </Sheet>
       )}
       {menu === 'report' && <ReportSheet title="Report account" onClose={() => setMenu(null)} onPick={(reason) => { report(userId!, 'user', id, reason, id).catch(() => {}); }} blockId={isBlocked ? undefined : id} blockHandle={p.handle} />}
-      {isBlocked ? null : recipes.length ? <>
-        {videos.length > 0 && (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {videos.map((r, i) => (
-              <Pressable key={r.id} onPress={() => watch(i)} style={tile} accessibilityRole="button" accessibilityLabel={`${r.caption || r.title}, video`}>
-                <VideoThumb r={r} style={StyleSheet.absoluteFill} />
-                <View style={mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>
-              </Pressable>
-            ))}
-          </View>
-        )}
-        {recs.length > 0 && <Masonry recipes={recs} />}
-      </> : <T variant="muted">{userId === id ? 'Post a video or a recipe with the + button, and it shows up here.' : 'No posts yet.'}</T>}
+      {isBlocked ? null : recipes.length ? <Masonry recipes={recipes} />
+        : <T variant="muted">{userId === id ? 'Post a recipe with the + button, and it shows up here.' : `@${p.handle} hasn't posted a recipe yet.`}</T>}
     </Screen>
   );
 }
-
-const tile = { width: '31.6%', aspectRatio: 9 / 16, backgroundColor: Colors.tile, borderRadius: 14, borderWidth: 2.5, borderColor: '#6B4026', overflow: 'hidden' } as const;
-const mark = { position: 'absolute', left: 6, bottom: 6, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2 } as const;

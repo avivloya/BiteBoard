@@ -18,7 +18,7 @@ import { openGallery } from '@/lib/gallery';
 import { keepVideo } from '@/lib/photos';
 import { canJoinVideos, joinVideos } from '@/lib/video-join';
 import { tr } from '@/lib/i18n';
-import { cutsToParam, type Filmed, finishFilming, takePresetSound } from '@/lib/recorder';
+import { type Filmed, finishFilming } from '@/lib/recorder';
 import { SOUNDS, soundName } from '@/lib/sounds';
 import type { VideoText } from '@/lib/types';
 import { errText } from '@/lib/errors';
@@ -63,9 +63,9 @@ function Glyph({ name, color = '#fff', size = 22 }: { name: Icon; color?: string
   );
 }
 
-/** Chompo's own video recorder: a record button to start and stop, tools down the side, then an editor for cuts, sound, words and the cover before posting. */
+/** Chompo's own video recorder, used for stories (Aviv 2026-12-12: no video posts anymore): a record button to start and stop, tools down the side, then an editor for cuts, sound and words. */
 export default function RecordVideo() {
-  const { post, story } = useLocalSearchParams<{ post?: string; story?: string }>();
+  const { story } = useLocalSearchParams<{ story?: string }>();
   const [cam, requestCam] = useCameraPermissions();
   const [mic, requestMic] = useMicrophonePermissions();
   const ref = useRef<CameraView>(null);
@@ -103,31 +103,17 @@ export default function RecordVideo() {
   useEffect(() => () => { if (!done.current) finishFilming(null); }, []);
 
   const close = () => router.back();
-  // A new post goes on to the caption and recipe details; otherwise the video goes back to whoever asked.
+  // The video goes back to whoever asked (the story uploader).
   const next = (video: Filmed | null) => {
     done.current = true;
-    const waiting = finishFilming(video);
-    if (post && !waiting) {
-      const params: Record<string, string> = video ? { video: video.uri, speed: String(video.speed) } : {};
-      if (video?.trim) { params.start = String(video.trim[0]); params.end = String(video.trim[1]); }
-      if (video?.filter && video.filter !== 'none') params.filter = video.filter;
-      if (video?.cuts?.length) params.cuts = cutsToParam(video.cuts);
-      if (video?.music) { params.music = video.music; params.mvol = String(video.mvol ?? 0.8); }
-      if (video?.ovol !== undefined && video.ovol !== 1) params.ovol = String(video.ovol);
-      if (video?.texts?.length) params.texts = JSON.stringify(video.texts);
-      if (video?.cover) params.cover = video.cover;
-      router.replace({ pathname: '/write-recipe', params });
-    } else router.back();
+    finishFilming(video);
+    router.back();
   };
   const review = (u: string, secs: number) => { if (!secs) { setClips([]); setCuts([]); } setUri(u); setPanel(null); setPhase('review'); };
-  // Chompo's own camera roll. A new post can also pick photos for a slideshow with a sound.
+  // Chompo's own camera roll (videos only).
   const upload = async () => {
-    const g = await openGallery({ photos: !!post });
-    if (!g) return;
-    if (g.kind === 'video') return review(g.uri, 0);
-    done.current = true;
-    finishFilming(null);
-    router.replace({ pathname: '/write-recipe', params: { slides: JSON.stringify(g.uris), music: 'sunny' } });
+    const g = await openGallery({ photos: false });
+    if (g?.kind === 'video') review(g.uri, 0);
   };
 
   const canPause = !!ref.current?.getSupportedFeatures().toggleRecordingAsyncAvailable;
@@ -265,7 +251,7 @@ export default function RecordVideo() {
 
   const renderReview = () => (
     <Editor
-      uri={uri!} speed={speed} filter={filter} cuts={cuts} post={!!post} story={!!story} saving={saving} speeds={speeds}
+      uri={uri!} speed={speed} filter={filter} cuts={cuts} story={!!story} saving={saving} speeds={speeds}
       onRetake={() => { setUri(null); setPhase('ready'); }}
       onUse={async (ed) => {
         if (!uri) return;
@@ -297,12 +283,11 @@ export default function RecordVideo() {
         <Pressable onPress={close} style={[s.round, { backgroundColor: Colors.surface2 }]} accessibilityLabel="Close"><Glyph name="close" color={Colors.ink} /></Pressable>
         <View style={{ flex: 1, justifyContent: 'center', gap: 14 }}>
           <Row><Logo /><T style={{ fontWeight: '800', fontSize: 18, color: Colors.ink }}>Chompo</T></Row>
-          <T variant="title">Film your cooking</T>
-          <T>Chompo needs your camera and microphone to film videos of you making food.</T>
+          <T variant="title">Film your story</T>
+          <T>Chompo needs your camera and microphone to film your stories.</T>
           <Button title={blocked ? 'Open Settings' : 'Allow camera and mic'} kind="primary"
             onPress={blocked ? () => Linking.openSettings() : async () => { if (!cam.granted) await requestCam(); if (!mic.granted) await requestMic(); }} />
           <Button title="Upload a video instead" onPress={upload} />
-          {!!post && <Button title="Post without a video" kind="ghost" onPress={() => next(null)} />}
         </View>
       </SafeAreaView>
     );
@@ -380,12 +365,6 @@ export default function RecordVideo() {
                 <T style={s.squareLabel}>Done</T>
               </Pressable>
             )}
-            {!live && !!post && (
-              <Pressable onPress={() => next(null)} style={{ alignItems: 'center', gap: 4 }} accessibilityLabel="Post without a video">
-                <View style={s.square}><T style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>Skip</T></View>
-                <T style={s.squareLabel}>No video</T>
-              </Pressable>
-            )}
           </View>
         </View>
         {live ? <T style={s.hint}>{phase === 'paused' ? "Hold or tap to keep filming. Tap ✓ when you're done." : canPause ? 'Let go or tap to pause' : 'Let go to finish'}</T> : (
@@ -414,8 +393,8 @@ type EdResult = Pick<Filmed, 'cuts' | 'music' | 'mvol' | 'ovol' | 'texts' | 'cov
  * After filming: split the video and delete any part, add a free sound and set it against your voice,
  * put words on the video and pick the cover. Nothing is re-encoded; the post keeps these choices and every player follows them.
  */
-function Editor({ uri, speed, filter, cuts: filmedCuts, post, story, saving, speeds, onRetake, onUse }: {
-  uri: string; speed: number; filter: VideoFilter; cuts: [number, number][]; post: boolean; story?: boolean; saving: boolean; speeds: () => React.ReactNode;
+function Editor({ uri, speed, filter, cuts: filmedCuts, story, saving, speeds, onRetake, onUse }: {
+  uri: string; speed: number; filter: VideoFilter; cuts: [number, number][]; story?: boolean; saving: boolean; speeds: () => React.ReactNode;
   onRetake: () => void; onUse: (r: EdResult) => void;
 }) {
   const [tool, setTool] = useState<EdTool | null>(null);
@@ -423,7 +402,7 @@ function Editor({ uri, speed, filter, cuts: filmedCuts, post, story, saving, spe
   const [bounds, setBounds] = useState<number[]>(() => filmedCuts.flat());
   const [del, setDel] = useState<[number, number][]>(filmedCuts);
   const [sel, setSel] = useState<number | null>(null);
-  const [music, setMusic] = useState<string | undefined>(takePresetSound);
+  const [music, setMusic] = useState<string | undefined>();
   const [mvol, setMvol] = useState(0.8);
   const [ovol, setOvol] = useState(1);
   const [texts, setTexts] = useState<VideoText[]>([]);
@@ -612,7 +591,6 @@ function Editor({ uri, speed, filter, cuts: filmedCuts, post, story, saving, spe
         <Tool icon="music" label={music ? (soundName(music)?.split(' ')[0] ?? 'Sound') : 'Sound'} on={tool === 'sound' || !!music} onPress={() => pick('sound')} />
         <Tool icon="volume" label="Volume" on={tool === 'volume' || ovol !== 1 || (!!music && mvol !== 0.8)} onPress={() => pick('volume')} />
         <Tool icon="text" label="Text" on={tool === 'text' || texts.length > 0} onPress={() => { pick('text'); setEditing(null); setDraft(''); }} />
-        <Tool icon="cover" label="Cover" on={tool === 'cover' || !!cover} onPress={() => pick('cover')} />
         <Tool icon="speed" label={speedName(speed)} on={tool === 'speed' || speed !== 1} onPress={() => pick('speed')} />
       </SafeAreaView>
       <SafeAreaView edges={['bottom']} style={s.bottom}>
@@ -621,7 +599,7 @@ function Editor({ uri, speed, filter, cuts: filmedCuts, post, story, saving, spe
           <Pressable onPress={onRetake} style={[s.big, { backgroundColor: GLASS }]}><T style={s.bigText}>Retake</T></Pressable>
           <Pressable onPress={() => onUse({ cuts: edCuts.length ? edCuts : undefined, music, mvol: music ? mvol : undefined, ovol: ovol !== 1 ? ovol : undefined, texts: texts.length ? texts : undefined, cover: cover ?? thumbs[0] })}
             disabled={saving} style={[s.big, { backgroundColor: Colors.bg, flex: 1.5 }]}>
-            {saving ? <ActivityIndicator color={Colors.ink} /> : <T style={[s.bigText, { color: Colors.ink }]}>{post ? 'Next' : story ? 'Share to story' : 'Use video'}</T>}
+            {saving ? <ActivityIndicator color={Colors.ink} /> : <T style={[s.bigText, { color: Colors.ink }]}>{story ? 'Share to story' : 'Use video'}</T>}
           </Pressable>
         </Row>
       </SafeAreaView>

@@ -32,13 +32,6 @@ type Extras = {
   set: (patch: Partial<Omit<Extras, 'set'>>) => void;
 };
 
-/** Save or unsave a cooking video. Returns true when it is now saved. */
-export function toggleSavedVideo(r: Recipe) {
-  const list = useExtras.getState().savedVideos;
-  const on = !list.some((x) => x.id === r.id);
-  useExtras.getState().set({ savedVideos: on ? [r, ...list].slice(0, 200) : list.filter((x) => x.id !== r.id) });
-  return on;
-}
 
 // Newer features keep their settings here, apart from the main store, so the two can change independently.
 export const useExtras = create<Extras>()(

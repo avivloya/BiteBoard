@@ -7,7 +7,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Masonry } from '@/components/recipe-card';
-import { VideoThumb } from '@/components/video-thumb';
 import { Row } from '@/components/screen';
 import { Avatar, Verified } from '@/components/social';
 import { Chip, T } from '@/components/ui';
@@ -20,13 +19,13 @@ import { useSocial } from '@/lib/social-store';
 import { useStore } from '@/lib/store';
 import { isVideoPost, type Recipe } from '@/lib/types';
 
-type Tab = 'top' | 'people' | 'videos' | 'recipes' | 'tags';
-const TABS: { v: Tab; label: string }[] = [{ v: 'top', label: 'Top' }, { v: 'people', label: 'Accounts' }, { v: 'videos', label: 'Videos' }, { v: 'recipes', label: 'Recipes' }, { v: 'tags', label: 'Hashtags' }];
+type Tab = 'top' | 'people' | 'recipes' | 'tags';
+const TABS: { v: Tab; label: string }[] = [{ v: 'top', label: 'Top' }, { v: 'people', label: 'Accounts' }, { v: 'recipes', label: 'Recipes' }, { v: 'tags', label: 'Hashtags' }];
 const RECENT = 'biteboard:recent-search';
 
-/** Search everything: people, videos, recipes and hashtags. Start with @ for people or # for hashtags. */
+/** Search everything: people, recipes and hashtags. Start with @ for people or # for hashtags. */
 export default function Search() {
-  const { userId, forYou, recipePosts: recipePostsAll, friendIds } = useSocial();
+  const { userId, recipePosts: recipePostsAll, friendIds } = useSocial();
   const mine = useStore((s) => s.mine);
   const [q, setQ] = useState('');
   const [tab, setTab] = useState<Tab>('top');
@@ -57,18 +56,17 @@ export default function Search() {
 
   const pool = useMemo(() => {
     const seen = new Set<string>(), all: Recipe[] = [];
-    for (const r of [...remote, ...forYou, ...recipePostsAll, ...mine, ...LIBRARY]) { const k = `${r.byId ?? ''}:${r.id}`; if (!seen.has(k)) { seen.add(k); all.push(r); } }
+    for (const r of [...remote, ...recipePostsAll, ...mine, ...LIBRARY].filter((r) => !isVideoPost(r))) { const k = `${r.byId ?? ''}:${r.id}`; if (!seen.has(k)) { seen.add(k); all.push(r); } }
     return all;
-  }, [remote, forYou, recipePostsAll, mine]);
+  }, [remote, recipePostsAll, mine]);
 
   const found = useMemo(() => {
     if (!term || atOnly) return [];
     return pool.filter((r) => tagOnly ? tagsOf(r).some((x) => x.startsWith(term))
       : `${r.title} ${r.caption ?? ''} ${r.by ?? ''} ${r.ing.join(' ')} ${tagsOf(r).join(' ')}`.toLowerCase().includes(term));
   }, [pool, term, tagOnly, atOnly]);
-  // Videos and recipes are separate posts (Aviv 2026-12-11).
-  const videos = found.filter(isVideoPost);
-  const recipes = found.filter((r) => !isVideoPost(r));
+  // Chompo has no video posts anymore (Aviv 2026-12-12): the pool above is recipes only.
+  const recipes = found;
   const tags = useMemo(() => {
     const n: Record<string, number> = {};
     for (const r of pool) for (const x of tagsOf(r)) if (!term || x.includes(term)) n[x] = (n[x] ?? 0) + 1;
@@ -77,7 +75,6 @@ export default function Search() {
   const sortedPeople = [...people].sort((a, b) => Number(friendIds.includes(b.id)) - Number(friendIds.includes(a.id)));
 
   const pick = (x: string) => { setQ(x); remember(x); setTab('top'); };
-  const watch = (i: number) => { remember(q); useSocial.getState().set({ watch: { posts: videos, index: i } }); router.push('/watch'); };
 
   const peopleList = (list: PublicProfile[]) => list.map((p) => (
     <Pressable key={p.id} onPress={() => { remember(q); router.push({ pathname: '/person/[id]', params: { id: p.id } }); }} style={s.row} accessibilityRole="button">
@@ -92,16 +89,6 @@ export default function Search() {
       <View><T style={{ fontWeight: '700' }}>#{x}</T><T variant="muted">{n} post{n === 1 ? '' : 's'}</T></View>
     </Pressable>
   ));
-  const videoGrid = (list: Recipe[]) => (
-    <View style={s.grid}>
-      {list.map((r, i) => (
-        <Pressable key={`${r.byId ?? ''}:${r.id}`} onPress={() => watch(i)} style={s.vid} accessibilityRole="button" accessibilityLabel={r.caption || r.title}>
-          <VideoThumb r={r} />
-          <View style={s.vidInfo}>{!!r.by && <T style={s.vidText}>@{r.by}</T>}<T style={[s.vidText, { fontWeight: '700' }]} numberOfLines={1}>{r.caption || r.title}</T></View>
-        </Pressable>
-      ))}
-    </View>
-  );
   const section = (label: string, more: Tab | null, body: React.ReactNode) => (
     <View style={{ gap: 6 }}>
       <Row style={{ justifyContent: 'space-between' }}><T variant="label">{label}</T>{more && <Pressable onPress={() => setTab(more)} hitSlop={8}><T variant="muted" style={{ fontWeight: '600' }}>See all</T></Pressable>}</Row>
@@ -119,14 +106,12 @@ export default function Search() {
       </View>
     );
   } else if (tab === 'people') body = sortedPeople.length ? peopleList(sortedPeople) : nothing;
-  else if (tab === 'videos') body = videos.length ? videoGrid(videos) : nothing;
   else if (tab === 'recipes') body = recipes.length ? <Masonry recipes={recipes} /> : nothing;
   else if (tab === 'tags') body = tags.length ? tagList(tags) : nothing;
   else {
     const parts = [
       sortedPeople.length > 0 && section('Accounts', sortedPeople.length > 3 ? 'people' : null, peopleList(sortedPeople.slice(0, 3))),
       tags.length > 0 && section('Hashtags', tags.length > 3 ? 'tags' : null, tagList(tags.slice(0, 3))),
-      videos.length > 0 && section('Videos', videos.length > 6 ? 'videos' : null, videoGrid(videos.slice(0, 6))),
       recipes.length > 0 && section('Recipes', recipes.length > 6 ? 'recipes' : null, <Masonry recipes={recipes.slice(0, 6)} />),
     ].filter(Boolean);
     body = parts.length ? <View style={{ gap: 18 }}>{parts}</View> : nothing;
@@ -140,7 +125,7 @@ export default function Search() {
         </Pressable>
         <View style={s.box}>
           <Svg width={20} height={20} viewBox="0 0 24 24"><Circle cx={11} cy={11} r={7} stroke={Colors.muted} strokeWidth={2} fill="none" /><Path d="m20 20-3.5-3.5" stroke={Colors.muted} strokeWidth={2} strokeLinecap="round" /></Svg>
-          <TextInput value={q} onChangeText={setQ} autoFocus placeholder={tr("Search people, videos, #tags")} placeholderTextColor={Colors.muted} returnKeyType="search"
+          <TextInput value={q} onChangeText={setQ} autoFocus placeholder={tr("Search people, recipes, #tags")} placeholderTextColor={Colors.muted} returnKeyType="search"
             onSubmitEditing={() => remember(q)} autoCapitalize="none" autoCorrect={false} style={s.input} />
           {!!q && <Pressable onPress={() => setQ('')} hitSlop={10} accessibilityLabel="Clear"><T variant="muted" style={{ fontSize: 16 }}>✕</T></Pressable>}
         </View>

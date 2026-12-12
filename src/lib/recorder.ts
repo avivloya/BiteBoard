@@ -1,8 +1,6 @@
 import { router } from 'expo-router';
-import { ActionSheetIOS, Alert, Platform } from 'react-native';
 
 import type { VideoFilter } from '@/components/recipe-video';
-import { tr } from '@/lib/i18n';
 import type { VideoText } from '@/lib/types';
 
 export type Filmed = {
@@ -28,7 +26,7 @@ export const cutsFromParam = (s?: string): [number, number][] | undefined => {
 
 let pending: ((v: Filmed | null) => void) | null = null;
 
-/** Opens the camera to film a cooking video. Resolves with the saved video, or null if the person backs out. */
+/** Opens the camera to film a video (used for stories). Resolves with the saved video, or null if the person backs out. */
 export function filmVideo(opts?: { story?: boolean }): Promise<Filmed | null> {
   pending?.(null);
   return new Promise((resolve) => {
@@ -37,31 +35,12 @@ export function filmVideo(opts?: { story?: boolean }): Promise<Filmed | null> {
   });
 }
 
-let presetSound: string | undefined;
-/** The sound picked with "Use this sound" on a video; the editor starts with it once. */
-export function takePresetSound() { const s = presetSound; presetSound = undefined; return s; }
-
-/** Opens the camera to start a new post. After filming, it moves on to the caption and recipe details. */
-export function startPost(sound?: unknown) {
-  presetSound = typeof sound === 'string' ? sound : undefined;
-  pending?.(null);
-  pending = null;
-  router.push({ pathname: '/record-video', params: { post: '1' } });
-}
-
 /**
- * The + button: a video and a recipe are two separate posts (Aviv 2026-12-11).
- * A video opens the Chompo camera and goes to For You; a recipe opens the recipe form and goes to the Recipes page.
+ * The + button: Chompo posts are recipes only (Aviv 2026-12-12, videos and For You removed).
+ * Opens the recipe form; the recipe goes to the Recipes page and your profile. The camera is only for stories now.
  */
 export function newPost() {
-  const video = () => startPost();
-  const recipe = () => router.push({ pathname: '/write-recipe', params: { mode: 'recipe' } });
-  if (Platform.OS === 'ios') {
-    ActionSheetIOS.showActionSheetWithOptions({ title: tr('New post'), options: [tr('Post a video'), tr('Post a recipe'), tr('Cancel')], cancelButtonIndex: 2 },
-      (i) => { if (i === 0) video(); if (i === 1) recipe(); });
-  } else {
-    Alert.alert(tr('New post'), undefined, [{ text: tr('Post a video'), onPress: video }, { text: tr('Post a recipe'), onPress: recipe }, { text: tr('Cancel'), style: 'cancel' }]);
-  }
+  router.push({ pathname: '/write-recipe', params: { mode: 'recipe' } });
 }
 
 /** Called by the camera screen when it closes. Returns false if no one was waiting (a new post). */

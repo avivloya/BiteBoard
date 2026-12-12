@@ -12,8 +12,8 @@ import { ask, type BiteyMsg, loadBitey } from '@/lib/bitey';
 import { tr } from '@/lib/i18n';
 import { usePro } from '@/lib/pro';
 
-const STARTERS = ['How do I add music?', 'How do I log a meal?', 'How do I get verified?', 'How do I block someone?'];
-const HELLO: BiteyMsg = { from: 'bitey', text: "Hi! I'm Bitey 🍳 Ask me anything about Chompo, like how to edit a video, log a meal, or get verified.", at: 0 };
+const STARTERS = ['How do I post a recipe?', 'How do I log a meal?', 'How do I get verified?', 'How do I block someone?'];
+const HELLO: BiteyMsg = { from: 'bitey', text: "Hi! I'm Bitey 🍳 Ask me anything about Chompo, like how to post a recipe, log a meal, or get verified.", at: 0 };
 
 /** Bitey, Chompo's built-in helper, in the Inbox. */
 export default function Bitey() {

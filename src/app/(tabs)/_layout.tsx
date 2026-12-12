@@ -13,7 +13,7 @@ import { haptic } from '@/lib/haptics';
 import { useStore } from '@/lib/store';
 import { Press } from '@/components/press';
 
-/** Three tabs (simplify pass 2026-12-06): Today (calories left + snap + food log), Recipes (with cooking videos), Account. */
+/** Three tabs (simplify pass 2026-12-06): Today (calories left + snap + food log), Recipes, Account. */
 export default function TabsLayout() {
   const profile = useStore((s) => s.profile);
   const t = useTr();

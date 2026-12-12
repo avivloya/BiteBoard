@@ -12,7 +12,7 @@
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSMicrophoneUsageDescription": "Chompo uses the microphone to record sound in your cooking videos and to log meals by voice."
+        "NSMicrophoneUsageDescription": "Chompo uses the microphone to record sound in your story videos and to log meals by voice."
       },
       "usesAppleSignIn": true,
       "privacyManifests": {
@@ -79,16 +79,16 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Chompo uses your photos and videos to estimate the calories in your meals and to add pictures and cooking videos to your recipes.",
+          "photosPermission": "Chompo uses your photos and videos to estimate the calories in your meals and to add pictures to your recipes and videos to your stories.",
           "cameraPermission": "Chompo uses the camera to snap your meals and estimate their calories.",
-          "microphonePermission": "Chompo uses the microphone to record sound in your cooking videos and to log meals by voice."
+          "microphonePermission": "Chompo uses the microphone to record sound in your story videos and to log meals by voice."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Chompo uses the camera to snap meals, scan food barcodes and film your cooking videos.",
-          "microphonePermission": "Chompo uses the microphone to record sound in your cooking videos.",
+          "cameraPermission": "Chompo uses the camera to snap meals, scan food barcodes and film your stories.",
+          "microphonePermission": "Chompo uses the microphone to record sound in your story videos.",
           "recordAudioAndroid": true
         }
       ],
@@ -101,8 +101,8 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Chompo shows your photos and videos inside the app so you can post cooking videos and photo slideshows.",
-          "savePhotosPermission": "Chompo saves your cooking videos to your camera roll when you ask it to.",
+          "photosPermission": "Chompo shows your photos and videos inside the app so you can add videos to your stories.",
+          "savePhotosPermission": "Chompo saves your story videos to your camera roll when you ask it to.",
           "preventAutomaticLimitedAccessAlert": true,
           "granularPermissions": [
             "photo",
@@ -212,7 +212,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Chompo uses the microphone to record sound in your cooking videos and to log meals by voice.",
+          "microphonePermission": "Chompo uses the microphone to record sound in your story videos and to log meals by voice.",
           "enableBackgroundPlayback": false
         }
       ],

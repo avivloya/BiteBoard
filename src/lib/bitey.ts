@@ -21,7 +21,7 @@ export function biteyLocal(q: string) {
     const n = x.k.reduce((sum, k) => sum + (t.includes(k) ? k.length : 0), 0);
     if (n > score) { score = n; best = x; }
   }
-  return best?.a ?? 'I can help with snapping meals, filming and editing videos, recipes, boards, followers, messages, verification and settings. What would you like to do?';
+  return best?.a ?? 'I can help with snapping meals, recipes, stories, boards, followers, messages, verification and settings. What would you like to do?';
 }
 
 export async function ask(chat: BiteyMsg[], q: string): Promise<BiteyMsg[]> {

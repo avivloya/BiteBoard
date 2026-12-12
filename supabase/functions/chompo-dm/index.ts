@@ -42,7 +42,7 @@ async function history(place: string, user: string): Promise<Item[]> {
       .order('created_at', { ascending: false }).limit(40);
     return (data ?? []).reverse().map((m) => ({
       id: m.id, from: m.sender === CHOMPO ? 'chompo' : 'user', kind: m.kind ?? null, at: Date.parse(m.created_at),
-      text: m.body || (m.post ? `[shared a video: ${m.post.title || m.post.caption || 'cooking video'}]` : ''),
+      text: m.body || (m.post ? `[shared a post: ${m.post.title || m.post.caption || 'post'}]` : ''),
     }));
   }
   const { data } = await db.from('web_docs').select('owner, data').eq('collection', 'messages')
@@ -57,7 +57,7 @@ async function history(place: string, user: string): Promise<Item[]> {
       // Welcomes sent before migration 0026 have no kind, only their "welcome-" id.
       const id = String(m.id ?? '');
       items.push({ id, from, kind: m.kind ?? (id.startsWith('welcome-') ? 'welcome' : null), at: m.at,
-        text: m.text || (m.post ? `[shared a video: ${m.post.title || m.post.caption || 'cooking video'}]` : '') });
+        text: m.text || (m.post ? `[shared a post: ${m.post.title || m.post.caption || 'post'}]` : '') });
     }
   }
   return items.sort((a, b) => a.at - b.at).slice(-40);

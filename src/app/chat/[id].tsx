@@ -1,10 +1,8 @@
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { VideoThumb } from '@/components/video-thumb';
 import { Row } from '@/components/screen';
 import { Avatar, Verified } from '@/components/social';
 import { Button, T } from '@/components/ui';
@@ -13,13 +11,12 @@ import { tr } from '@/lib/i18n';
 import { chatWith, markRead, type Message, onMessages, type PublicProfile, profilesByIds, sendMessage } from '@/lib/social';
 import { ago } from '@/lib/ago';
 import { useSocial } from '@/lib/social-store';
-import type { Recipe } from '@/lib/types';
 import { errText } from '@/lib/errors';
 
 /** The official @chompo account. Bitey (AI) answers messages sent to it (supabase/functions/chompo-dm). */
 const CHOMPO_ID = '33217767-61eb-4acd-a939-7a09b9226e0a';
 
-/** A private chat with one person. Videos they send show up as small cards you can tap to watch. */
+/** A private chat with one person. */
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { userId, people } = useSocial();
@@ -42,12 +39,6 @@ export default function Chat() {
     setText('');
     try { await sendMessage(userId, id, t); await load(); } catch (e) { setText(t); Alert.alert('Could not send', errText(e, '')); }
   };
-  const watch = (m: Message) => {
-    if (!m.post?.video && !m.post?.slides?.length) return;
-    useSocial.getState().set({ watch: { posts: [{ ...m.post, kcal: 0, p: 0, c: 0, f: 0, min: 0, serv: 1, cat: 'Dinner', tags: [], ing: [], steps: [] } as Recipe], index: 0 } });
-    router.push('/watch');
-  };
-
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.bg }} edges={['top', 'bottom']}>
       <Row style={{ paddingHorizontal: 16, paddingVertical: 10, flexWrap: 'nowrap' }}>
@@ -67,14 +58,14 @@ export default function Chat() {
             const me = m.sender === userId;
             return (
               <View style={[s.bubble, me ? s.me : s.them]}>
+                {/* Old messages may carry a shared video; Chompo has no videos anymore (Aviv 2026-12-12), so it's just a note. */}
                 {m.post && (
-                  <Pressable onPress={() => watch(m)} style={s.post} accessibilityRole="button" accessibilityLabel="Watch video">
-                    {(!!m.post.video || !!m.post.slides?.[0]) && <View style={s.thumb}><VideoThumb r={m.post} /></View>}
+                  <View style={s.post}>
                     <View style={{ flex: 1 }}>
                       {!!m.post.by && <T style={{ fontWeight: '700', color: me ? Colors.accentInk : Colors.ink }}>@{m.post.by}</T>}
-                      <T style={{ color: me ? Colors.accentInk : Colors.ink }} numberOfLines={2}>{m.post.title || m.post.caption || 'Cooking video'}</T>
+                      <T style={{ color: me ? Colors.accentInk : Colors.ink }} numberOfLines={2}>{m.post.video || m.post.slides?.length ? tr('This video is no longer available') : m.post.title || m.post.caption}</T>
                     </View>
-                  </Pressable>
+                  </View>
                 )}
                 {!!m.body && <T style={{ color: me ? Colors.accentInk : Colors.ink }}>{m.body}</T>}
                 <T style={{ fontSize: 10.5, opacity: 0.7, color: me ? Colors.accentInk : Colors.ink }}>{ago(m.created_at)}</T>
@@ -100,6 +91,5 @@ const s = StyleSheet.create({
   me: { alignSelf: 'flex-end', backgroundColor: Colors.accent, borderBottomRightRadius: 6 },
   them: { alignSelf: 'flex-start', backgroundColor: Colors.surface, borderBottomLeftRadius: 6 },
   post: { flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.08)', borderRadius: 12, padding: 6 },
-  thumb: { width: 54, height: 84, borderRadius: 8, overflow: 'hidden', backgroundColor: '#120C07' },
   input: { flex: 1, borderWidth: 1, borderColor: Colors.line, backgroundColor: Colors.surface, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16, color: Colors.ink },
 });

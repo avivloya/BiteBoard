@@ -5,7 +5,6 @@ import { ActivityIndicator, Pressable, ScrollView, type ScrollViewInstance, Styl
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { RecipeArt } from '@/components/plate';
-import { VideoThumb } from '@/components/video-thumb';
 import { Option, Sheet } from '@/components/safety';
 import { useAddStory } from '@/components/stories';
 import { Row, Screen } from '@/components/screen';
@@ -19,7 +18,6 @@ import { newPost } from '@/lib/recorder';
 import { useSocial } from '@/lib/social-store';
 import { findRecipe, useStore } from '@/lib/store';
 import { streakInfo } from '@/lib/streak';
-import { useExtras } from '@/lib/extras';
 import { loadStories, useStoryState } from '@/lib/stories';
 import { isVideoPost, type Recipe } from '@/lib/types';
 import { errText } from '@/lib/errors';
@@ -58,7 +56,8 @@ export default function Account() {
 
   const name = me?.name || profile?.name || 'You';
   const bio = me?.bio || profile?.bio || '';
-  const posts = [...mine].sort((a, b) => Number(isVideoPost(b)) - Number(isVideoPost(a)));
+  // Your recipes (Chompo has no video posts anymore, Aviv 2026-12-12; old ones stay hidden).
+  const posts = mine.filter((r) => !isVideoPost(r));
 
   return (
     <Screen onRefresh={load}>
@@ -120,7 +119,7 @@ export default function Account() {
 
       <View>
         <Row style={{ flexWrap: 'nowrap', gap: 0, borderBottomWidth: 1, borderBottomColor: Colors.line }}>
-          {(['Posts', 'Saved'] as const).map((label, i) => (
+          {(['Recipes', 'Saved'] as const).map((label, i) => (
             <Pressable key={label} onPress={() => go(i as Page)} accessibilityRole="tab" accessibilityState={{ selected: page === i }}
               style={{ flex: 1, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: page === i ? Colors.ink : 'transparent', marginBottom: -1 }}>
               <T style={{ fontWeight: '700', color: page === i ? Colors.ink : Colors.muted }}>{label}</T>
@@ -141,28 +140,21 @@ export default function Account() {
   );
 }
 
-/** Three-across tiles, like a video profile. The first tile starts a new post. */
+/** Three-across tiles of your recipes. The first tile starts a new recipe. */
 function Posts({ recipes }: { recipes: Recipe[] }) {
-  // A video opens in the player (like For You); a recipe opens its recipe page.
-  const videos = recipes.filter(isVideoPost);
-  const open = (r: Recipe) => {
-    if (!isVideoPost(r)) return router.push({ pathname: '/recipe/[id]', params: { id: r.id } });
-    useSocial.getState().set({ watch: { posts: videos, index: Math.max(0, videos.indexOf(r)) } });
-    router.push('/watch');
-  };
+  const open = (r: Recipe) => router.push({ pathname: '/recipe/[id]', params: { id: r.id } });
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-      <Pressable onPress={newPost} accessibilityRole="button" accessibilityLabel="New post" style={[styles.tile, { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface2, borderStyle: 'dashed' }]}>
+      <Pressable onPress={newPost} accessibilityRole="button" accessibilityLabel="New recipe" style={[styles.tile, { alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface2, borderStyle: 'dashed' }]}>
         {/* The brown circle sits dead center of the tile, with the + drawn exactly in its middle. */}
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: Colors.accent, alignItems: 'center', justifyContent: 'center' }}>
           <PlusIcon size={22} color={Colors.accentInk} weight={2.6} />
         </View>
       </Pressable>
       {recipes.map((r) => (
-        <Pressable key={r.id} onPress={() => open(r)} style={styles.tile} accessibilityLabel={`${r.caption || r.title}${isVideoPost(r) ? ', video' : ', recipe'}`}>
-          {isVideoPost(r) ? <VideoThumb r={r} style={StyleSheet.absoluteFill} /> : r.cover ? <Image source={{ uri: r.cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
-          {isVideoPost(r) && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>}
-          {r.shared && !isVideoPost(r) && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>Posted</T></View>}
+        <Pressable key={r.id} onPress={() => open(r)} style={styles.tile} accessibilityLabel={`${r.title}, recipe`}>
+          {r.cover ? <Image source={{ uri: r.cover }} style={StyleSheet.absoluteFill} contentFit="cover" /> : <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />}
+          {r.shared && <View style={styles.mark}><T style={{ color: '#fff', fontSize: 10, fontWeight: '700' }}>Posted</T></View>}
         </Pressable>
       ))}
     </View>
@@ -173,36 +165,20 @@ function Posts({ recipes }: { recipes: Recipe[] }) {
 function Saved() {
   const boards = useStore((s) => s.boards);
   const feed = useSocial((s) => s.feed);
-  const forYou = useSocial((s) => s.forYou);
   const recipePostsAll = useSocial((s) => s.recipePosts);
   const [board, setBoard] = useState<string | null>(null);
   const ids = [...new Set((board ? boards.filter((b) => b.id === board) : boards).flatMap((b) => b.ids))];
-  const items = ids.map((id) => findRecipe(id, [...feed, ...recipePostsAll, ...forYou])).filter((r): r is Recipe => !!r);
+  const items = ids.map((id) => findRecipe(id, [...feed, ...recipePostsAll])).filter((r): r is Recipe => !!r);
   const where = (id: string) => boards.filter((b) => b.ids.includes(id)).map((b) => b.name).join(', ');
-  const videos = useExtras((x) => x.savedVideos);
-  const showVideos = board === null || board === 'videos';
-  const watch = (i: number) => { useSocial.getState().set({ watch: { posts: videos, index: i } }); router.push('/watch'); };
 
   return (
     <View style={{ gap: 12 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         <Chip label="All" selected={!board} onPress={() => setBoard(null)} />
-        {videos.length > 0 && <Chip label="Videos" selected={board === 'videos'} onPress={() => setBoard('videos')} />}
         {boards.map((b) => <Chip key={b.id} label={b.name} selected={board === b.id} onPress={() => setBoard(b.id)} />)}
         <Chip label="Manage" onPress={() => router.push('/boards')} />
       </ScrollView>
-      {showVideos && videos.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {videos.map((r, i) => (
-            <Pressable key={r.id} onPress={() => watch(i)} style={styles.tile} accessibilityLabel={`${r.title || 'Cooking video'}, video`}>
-              {/* Chompo's own videos show the recipe photo; their video cover is a text card. */}
-              {r.official ? <RecipeArt recipe={r} style={StyleSheet.absoluteFill} /> : <VideoThumb r={r} style={StyleSheet.absoluteFill} />}
-              <View style={styles.mark}><T style={{ color: '#fff', fontSize: 12 }}>▶</T></View>
-            </Pressable>
-          ))}
-        </View>
-      )}
-      {board === 'videos' ? null : items.length ? items.map((r) => (
+      {items.length ? items.map((r) => (
         <Pressable key={r.id} onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: r.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ width: 60, height: 60, borderRadius: 12, overflow: 'hidden', backgroundColor: Colors.tile }}>
             <RecipeArt recipe={r} style={StyleSheet.absoluteFill} />
@@ -213,7 +189,7 @@ function Saved() {
           </View>
           <T variant="muted">›</T>
         </Pressable>
-      )) : !videos.length && <T variant="muted">Tap the bookmark on any recipe or video to save it here.</T>}
+      )) : <T variant="muted">Tap the bookmark on any recipe to save it here.</T>}
     </View>
   );
 }
@@ -223,8 +199,7 @@ const styles = StyleSheet.create({
   ring: { padding: 3, borderRadius: 52, borderWidth: 2, borderColor: Colors.accent },
   camera: { position: 'absolute', right: 0, bottom: 0, width: 28, height: 28, borderRadius: 14, backgroundColor: Colors.ink, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: Colors.bg },
   badge: { position: 'absolute', top: -4, right: -8, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: '#E0533F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  // Each post and saved video sits in its own rounded brown frame.
-  // 9:16, the shape of a phone video (Aviv 2026-12-11).
+  // Each recipe sits in its own rounded brown frame, 9:16 (Aviv 2026-12-11).
   tile: { width: '31.6%', aspectRatio: 9 / 16, backgroundColor: Colors.tile, borderRadius: 14, borderWidth: 2.5, borderColor: '#6B4026', overflow: 'hidden' },
   mark: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.45)' },
 });

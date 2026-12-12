@@ -67,7 +67,7 @@ export default function Inbox() {
               <View style={{ flex: 1 }}>
                 <T style={{ fontWeight: c.unread ? '800' : '600' }}>{person(c.other)!.name || person(c.other)!.handle}</T>
                 {c.last
-                  ? <T variant="muted" numberOfLines={1}>{c.last.sender === userId ? 'You: ' : ''}{c.last.body || 'Sent a video'} · {ago(c.last.created_at)}</T>
+                  ? <T variant="muted" numberOfLines={1}>{c.last.sender === userId ? 'You: ' : ''}{c.last.body || 'Shared a post'} · {ago(c.last.created_at)}</T>
                   : <T variant="muted" numberOfLines={1}>Say hi 👋 · Following</T>}
               </View>
               {c.unread > 0 && <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: '#E0533F', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><T style={{ color: '#fff', fontSize: 11, fontWeight: '800' }}>{c.unread}</T></View>}

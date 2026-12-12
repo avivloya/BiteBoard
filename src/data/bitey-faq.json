@@ -60,10 +60,10 @@
    "record",
    "camera",
    "video",
-   "post a video",
-   "make a video"
+   "story",
+   "stories"
   ],
-  "a": "Tap + on Explore (or Film a post on Home). Hold the record button to film and let go to pause, or tap to start and tap again to pause. Use the side tools to flip, flash, change speed, set a timer, mirror the selfie camera, or delete a clip. Tap the check mark when you're done."
+  "a": "Videos are for stories now. Open Account and tap your profile picture (or Your story on Today). Hold the record button to film and let go to pause, or tap to start and tap again to pause. Tap the check mark, then Share to story. Stories disappear after 24 hours."
  },
  {
   "k": [
@@ -74,7 +74,7 @@
    "shorten",
    "delete part"
   ],
-  "a": "After filming, tap Edit on the side. Move to a spot, tap Split here, then tap a part and Delete part to cut it out. Put back brings it back. The time at the top shows how long your video is now."
+  "a": "After filming, tap Edit on the side. Move to a spot, tap Split here, then tap a part and Delete part to cut it out. Put back brings it back. The time at the top shows how long your story is now."
  },
  {
   "k": [
@@ -106,9 +106,12 @@
   "k": [
    "caption",
    "hashtag",
-   "#"
+   "#",
+   "post a recipe",
+   "new recipe",
+   "post"
   ],
-  "a": "On the New post screen, write a caption next to your video. Add #hashtags so people can find it in search. The recipe details are optional for videos."
+  "a": "Tap + on Recipes (or the + tile on Account) to write a recipe: name, photo, calories, ingredients and steps. Add #hashtags in the note so people can find it in search. It goes to Recipes and your page."
  },
  {
   "k": [
@@ -136,24 +139,27 @@
    "find people",
    "friends"
   ],
-  "a": "Find people from Account › Find people, or search for @username. Tap Follow to see their posts first in For you. Tap Following or Followers on any profile to see the list."
+  "a": "Find people from Account › Find people, or search for @username. Tap Follow to see their recipes first on Recipes and their stories on Today. Tap Following or Followers on any profile to see the list."
  },
  {
   "k": [
    "like",
    "heart",
    "comment",
-   "reply"
+   "reply",
+   "for you",
+   "watch",
+   "videos",
+   "cooking videos"
   ],
-  "a": "In Watch, double-tap a video or tap the heart to like it. Tap the speech bubble to comment, and tap Reply under any comment to answer it."
+  "a": "Chompo doesn't have video posts or a For You feed anymore. Posts are recipes on the Recipes page, and videos are 24-hour stories. Save recipes you love to a board."
  },
  {
   "k": [
    "share",
-   "send video",
    "send to"
   ],
-  "a": "Tap Share on a video to send it to someone you follow in the Inbox, or Share outside Chompo to send the link anywhere."
+  "a": "Send someone a message from your Inbox, the icon at the top left of Account."
  },
  {
   "k": [
@@ -179,7 +185,7 @@
    "find a recipe",
    "look up"
   ],
-  "a": "Tap the magnifier at the top of Explore. Search people, videos, recipes or hashtags. Start with @ to search only people, or # for only hashtags."
+  "a": "Tap the magnifier at the top of Recipes. Search people, recipes or hashtags. Start with @ to search only people, or # for only hashtags."
  },
  {
   "k": [
@@ -210,7 +216,7 @@
    "abuse",
    "unsafe"
   ],
-  "a": "Tap ⋯ on a video or a profile, or Report under a comment, to report it. Chompo reviews reports within 24 hours. Block someone to hide their posts, comments and messages from you. Unblock them from their profile any time."
+  "a": "Tap ⋯ on a profile or a story, or Report recipe at the bottom of someone's recipe, to report it. Chompo reviews reports within 24 hours. Block someone to hide their posts and messages from you. Unblock them from their profile any time."
  },
  {
   "k": [
@@ -241,7 +247,7 @@
    "privacy",
    "private"
   ],
-  "a": "Your profile, posts, videos and who you follow are public. Your weight, food log and goals stay private. To remove things, use Settings › Your data, where you can export your data, clear it, or delete your account."
+  "a": "Your profile, recipes, stories and who you follow are public. Your weight, food log and goals stay private. To remove things, use Settings › Your data, where you can export your data, clear it, or delete your account."
  },
  {
   "k": [

@@ -122,12 +122,12 @@ export default function Settings() {
     } },
   ]);
 
-  const removeAccount = () => Alert.alert('Delete your account?', 'This permanently deletes your account, recipe page, posts, videos, comments, messages, food log and weigh-ins from Chompo and this phone. It cannot be undone. A Pro subscription is not cancelled by this: cancel it in your App Store or Google Play settings.', [
+  const removeAccount = () => Alert.alert('Delete your account?', 'This permanently deletes your account, recipe page, recipes, stories, comments, messages, food log and weigh-ins from Chompo and this phone. It cannot be undone. A Pro subscription is not cancelled by this: cancel it in your App Store or Google Play settings.', [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete account', style: 'destructive', onPress: async () => {
       try {
         if (userId) await deleteAccount(userId);
-        useSocial.getState().set({ userId: null, me: null, friendIds: [], people: {}, feed: [], forYou: [] });
+        useSocial.getState().set({ userId: null, me: null, friendIds: [], people: {}, feed: [], recipePosts: [] });
         resetAll();
         router.replace('/onboarding');
       } catch (e) {
@@ -230,7 +230,7 @@ export default function Settings() {
         <Item icon="bell" tint={TINTS.brown} title="Phone notification settings" onPress={() => Linking.openSettings()} last />
       </Section>
 
-      <Section title="Privacy and security" footer={`Your recipe page, posts, videos and who you follow are public. Your weight, food log and goals stay private to you${health.on ? `, and in ${healthName} because you connected it` : ''}.`}>
+      <Section title="Privacy and security" footer={`Your recipe page, recipes, stories and who you follow are public. Your weight, food log and goals stay private to you${health.on ? `, and in ${healthName} because you connected it` : ''}.`}>
         {lockName
           ? <Item icon="lock" tint={TINTS.slate} title={`Lock with ${lockName}`} sub="Ask when Chompo opens" right={sw(faceLock, async (v) => { if (await unlock().catch(() => false)) setExtras({ faceLock: v }); })} />
           : <Item icon="lock" tint={TINTS.slate} title="App lock" sub="Set up Face ID, Touch ID or a fingerprint on your phone to use this" />}

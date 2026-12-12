@@ -7,7 +7,8 @@ import { Row, Screen } from '@/components/screen';
 import { BackButton, Button, Chip, Field, Panel, Segmented, T } from '@/components/ui';
 import { Colors, Radius } from '@/constants/theme';
 import { guessMeal } from '@/lib/dates';
-import { setShared, socialConfigured } from '@/lib/social';
+import { ReportSheet } from '@/components/safety';
+import { hide, postKey, report, setShared, socialConfigured } from '@/lib/social';
 import { useSocial } from '@/lib/social-store';
 import { findRecipe, useStore } from '@/lib/store';
 import { MEALS, type Meal } from '@/lib/types';
@@ -18,17 +19,17 @@ import { errText } from '@/lib/errors';
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const feed = useSocial((s) => s.feed);
-  const forYou = useSocial((s) => s.forYou);
   const recipePostsAll = useSocial((s) => s.recipePosts);
   const { userId, me } = useSocial();
   const mine = useStore((s) => s.mine);
   const boards = useStore((s) => s.boards);
   const { addEntry, toggleSave, createBoard, updateRecipe, deleteRecipe, setPhoto } = useStore(useShallow((s) => ({ addEntry: s.addEntry, toggleSave: s.toggleSave, createBoard: s.createBoard, updateRecipe: s.updateRecipe, deleteRecipe: s.deleteRecipe, setPhoto: s.setPhoto })));
   const hasPhoto = useStore((s) => !!s.photos[id]);
-  const recipe = mine.find((r) => r.id === id) ?? findRecipe(id, [...feed, ...recipePostsAll, ...forYou]);
+  const recipe = mine.find((r) => r.id === id) ?? findRecipe(id, [...feed, ...recipePostsAll]);
   const [qty, setQty] = useState(1);
   const [meal, setMeal] = useState<Meal>(recipe?.cat === 'Snack' ? 'Snack' : guessMeal());
   const [newBoard, setNewBoard] = useState('');
+  const [reporting, setReporting] = useState(false);
   if (!recipe) return null;
   const own = (recipe.ai || recipe.own) && !recipe.by;
 
@@ -52,14 +53,13 @@ export default function RecipeScreen() {
     }
   };
 
-  // Video posts can skip the recipe, so only show what was filled in.
+  // Old posts can skip the recipe, so only show what was filled in.
   const hasRecipe = recipe.kcal > 0;
   const facts = [hasRecipe && recipe.cat, recipe.min > 0 && `${recipe.min} min`, hasRecipe && `${recipe.serv} serving${recipe.serv > 1 ? 's' : ''}`, recipe.ai && 'Created with AI'].filter(Boolean).join(' · ');
 
   return (
     <Screen edges={[]} bg={Colors.surface} style={{ padding: 0, gap: 0 }} back={false}>
       <BackButton style={{ marginHorizontal: 20, marginVertical: 10 }} />
-      {/* Recipes and videos are separate (Aviv 2026-12-11): a recipe page shows its photo, never a video. */}
       <View>
         <RecipeArt recipe={recipe} style={{ height: 300 }} />
         {own && (
@@ -144,6 +144,14 @@ export default function RecipeScreen() {
               } },
             ])} />
           </Row>
+        )}
+        {/* Someone else's posted recipe can be reported (and hidden for you), as the store rules ask. */}
+        {!!recipe.byId && recipe.byId !== userId && (
+          <Button title="Report recipe" kind="ghost" onPress={() => (userId ? setReporting(true) : Alert.alert('Sign in first', 'Open the Account tab to sign in, then report this recipe.'))} />
+        )}
+        {reporting && userId && recipe.byId && (
+          <ReportSheet title="Report recipe" onClose={() => setReporting(false)} blockId={recipe.byId} blockHandle={recipe.by}
+            onPick={(reason) => { report(userId, 'post', postKey(recipe, userId), reason, recipe.byId).catch(() => {}); hide(postKey(recipe, userId)).catch(() => {}); }} />
         )}
         <View style={{ height: 8, borderRadius: Radius.sm }} />
       </View>

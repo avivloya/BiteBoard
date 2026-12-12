@@ -22,7 +22,7 @@ export function Verified({ on, size = 14, color = Colors.accent }: { on?: boolea
   );
 }
 
-/** The Chompo logo, used as the picture for the official @chompo starter videos. */
+/** The Chompo logo, used as the picture for the official @chompo account. */
 export function ChompoAvatar({ size = 44 }: { size?: number }) {
   return <Image source={require('../../assets/brand/chompo-icon.png')} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: Colors.tile }} contentFit="cover" cachePolicy="memory-disk" accessibilityLabel="Chompo" />;
 }
@@ -42,8 +42,7 @@ export function FollowCounts({ id }: { id: string }) {
   const [c, setC] = useState<{ followers: number; following: number; likes: number } | null>(null);
   useEffect(() => { followCounts(id).then(setC).catch(() => {}); }, [id, mine]);
   if (!c) return null;
-  // Profile numbers, TikTok style: Following, Followers, Likes. Each has the same width, so Followers sits exactly
-  // under the centered profile picture.
+  // Profile numbers: Following and Followers (no Likes since videos were removed, 2026-12-12).
   // Tap Following or Followers to see who it is.
   const stat = (n: number, label: string, tab?: 'following' | 'followers') => (
     <Press feel="select" disabled={!tab} onPress={() => tab && router.push({ pathname: '/follows', params: { id, tab } })} accessibilityRole={tab ? 'button' : undefined}
@@ -56,7 +55,6 @@ export function FollowCounts({ id }: { id: string }) {
     <View style={{ flexDirection: 'row', gap: 2, marginVertical: 4 }}>
       {stat(c.following, 'Following', 'following')}
       {stat(c.followers, c.followers === 1 ? 'Follower' : 'Followers', 'followers')}
-      {stat(c.likes, c.likes === 1 ? 'Like' : 'Likes')}
     </View>
   );
 }

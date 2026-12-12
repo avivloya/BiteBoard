@@ -51,23 +51,20 @@ export type Recipe = {
   by?: string;
   /** user id of the person who posted it */
   byId?: string;
-  /** a starter video from the official @chompo account (built into the app, no account behind it) */
+  /** from the official @chompo account (old starter videos; no longer used) */
   official?: boolean;
   /** when it was posted, ms since epoch */
   posted?: number;
   /**
-   * What kind of post this is (Aviv 2026-12-11: videos and recipes are separate).
-   * 'video' = a For You video (Watch, Cooking videos row, profile Posts), never a recipe card.
-   * 'recipe' = a recipe with a photo, shown on the Recipes page. Old posts have no kind: see isVideoPost.
+   * What kind of post this is. Chompo posts are recipes only since 2026-12-12 (Aviv removed videos and For You).
+   * 'video' = an old video post, hidden everywhere. 'recipe' = a recipe with a photo. Old posts have no kind: see isVideoPost.
    */
   kind?: 'video' | 'recipe';
 };
 
-/** A video post: it lives in the video feed only. Old posts without a kind count as videos when they have a video or slideshow. */
+/** An old video post (hidden everywhere now). Old posts without a kind count as videos when they have a video or slideshow. */
 export const isVideoPost = (r: Pick<Recipe, 'kind' | 'video' | 'slides'>) => r.kind === 'video' || (r.kind !== 'recipe' && !!(r.video || r.slides?.length));
 
-/** A video that also has a real recipe behind it (Chompo's starter videos, and old posts that filled in the recipe). */
-export const videoHasRecipe = (r: Recipe) => r.kind !== 'video' && r.kcal > 0 && (r.ing?.length ?? 0) > 0;
 
 /** Words on a video. x and y are the center in % of the video; size is % of its width. */
 export type VideoText = { text: string; x: number; y: number; color: string; style: 'pill' | 'plain'; size: number };
