@@ -2,7 +2,9 @@ import 'react-native-url-polyfill/auto';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
 import { File } from 'expo-file-system';
+import { FileSystemSessionType, FileSystemUploadType, uploadAsync } from 'expo-file-system/legacy';
 
 import { setEventUploader, setServerScores } from './for-you';
 import { blockedReason, clean, maskSwears } from './moderation';
@@ -196,15 +198,38 @@ const BUCKET = 'recipe-photos';
 
 const TYPES: Record<string, string> = { png: 'image/png', webp: 'image/webp', mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/x-m4v', webm: 'video/webm' };
 
-/** Uploads a photo or video on this phone into the poster's own folder, so everyone can see it but only they can replace it. */
+/** Biggest file the server takes (Supabase free plan: 50 MB per file). */
+const MAX_UPLOAD = 50 * 1024 * 1024;
+
+/**
+ * Uploads a photo or video on this phone into the poster's own folder, so everyone can see it but only they can change it.
+ * Every upload gets a new file name (the bucket only lets you add files, not overwrite them: upsert needs read rights
+ * the bucket doesn't give, which caused "new row violates row-level security policy" on 2026-12-11).
+ * The file is sent straight from disk, so a long video is never loaded into memory.
+ */
 export async function uploadPhoto(userId: string, name: string, localUri: string) {
   const ext = (localUri.split('.').pop()?.split('?')[0] || 'jpg').toLowerCase();
   const type = TYPES[ext] ?? 'image/jpeg';
-  const body = await new File(localUri).arrayBuffer();
-  const path = `${userId}/${name}.${ext}`;
-  const { error } = await db().storage.from(BUCKET).upload(path, body, { contentType: type, upsert: true });
-  if (error) throw new Error(error.message);
-  return `${db().storage.from(BUCKET).getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+  const path = `${userId}/${name}-${Date.now().toString(36)}.${ext}`;
+  const file = new File(localUri);
+  if (file.exists && file.size > MAX_UPLOAD) throw new Error(type.startsWith('video') ? 'This video is too big to post. Try a shorter one.' : 'This photo is too big. Try another one.');
+  const { data: { session } } = await db().auth.getSession();
+  // Straight from disk when this build has it; otherwise read the file and send it the usual way.
+  const res = Platform.OS !== 'web' && session?.access_token ? await uploadAsync(`${url}/storage/v1/object/${BUCKET}/${path}`, localUri, {
+      httpMethod: 'POST', sessionType: FileSystemSessionType.FOREGROUND, uploadType: FileSystemUploadType.BINARY_CONTENT,
+      headers: { Authorization: `Bearer ${session.access_token}`, apikey: anonKey, 'Content-Type': type, 'x-upsert': 'false', 'cache-control': '31536000' },
+    }).catch((e: { code?: string }) => { if (e?.code === 'ERR_UNAVAILABLE') return null; throw e; }) : null;
+  if (res) {
+    if (res.status < 200 || res.status >= 300) {
+      let msg = `Upload failed (${res.status})`;
+      try { const j = JSON.parse(res.body) as { message?: string; error?: string }; msg = j.message || j.error || msg; } catch { /* keep the status */ }
+      throw new Error(res.status === 413 ? 'Payload too large' : msg);
+    }
+  } else {
+    const { error } = await db().storage.from(BUCKET).upload(path, await file.arrayBuffer(), { contentType: type, upsert: false });
+    if (error) throw new Error(error.message);
+  }
+  return db().storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
 /** Uploads a new profile picture and saves it on your profile. Only you can replace it. */

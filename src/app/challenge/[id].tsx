@@ -50,7 +50,7 @@ export default function ChallengeScreen() {
             <T style={{ fontWeight: '700' }} numberOfLines={1}>{s.user.name}</T>
             <T variant="muted">{s.checkins} day{s.checkins === 1 ? '' : 's'}{s.today ? ' · in today' : ''}</T>
           </View>
-          {s.user.id !== me && <Button title="🙌" kind="ghost" onPress={() => highFive(s.user.id).then(() => { haptic.success(); Alert.alert('High five sent', `@${s.user.handle} will see it in their messages.`); }).catch((e) => Alert.alert('Could not send', e.message))} />}
+          {s.user.id !== me && <Button title="🙌" kind="ghost" onPress={() => highFive(s.user.id).then(() => { haptic.success(); Alert.alert('High five sent', `@${s.user.handle} will see it in their messages.`); }).catch((e) => Alert.alert('Could not send', errText(e, 'Try again.')))} />}
         </Panel>
       ))}
       <Row>

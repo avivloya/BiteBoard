@@ -873,7 +873,16 @@
   "Two quick choices. You can change them any time in Settings.": "שתי בחירות מהירות. אפשר לשנות אותן בכל זמן בהגדרות.",
   "Dynamic Island": "Dynamic Island",
   "See calories left on your Lock Screen and in the Dynamic Island.": "רואים כמה קלוריות נשארו במסך הנעילה וב-Dynamic Island.",
-  "Keep your food log and weight private. Chompo asks each time it opens.": "יומן האוכל והמשקל נשארים פרטיים. Chompo ישאל בכל פתיחה."
+  "Keep your food log and weight private. Chompo asks each time it opens.": "יומן האוכל והמשקל נשארים פרטיים. Chompo ישאל בכל פתיחה.",
+  "Post again": "לפרסם שוב",
+  "Your video is on For You and your profile.": "הסרטון שלך נמצא ב-בשבילך ובפרופיל שלך.",
+  "Not posted": "לא פורסם",
+  "Couldn't save": "השמירה נכשלה",
+  "We couldn't post your video. It's saved on your profile: open it, tap ⋯ and Post again.": "לא הצלחנו לפרסם את הסרטון. הוא שמור בפרופיל שלך: פתחו אותו, הקישו ⋯ ואז לפרסם שוב.",
+  "We couldn't post your recipe. It's saved: open it and tap Post to Recipes.": "לא הצלחנו לפרסם את המתכון. הוא שמור: פתחו אותו והקישו פרסום במתכונים.",
+  "We couldn't post your video. Check your internet and try again.": "לא הצלחנו לפרסם את הסרטון. בדקו את החיבור ונסו שוב.",
+  "This video is too big to post. Try a shorter one.": "הסרטון גדול מדי לפרסום. נסו סרטון קצר יותר.",
+  "This photo is too big. Try another one.": "התמונה גדולה מדי. נסו תמונה אחרת."
  },
  "zh": {
   "${n}/month": "${n}/月",
@@ -1749,7 +1758,16 @@
   "Two quick choices. You can change them any time in Settings.": "两个快速选择，随时可以在设置中更改。",
   "Dynamic Island": "灵动岛",
   "See calories left on your Lock Screen and in the Dynamic Island.": "在锁定屏幕和灵动岛上查看剩余热量。",
-  "Keep your food log and weight private. Chompo asks each time it opens.": "让你的饮食记录和体重保持私密。每次打开 Chompo 时都会验证。"
+  "Keep your food log and weight private. Chompo asks each time it opens.": "让你的饮食记录和体重保持私密。每次打开 Chompo 时都会验证。",
+  "Post again": "重新发布",
+  "Your video is on For You and your profile.": "你的视频已发布到为你推荐和你的主页。",
+  "Not posted": "未发布",
+  "Couldn't save": "无法保存",
+  "We couldn't post your video. It's saved on your profile: open it, tap ⋯ and Post again.": "无法发布你的视频。它已保存在你的主页：打开它，点 ⋯，再点重新发布。",
+  "We couldn't post your recipe. It's saved: open it and tap Post to Recipes.": "无法发布你的食谱。它已保存：打开它，点发布到食谱。",
+  "We couldn't post your video. Check your internet and try again.": "无法发布你的视频。请检查网络后重试。",
+  "This video is too big to post. Try a shorter one.": "这个视频太大，无法发布。试试短一点的。",
+  "This photo is too big. Try another one.": "这张照片太大了。换一张试试。"
  },
  "es": {
   "${n}/month": "${n} al mes",
@@ -2625,7 +2643,16 @@
   "Two quick choices. You can change them any time in Settings.": "Dos opciones rápidas. Puedes cambiarlas cuando quieras en Ajustes.",
   "Dynamic Island": "Dynamic Island",
   "See calories left on your Lock Screen and in the Dynamic Island.": "Mira las calorías que te quedan en la pantalla de bloqueo y en la Dynamic Island.",
-  "Keep your food log and weight private. Chompo asks each time it opens.": "Tu registro de comidas y tu peso quedan privados. Chompo lo pide cada vez que se abre."
+  "Keep your food log and weight private. Chompo asks each time it opens.": "Tu registro de comidas y tu peso quedan privados. Chompo lo pide cada vez que se abre.",
+  "Post again": "Publicar de nuevo",
+  "Your video is on For You and your profile.": "Tu video está en Para ti y en tu perfil.",
+  "Not posted": "No publicado",
+  "Couldn't save": "No se pudo guardar",
+  "We couldn't post your video. It's saved on your profile: open it, tap ⋯ and Post again.": "No pudimos publicar tu video. Está guardado en tu perfil: ábrelo, toca ⋯ y Publicar de nuevo.",
+  "We couldn't post your recipe. It's saved: open it and tap Post to Recipes.": "No pudimos publicar tu receta. Está guardada: ábrela y toca Publicar en Recetas.",
+  "We couldn't post your video. Check your internet and try again.": "No pudimos publicar tu video. Revisa tu conexión e inténtalo de nuevo.",
+  "This video is too big to post. Try a shorter one.": "Este video es demasiado grande para publicarlo. Prueba uno más corto.",
+  "This photo is too big. Try another one.": "Esta foto es demasiado grande. Prueba otra."
  },
  "ru": {
   "${n}/month": "${n} в месяц",
@@ -3501,6 +3528,15 @@
   "Two quick choices. You can change them any time in Settings.": "Два быстрых выбора. Их можно изменить в любой момент в настройках.",
   "Dynamic Island": "Dynamic Island",
   "See calories left on your Lock Screen and in the Dynamic Island.": "Остаток калорий на экране блокировки и в Dynamic Island.",
-  "Keep your food log and weight private. Chompo asks each time it opens.": "Дневник питания и вес останутся личными. Chompo спросит при каждом открытии."
+  "Keep your food log and weight private. Chompo asks each time it opens.": "Дневник питания и вес останутся личными. Chompo спросит при каждом открытии.",
+  "Post again": "Опубликовать снова",
+  "Your video is on For You and your profile.": "Ваше видео в «Для вас» и в вашем профиле.",
+  "Not posted": "Не опубликовано",
+  "Couldn't save": "Не удалось сохранить",
+  "We couldn't post your video. It's saved on your profile: open it, tap ⋯ and Post again.": "Не удалось опубликовать видео. Оно сохранено в профиле: откройте его, нажмите ⋯ и «Опубликовать снова».",
+  "We couldn't post your recipe. It's saved: open it and tap Post to Recipes.": "Не удалось опубликовать рецепт. Он сохранён: откройте его и нажмите «Опубликовать в «Рецептах»».",
+  "We couldn't post your video. Check your internet and try again.": "Не удалось опубликовать видео. Проверьте интернет и попробуйте снова.",
+  "This video is too big to post. Try a shorter one.": "Видео слишком большое для публикации. Попробуйте покороче.",
+  "This photo is too big. Try another one.": "Фото слишком большое. Попробуйте другое."
  }
 }

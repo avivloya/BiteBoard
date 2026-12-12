@@ -52,7 +52,15 @@ export default function WriteRecipe() {
   // A video post only needs the video. A recipe needs the basics.
   const valid = isVideo ? hasMedia : title.trim() && Number(n.kcal) > 0 && lines(ing).length && lines(steps).length;
 
+  const [busy, setBusy] = useState(false);
   const save = async () => {
+    if (busy) return;
+    setBusy(true);
+    try { await saveNow(); } catch (e) {
+      Alert.alert("Couldn't save", errText(e, 'Try again.'));
+    } finally { setBusy(false); }
+  };
+  const saveNow = async () => {
     const kcal = Number(n.kcal) || 0, p = Number(n.p) || 0;
     const name = isVideo ? caption.trim().split('\n')[0].slice(0, 40) || (slides ? 'Photo slideshow' : 'Video') : title.trim();
     const tags = [kcal > 0 && kcal < 400 && 'Under 400', p >= 25 && 'High protein'].filter((x): x is string => !!x);
@@ -62,7 +70,7 @@ export default function WriteRecipe() {
     // No cover picked: a frame from the video is the cover (Aviv 2026-12-11), so tiles are never blank.
     let cover = video?.cover;
     if (isVideo && video && !cover) {
-      const frame = await videoFrame(video.uri, video.trim?.[0] ?? 0);
+      const frame = await videoFrame(video.uri, video.trim?.[0] ?? 0).catch(() => null);
       cover = frame ? await keepVideo(frame).catch(() => frame) : undefined;
     }
     const id = addRecipe(isVideo ? {
@@ -75,16 +83,18 @@ export default function WriteRecipe() {
       min: Number(n.min) || 20, serv: Number(n.serv) || 1, kcal, p, c: Number(n.c) || 0, f: Number(n.f) || 0, tags, ing: lines(ing), steps: lines(steps),
     });
     if (photo && !isVideo) setPhoto(id, photo);
-    if (shared && userId) {
-      const recipe = useStore.getState().mine.find((r) => r.id === id)!;
-      setShared(userId, recipe, true, photo ?? undefined).catch((e) => {
-        useStore.getState().updateRecipe(id, { shared: false, posted: undefined });
-        Alert.alert('Saved, but not posted', errText(e, isVideo ? 'Try posting it again later.' : 'Try posting it again from the recipe page.'));
+    const saved = useStore.getState().mine.find((r) => r.id === id);
+    if (shared && userId && saved) {
+      // Posting runs on after this screen closes, so a failure must never throw: it only says so, gently, once the next screen is up.
+      setShared(userId, saved, true, photo ?? undefined).catch((e) => {
+        try { useStore.getState().updateRecipe(id, { shared: false, posted: undefined }); } catch { /* the post may be gone */ }
+        setTimeout(() => Alert.alert('Saved, but not posted',
+          errText(e, isVideo ? "We couldn't post your video. It's saved on your profile: open it, tap ⋯ and Post again." : "We couldn't post your recipe. It's saved: open it and tap Post to Recipes.")), 600);
       });
     }
-    if (isVideo) {
+    if (isVideo && saved) {
       // A video opens in the player, like it will look in For You.
-      useSocial.getState().set({ watch: { posts: [useStore.getState().mine.find((r) => r.id === id)!], index: 0 } });
+      useSocial.getState().set({ watch: { posts: [saved], index: 0 } });
       router.replace('/watch');
     } else router.replace({ pathname: '/recipe/[id]', params: { id } });
   };
@@ -162,7 +172,7 @@ export default function WriteRecipe() {
           <Switch value={post} onValueChange={setPost} trackColor={{ true: Colors.accent, false: Colors.line }} />
         </Row>
       )}
-      <Button title={canPost && post ? 'Post' : 'Save'} kind="primary" disabled={!valid} onPress={save} />
+      <Button title={busy ? 'Saving…' : canPost && post ? 'Post' : 'Save'} kind="primary" disabled={!valid || busy} onPress={save} />
     </Screen>
   );
 }

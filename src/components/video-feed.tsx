@@ -278,7 +278,19 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
         <Sheet onClose={() => setSheet(null)} title={!post.official && (!post.byId || post.byId === userId) ? 'Your video' : 'More'}>
           {post.official ? (
             <Option label="Not interested" onPress={() => { track(post, postKey(post, userId), 'not_interested'); hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />
-          ) : !post.byId || post.byId === userId ? (
+          ) : !post.byId || post.byId === userId ? (<>
+            {userId && useSocial.getState().me && useStore.getState().mine.some((x) => x.id === post.id && !x.shared) && (
+              <Option label="Post again" onPress={() => {
+                const mine = useStore.getState().mine.find((x) => x.id === post.id);
+                setSheet(null);
+                if (!mine) return;
+                useStore.getState().updateRecipe(mine.id, { shared: true, posted: Date.now() });
+                setShared(userId, mine, true).then(() => Alert.alert(tr('Posted'), tr('Your video is on For You and your profile.')), (e) => {
+                  useStore.getState().updateRecipe(mine.id, { shared: false, posted: undefined });
+                  Alert.alert(tr('Not posted'), errText(e, "We couldn't post your video. Check your internet and try again."));
+                });
+              }} />
+            )}
             <Option label="Delete video" danger onPress={() => Alert.alert(tr('Delete this video?'), tr('It will be removed from For You and your profile.'), [
               { text: tr('Keep it'), style: 'cancel' },
               { text: tr('Delete'), style: 'destructive', onPress: async () => {
@@ -290,7 +302,7 @@ export function VideoFeed({ posts, initialIndex = 0, embedded = false, top, off 
                 if (!embedded) router.back();
               } },
             ])} />
-          ) : (
+          </>) : (
             <>
               <Option label="Report video" onPress={() => setSheet('report')} />
               <Option label="Not interested" onPress={() => { track(post, postKey(post, userId), 'not_interested'); hide(postKey(post, userId)); setSheet(null); Alert.alert('Got it', "You'll see fewer videos like this."); }} />
